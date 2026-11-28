@@ -2165,6 +2165,38 @@ tr.stx-gh td{padding:10px 0 4px!important;border:0!important;background:transpar
 .stx-gd em{margin-inline-start:auto;font-style:normal;padding:2px 12px;border-radius:999px;background:var(--bg);color:var(--muted);font-size:.74rem}
 tr.stx-gh.s-primary{--gc:#22b8cf}tr.stx-gh.s-prep{--gc:#f59e0b}tr.stx-gh.s-secondary{--gc:#ec5aa5}
 html[data-theme=light] .stx{background:linear-gradient(180deg,rgba(214,58,105,.05),#fff 100px);border-color:#f0dfe6}html[data-theme=light] .stx-r.g{background:#faf3f6;border-color:#f0dfe6}html[data-theme=light] .stx-c{background:#fff;border-color:#f0dfe6}html[data-theme=light] .stx-c.on,html[data-theme=light] .stx-t.on{color:#fff}html[data-theme=light] .stx-c.on em{color:#fff;background:rgba(255,255,255,.3)}html[data-theme=light] .stx-t.on{background:#d63a69;border-color:#d63a69}html[data-theme=light] .stx-t:hover{border-color:#d63a69;color:#c92c5f}html[data-theme=light] .stx-n{color:#c92c5f;background:#fdf0f4;border-color:#f3d4de}
+/* ===== إدارة الطلاب (smx) ===== */
+.smx-hero .ntx-bell svg{animation:none}.smx-hero .ntx-bell span{color:#5e4015}
+.smx-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}.smx-bar .ntx-s{max-width:420px}
+.smx-st{display:flex;gap:6px;flex-wrap:wrap;flex:1}.smx-sc{--sc:var(--accent);display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:700 .84rem var(--fd);cursor:pointer;transition:.2s}
+.smx-sc i{width:8px;height:8px;border-radius:50%;background:var(--sc);box-shadow:0 0 8px var(--sc)}.smx-sc.good{--sc:#3ddc84}.smx-sc.warn{--sc:#f5a524}.smx-sc.bad{--sc:#ff6b7a}
+.smx-sc em{font-style:normal;min-width:22px;height:20px;padding:0 6px;display:grid;place-items:center;border-radius:10px;background:var(--bg);color:var(--muted);font:800 .7rem var(--fd)}
+.smx-sc:hover{transform:translateY(-2px);border-color:var(--sc)}.smx-sc.on{background:color-mix(in srgb,var(--sc) 22%,var(--card));border-color:var(--sc);box-shadow:0 8px 18px -10px var(--sc)}.smx-sc.on em{background:var(--sc);color:#1d1506}
+.smx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px}.smx-gh{grid-column:1/-1;margin-top:6px}
+.smx-c{--sc:#3ddc84;position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,var(--soft),var(--card) 90px);overflow:hidden;animation:bnxIn .5s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--i) * 45ms);transition:transform .25s,border-color .2s,box-shadow .3s}
+.smx-c::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--sc)}
+.smx-c.st-pending{--sc:#f5a524;border-color:color-mix(in srgb,#f5a524 50%,var(--line))}.smx-c.st-rejected,.smx-c.st-banned{--sc:#ff6b7a}
+.smx-c:hover{transform:translateY(-3px);border-color:var(--sc);box-shadow:0 16px 30px -16px var(--sc)}
+.smx-rb{position:absolute;top:12px;inset-inline-end:-30px;transform:rotate(-35deg);padding:2px 36px;background:#f5a524;color:#1d1506;font:800 .66rem var(--fd);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.smx-h{display:flex;align-items:center;gap:12px}.smx-av{flex:none;display:grid;border-radius:50%;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--sc)}
+.smx-n{flex:1;min-width:0}.smx-n>b{display:block;font:800 1.05rem/1.4 var(--fd);overflow-wrap:anywhere}.smx-tgs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.smx-tg{padding:1px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font:700 .7rem var(--fd);color:var(--muted)}.smx-tg.s-primary{background:rgba(34,184,207,.16);color:#22b8cf;border-color:transparent}.smx-tg.s-prep{background:rgba(245,158,11,.16);color:#f59e0b;border-color:transparent}.smx-tg.s-secondary{background:rgba(236,90,165,.16);color:#ec5aa5;border-color:transparent}.smx-tg.o{color:var(--accent-text)}
+.smx-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}.smx-f{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:13px;background:var(--bg2);border:1px solid transparent;text-align:start;color:var(--fg);font:inherit;min-width:0}
+.smx-f small{color:var(--muted);font-size:.68rem}.smx-f b{font:700 .88rem var(--fd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.smx-f{cursor:pointer;transition:.2s}button.smx-f:hover{border-color:var(--accent);background:var(--soft)}.smx-f.ph b{letter-spacing:.4px}.smx-f.pwv b span{font-family:ui-monospace,monospace;letter-spacing:1px}.smx-f.pwv.on{border-color:var(--accent)}
+.smx-p{display:flex;align-items:center;gap:10px}.smx-pt{display:flex;flex-direction:column;min-width:64px}.smx-pt span{color:var(--muted);font-size:.68rem}.smx-pt b{font:800 .88rem var(--fd)}
+.smx-bar2{flex:1;height:8px;border-radius:8px;background:var(--bg2);overflow:hidden}.smx-bar2 i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent-deep),var(--accent-2));transition:width .6s}
+.smx-c footer.acts{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px dashed var(--line)}
+@media(max-width:600px){.smx-bar .ntx-s{max-width:none}.smx-st{flex-basis:100%}.smx-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.smx-c{animation:none}}
+html[data-theme=light] .smx-hero .ntx-bell span{color:#c92c5f}
+html[data-theme=light] .smx-c{background:linear-gradient(180deg,rgba(214,58,105,.05),#fff 90px);border-color:#f0dfe6}html[data-theme=light] .smx-c.st-pending{border-color:rgba(245,165,36,.6)}html[data-theme=light] .smx-av{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--sc)}
+html[data-theme=light] .smx-f{background:#faf3f6}html[data-theme=light] button.smx-f:hover{background:#fdf0f4;border-color:#d63a69}html[data-theme=light] .smx-sc{background:#fff;border-color:#f0dfe6}html[data-theme=light] .smx-sc.on{background:color-mix(in srgb,var(--sc) 14%,#fff)}html[data-theme=light] .smx-bar2{background:#f4e6ec}html[data-theme=light] .smx-bar2 i{background:linear-gradient(90deg,#a8204f,#e5497a)}
+.smx-bar .ntx-s{max-width:300px;min-width:240px}.smx-st{flex:1 1 auto}.smx-sc{padding:0 11px}
+html[data-theme=light] .stx-c{--sc:#d63a69}html[data-theme=light] .stx-c.s-primary{--sc:#17a2b8}html[data-theme=light] .stx-c.s-prep{--sc:#e08a00}html[data-theme=light] .stx-c.s-secondary{--sc:#d63a8a}
+html[data-theme=light] .stx-c.on{background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 78%,#000));color:#fff}
+@media(max-width:600px){.smx-bar .ntx-s{max-width:none}}
+html[data-theme=light] .ntx-ht h2{color:#fff}
+html[data-theme=light] .smx-sc{--sc:#d63a69}html[data-theme=light] .smx-sc.good{--sc:#1fae66}html[data-theme=light] .smx-sc.warn{--sc:#e08a00}html[data-theme=light] .smx-sc.bad{--sc:#e0405a}html[data-theme=light] .smx-sc.on em{color:#fff}
 </style>
 </head>
 <body>
@@ -4264,6 +4296,21 @@ const gNorm = x => { const gl = GRADES[x.stage] || [], g = x.grade || ""; return
 const grouped = l => { const out = [], so = Object.keys(STAGES), key = x => `${x.stage || "_"}|${gNorm(x)}`, order = x => { const si = so.indexOf(x.stage), gi = (GRADES[x.stage] || []).indexOf(gNorm(x)); return (si < 0 ? 9 : si) * 100 + (gi < 0 ? 99 : gi); };
   const sorted = [...l].sort((a, b) => order(a) - order(b)), cnt = {}; sorted.forEach(x => { cnt[key(x)] = (cnt[key(x)] || 0) + 1; });
   let last = ""; sorted.forEach(x => { const k = key(x); if (k !== last) { last = k; out.push({ __g: 1, k: x.stage || "none", t: `${STAGES[x.stage] || "غير محدد"} › ${gNorm(x) || "صف غير محدد"}`, n: cnt[k] }); } out.push(x); }); return out; };
+const stProg = x => { const vs = S.videos.filter(v => fits(v, x)), dn = vs.filter(v => (x.progress?.[v.id]?.p || 0) >= 90).length; return [dn, vs.length]; };
+const stCards = list => {
+  if (!list.length) return `<div class="empty">${ico(SI.users, 34)}<br>لا يوجد طلاب مطابقون</div>`;
+  const rows = A.fgrp ? grouped(list) : list; let k = 0;
+  return `<div class="smx-grid">${rows.map(x => { if (x.__g) return `<div class="stx-gd smx-gh s-${x.k}"><span>${x.t}</span><em>${x.n} طالب</em></div>`;
+    const st = x.status || "active", [dn, tt] = stProg(x), pc = tt ? Math.round(dn / tt * 100) : 0, pw = S.pw[x.id], gr = x.grade ? esc(x.grade.replace("الصف ", "")) : "";
+    return `<article class="smx-c st-${st}" style="--i:${Math.min(k++, 14)}">${st === "pending" ? `<span class="smx-rb">طلب جديد</span>` : ""}
+      <header class="smx-h"><span class="smx-av">${avatarHTML(x, 56)}</span><div class="smx-n"><b>${esc(x.name)}</b><div class="smx-tgs"><span class="smx-tg s-${esc(x.stage || "")}">${stageLabel(x.stage)}</span>${gr ? `<span class="smx-tg">${gr}</span>` : ""}<span class="smx-tg o">${sysLabel(x.system)}</span></div></div>${stBadge(x)}</header>
+      <div class="smx-m"><button type="button" class="smx-f ph" data-cp="${esc(x.phone)}" title="نسخ الرقم"><small>الواتس</small><b dir="ltr">${esc(x.phone)}</b></button>
+        <div class="smx-f"><small>المدينة</small><b>${esc(x.city || "—")}</b></div>
+        <div class="smx-f"><small>التسجيل</small><b>${fmtDate(x.createdAt)}</b></div>
+        ${pw ? `<button type="button" class="smx-f pwv" data-pwv="${esc(pw)}" title="إظهار / إخفاء كلمة السر"><small>كلمة السر</small><b><span dir="ltr">••••••</span></b></button>` : `<div class="smx-f"><small>كلمة السر</small><b>—</b></div>`}</div>
+      <div class="smx-p"><div class="smx-pt"><span>المشاهدة</span><b>${tt ? `${dn} / ${tt}` : "—"}</b></div><span class="smx-bar2"><i style="width:${pc}%"></i></span><div class="dvs">${devIcons(x)}</div></div>
+      <footer class="acts ia">${ib("", "edit", x.id, "edit", "تعديل")}${ib("k", "pw", x.id, "key", "كلمة السر")}${st === "pending" ? ib("g", "accept", x.id, "check", "قبول") + ib("r", "reject", x.id, "x", "رفض") : ib(st === "banned" ? "g" : "w", "ban", x.id, "ban", st === "banned" ? "فك الحظر" : "حظر")}${ib("", "dev", x.id, "unlink", "فك ارتباط الأجهزة")}${ib("g", "rep", x.id, "rep", "تقرير ولي الأمر")}<a class="ib wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}" title="واتساب" aria-label="واتساب">${ico(SI.wa, 17)}</a>${ib("r", "del", x.id, "trash", "حذف")}</footer></article>`; }).join("")}</div>`;
+};
 const TABS = {
   overview: {
     skel: () => `<div id="ov"></div>`,
@@ -4299,18 +4346,21 @@ const TABS = {
     }
   },
   students: {
-    skel: () => `<div class="nt-head"><div><h2>إدارة الطلاب</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-fill btn-sm ibtn" id="addst" type="button">${ico('<path d="M12 5v14M5 12h14"/>', 16)} إضافة طالب</button>${xlBtn()}</div></div><div class="sstats" id="sst"></div><div class="toolbar"><span class="sq">${ico(SI.search, 18)}<input id="aq" placeholder="بحث بالاسم أو الرقم أو المدينة" value="${esc(A.q)}"></span>
-      <select id="at"><option value="">كل الحالات</option><option value="active" ${A.fstatus === "active" ? "selected" : ""}>نشط</option><option value="pending" ${A.fstatus === "pending" ? "selected" : ""}>قيد المراجعة</option><option value="rejected" ${A.fstatus === "rejected" ? "selected" : ""}>مرفوض</option><option value="banned" ${A.fstatus === "banned" ? "selected" : ""}>محظور</option></select></div><div class="stx" id="stx"></div><div class="tw" id="sl"></div>`,
+    skel: () => `<section class="ntx-hero smx-hero"><i class="ntx-o o1"></i><i class="ntx-o o2"></i><i class="ntx-o o3"></i><div class="ntx-bell"><span>${ico(AD_IC.students, 30)}</span></div><div class="ntx-ht"><h2>إدارة الطلاب</h2><small>قبول التسجيلات، متابعة التقدم والأجهزة، وتصنيف الطلاب حسب المرحلة والصف</small></div><div class="ntx-qa"><button class="btn btn-fill ibtn" id="addst" type="button">${ico('<path d="M12 5v14M5 12h14"/>', 16)} إضافة طالب</button>${xlBtn()}</div></section>
+      <div class="sstats" id="sst"></div>
+      <div class="smx-bar"><label class="ntx-s"><span>${ico(SI.search, 18)}</span><input id="aq" type="search" placeholder="ابحث بالاسم أو رقم الواتس أو المدينة..." value="${esc(A.q)}"></label><div class="smx-st" id="smst"></div><div class="vdx-vw" id="smvw"></div></div>
+      <div class="stx" id="stx"></div><div id="sl"></div>`,
     init: b => {
       $("#addst", b).onclick = addStudent;
-      b.addEventListener("click", e => { const c = e.target.closest("[data-sf]"); if (!c) return; const k = c.dataset.sf, v = c.dataset.v; if (k === "stage") { A.fstage = v; A.fgrade = ""; A.fsys = ""; } else if (k === "grade") A.fgrade = v; else if (k === "sys") A.fsys = v; else if (k === "grp") A.fgrp = !A.fgrp; else if (k === "reset") { A.fstage = A.fgrade = A.fsys = ""; } fillTab(); });
+      b.addEventListener("click", e => { const c = e.target.closest("[data-sf]"); if (!c) return; const k = c.dataset.sf, v = c.dataset.v; if (k === "stage") { A.fstage = v; A.fgrade = ""; A.fsys = ""; } else if (k === "grade") A.fgrade = v; else if (k === "sys") A.fsys = v; else if (k === "grp") A.fgrp = !A.fgrp; else if (k === "st") A.fstatus = v; else if (k === "vw") A.svw = v; else if (k === "reset") { A.fstage = A.fgrade = A.fsys = ""; } fillTab(); });
+      b.addEventListener("click", e => { const c = e.target.closest("[data-cp]"), w = e.target.closest("[data-pwv]"); if (c) { navigator.clipboard?.writeText(c.dataset.cp).then(() => toast("تم نسخ الرقم", "ok"), () => {}); } if (w) { const sp = $("span", w), on = w.classList.toggle("on"); sp.textContent = on ? w.dataset.pwv : "••••••"; } });
       $("#aq", b).oninput = e => { A.q = e.target.value; fillTab(); };
-      $("#at", b).onchange = e => { A.fstatus = e.target.value; fillTab(); };
       b.onclick = xlClick(b, studentAction);
     },
     fill: b => {
       const q = A.q.trim().toLowerCase(), gOf = gNorm, sOf = x => x.stage || "";
-      const base = [...S.students].sort((a, b) => (b.status === "pending") - (a.status === "pending")).filter(x => (!A.fstatus || (x.status || "active") === A.fstatus) && (!q || [x.name, x.phone, x.city].some(t => (t || "").toLowerCase().includes(q))));
+      const qOk = x => !q || [x.name, x.phone, x.city].some(t => (t || "").toLowerCase().includes(q)), stOf = x => x.status || "active";
+      const base = [...S.students].sort((a, b) => (b.status === "pending") - (a.status === "pending")).filter(x => (!A.fstatus || stOf(x) === A.fstatus) && (!q || [x.name, x.phone, x.city].some(t => (t || "").toLowerCase().includes(q))));
       const byStage = base.filter(x => !A.fstage || sOf(x) === A.fstage), byGrade = byStage.filter(x => !A.fgrade || (A.fgrade === "_" ? !gOf(x) : gOf(x) === A.fgrade));
       const l = byGrade.filter(x => !A.fsys || x.system === A.fsys);
       const chip = (k, v, t, n, on, cls = "") => `<button type="button" class="stx-c ${cls} ${on ? "on" : ""}" data-sf="${k}" data-v="${esc(v)}">${t}<em>${n}</em></button>`;
@@ -4320,12 +4370,17 @@ const TABS = {
       const sysChips = chip("sys", "", "كل الأنظمة", byGrade.length, !A.fsys) + Object.entries(SYSTEMS).map(([k, t]) => [k, t, byGrade.filter(x => x.system === k).length]).filter(([k, , n]) => n || A.fsys === k).map(([k, t, n]) => chip("sys", k, t, n, A.fsys === k)).join("");
       $("#stx", b).innerHTML = `<div class="stx-r"><span class="stx-l">${ico(SI.layers || SI.students, 15)} المرحلة</span>${stageChips}</div>${A.fstage ? `<div class="stx-r g"><span class="stx-l">الصف</span>${gradeChips}</div>` : ""}<div class="stx-r"><span class="stx-l">النظام</span>${sysChips}<span class="sp"></span><button type="button" class="stx-t ${A.fgrp ? "on" : ""}" data-sf="grp" aria-pressed="${!!A.fgrp}">☰ تجميع حسب المرحلة والصف</button>${A.fstage || A.fgrade || A.fsys ? `<button type="button" class="stx-t" data-sf="reset">↺ مسح التصنيف</button>` : ""}<span class="stx-n">${l.length} طالب</span></div>`;
       $("#sst", b).innerHTML = stStats();
-      $("#sl", b).innerHTML = `<table><thead><tr><th>الطالب</th><th>الواتس</th><th>كلمة السر</th><th>المرحلة</th><th>المدينة</th><th>الحالة</th><th>المشاهدة</th><th>الجهاز</th><th>التسجيل</th><th>إجراءات</th></tr></thead><tbody>${(A.fgrp ? grouped(l) : l).map(x => x.__g ? `<tr class="stx-gh s-${x.k}"><td colspan="10"><div class="stx-gd"><span>${x.t}</span><em>${x.n} طالب</em></div></td></tr>` : `<tr>
+      const qAll = S.students.filter(qOk), cnt = k => qAll.filter(x => stOf(x) === k).length;
+      $("#smst", b).innerHTML = [["", "الكل", qAll.length, ""], ["active", "نشط", cnt("active"), "good"], ["pending", "قيد المراجعة", cnt("pending"), "warn"], ["rejected", "مرفوض", cnt("rejected"), "bad"], ["banned", "محظور", cnt("banned"), "bad"]].map(([k, t, n, c]) => `<button type="button" class="smx-sc ${c} ${(A.fstatus || "") === k ? "on" : ""}" data-sf="st" data-v="${k}">${c ? `<i></i>` : ""}${t}<em>${n}</em></button>`).join("");
+      const vw = A.svw || "c";
+      $("#smvw", b).innerHTML = `<button type="button" class="${vw === "c" ? "on" : ""}" data-sf="vw" data-v="c" aria-label="بطاقات" title="بطاقات"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button><button type="button" class="${vw === "t" ? "on" : ""}" data-sf="vw" data-v="t" aria-label="جدول" title="جدول"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="3" y="10" width="18" height="4" rx="2"/><rect x="3" y="16" width="18" height="4" rx="2"/></svg></button>`;
+      const tblHTML = () => `<div class="tw"><table><thead><tr><th>الطالب</th><th>الواتس</th><th>كلمة السر</th><th>المرحلة</th><th>المدينة</th><th>الحالة</th><th>المشاهدة</th><th>الجهاز</th><th>التسجيل</th><th>إجراءات</th></tr></thead><tbody>${(A.fgrp ? grouped(l) : l).map(x => x.__g ? `<tr class="stx-gh s-${x.k}"><td colspan="10"><div class="stx-gd"><span>${x.t}</span><em>${x.n} طالب</em></div></td></tr>` : `<tr>
         <td><div class="who">${avatarHTML(x, 36)}<div><b>${esc(x.name)}</b><br><small style="color:var(--muted)">${esc(x.grade || "")}</small></div></div></td>
         <td class="ph">${esc(x.phone)}</td><td class="ph">${S.pw[x.id] ? `<code>${esc(S.pw[x.id])}</code>` : `<small style="color:var(--muted)">—</small>`}</td><td>${stageLabel(x.stage)}<br><small style="color:var(--muted)">${sysLabel(x.system)}</small></td><td>${esc(x.city || "—")}</td>
         <td>${stBadge(x)}</td>
         <td>${vidsDone(x)}</td><td><div class="dvs">${devIcons(x)}</div></td><td>${fmtDate(x.createdAt)}</td>
-        <td><div class="acts ia">${ib("", "edit", x.id, "edit", "تعديل")}${ib("k", "pw", x.id, "key", "كلمة السر")}${x.status === "pending" ? ib("g", "accept", x.id, "check", "قبول") + ib("r", "reject", x.id, "x", "رفض") : ib(x.status === "banned" ? "g" : "w", "ban", x.id, "ban", x.status === "banned" ? "فك الحظر" : "حظر")}${ib("", "dev", x.id, "unlink", "فك ارتباط الأجهزة")}${ib("g", "rep", x.id, "rep", "تقرير ولي الأمر")}<a class="ib wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}" title="واتساب" aria-label="واتساب">${ico(SI.wa, 17)}</a>${ib("r", "del", x.id, "trash", "حذف")}</div></td></tr>`).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">لا يوجد طلاب</td></tr>`}</tbody></table>`;
+        <td><div class="acts ia">${ib("", "edit", x.id, "edit", "تعديل")}${ib("k", "pw", x.id, "key", "كلمة السر")}${x.status === "pending" ? ib("g", "accept", x.id, "check", "قبول") + ib("r", "reject", x.id, "x", "رفض") : ib(x.status === "banned" ? "g" : "w", "ban", x.id, "ban", x.status === "banned" ? "فك الحظر" : "حظر")}${ib("", "dev", x.id, "unlink", "فك ارتباط الأجهزة")}${ib("g", "rep", x.id, "rep", "تقرير ولي الأمر")}<a class="ib wa" target="_blank" rel="noopener" href="https://wa.me/2${esc(x.phone)}" title="واتساب" aria-label="واتساب">${ico(SI.wa, 17)}</a>${ib("r", "del", x.id, "trash", "حذف")}</div></td></tr>`).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">لا يوجد طلاب</td></tr>`}</tbody></table></div>`;
+      $("#sl", b).innerHTML = vw === "t" ? tblHTML() : stCards(l);
     }
   },
   videos: {
