@@ -5102,23 +5102,37 @@ function pickFr() {
 if ("speechSynthesis" in window) { try { speechSynthesis.onvoiceschanged = () => { _frV = null; pickFr(); }; pickFr(); } catch {} }
 const ttsUrl = (t, slow) => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&q=" + encodeURIComponent(t) + (slow ? "&ttsspeed=0.3" : "");
 let _au = null, _tok = 0; const _pre = new Map();
-function speakDevice(t, slow) {
-  if (!("speechSynthesis" in window)) return;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let _unl = false, _utt = null;
+const unlockAudio = () => { if (_unl) return; _unl = true; try {
+  if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+  const AC = window.AudioContext || window.webkitAudioContext; if (AC) { const c = new AC(), bf = c.createBuffer(1, 1, 22050), so = c.createBufferSource(); so.buffer = bf; so.connect(c.destination); so.start(0); c.resume && c.resume(); }
+} catch {} ["touchend", "pointerdown", "click", "keydown"].forEach(e => document.removeEventListener(e, unlockAudio, true)); };
+["touchend", "pointerdown", "click", "keydown"].forEach(e => document.addEventListener(e, unlockAudio, { capture: true, passive: true }));
+function speakDevice(t, slow, onFail) {
+  if (!("speechSynthesis" in window)) return onFail && onFail();
   try {
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; u.rate = slow ? .55 : .9;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; u.rate = slow ? .55 : .9; u.volume = 1;
     const v = _frV || pickFr(); if (v) { u.voice = v; u.lang = v.lang; }
-    else if (!_frWarn && speechSynthesis.getVoices().length) { _frWarn = true; toast("جهازك مفيهوش صوت فرنسي — ثبّت لغة French من إعدادات الصوت/اللغة"); }
-    speechSynthesis.speak(u);
-  } catch {}
+    else if (!_frWarn && speechSynthesis.getVoices().length) { _frWarn = true; if (!onFail) toast("جهازك مفيهوش صوت فرنسي — ثبّت لغة French من إعدادات الصوت/اللغة"); }
+    if (onFail) u.onerror = ev => { if (ev.error && ev.error !== "interrupted" && ev.error !== "canceled") onFail(); };
+    _utt = u; speechSynthesis.speak(u);
+  } catch { onFail && onFail(); }
 }
-function speak(t, slow) {
-  if (!t) return; const tok = ++_tok;
-  try { if (_au) { _au.pause(); _au = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch {}
-  const url = ttsUrl(t, slow), au = _pre.get(url) || new Audio(url); _pre.delete(url); _au = au; au.currentTime = 0;
+function speakAudio(t, slow, tok) {
+  const url = ttsUrl(t, slow), au = _pre.get(url) || new Audio(url); _pre.delete(url); _au = au; try { au.currentTime = 0; } catch {}
   let failed = false; const fb = () => { if (failed || tok !== _tok) return; failed = true; speakDevice(t, slow); };
   au.onerror = fb; const p = au.play(); if (p && p.catch) p.catch(fb);
 }
-function preSpeak(t) { if (!t) return; const url = ttsUrl(t, false); if (_pre.has(url) || _pre.size > 12) return; try { const a = new Audio(url); a.preload = "auto"; a.load(); _pre.set(url, a); } catch {} }
+function speak(t, slow) {
+  if (!t) return; const tok = ++_tok;
+  try { if (_au) { _au.pause(); _au = null; } if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch {}
+  // آيفون/آيباد: صوت الجهاز الفرنسي أولًا (أكثر ثباتًا مع قيود تشغيل الصوت)، ثم Google كاحتياطي
+  if (IOS && "speechSynthesis" in window) { const vs = speechSynthesis.getVoices(); if (!vs.length || _frV || pickFr()) return speakDevice(t, slow, () => speakAudio(t, slow, tok)); }
+  speakAudio(t, slow, tok);
+}
+function preSpeak(t) { if (!t || IOS) return; const url = ttsUrl(t, false); if (_pre.has(url) || _pre.size > 12) return; try { const a = new Audio(url); a.preload = "auto"; a.load(); _pre.set(url, a); } catch {} }
 const spkBtns = t => (t) ? `<span class="spk"><button type="button" class="spk-b" data-say="${esc(t)}" aria-label="نطق">${ico(SPK, 22)}</button><button type="button" class="spk-b slow" data-say="${esc(t)}" data-slow="1" aria-label="نطق بطيء" title="نطق بطيء">🐢</button></span>` : "";
 const deckDoc = n => (S.cardDecks || []).find(d => d.name === n);
 const DK_ICONS = [[/se pr[ée]senter|تعارف|تقديم/i, "🙋"], [/salut|bonjour|تحي|مرحب/i, "👋"], [/num[ée]r|nombre|chiffre|أرقام|ارقام|عدد/i, "🔢"], [/pronom|ضمائر|ضمير/i, "👤"], [/couleur|لون|ألوان|الوان/i, "🎨"], [/famille|عائل|أسر|اسر/i, "👨‍👩‍👧"], [/restaurant|nourriture|manger|aliment|cuisine|طعام|أكل|اكل|مطعم/i, "🍽️"], [/fruit|l[ée]gume|فواك|خضار/i, "🍎"], [/animal|حيوان/i, "🦁"], [/corps|جسم|جسد/i, "🧍"], [/maison|بيت|منزل/i, "🏠"], [/[ée]cole|classe|مدرس|فصل|دراس/i, "🏫"], [/travail|m[ée]tier|profession|مهن|وظائف|عمل/i, "💼"], [/temps|heure|jour|mois|semaine|date|وقت|ساعة|أيام|ايام|شهور/i, "⏰"], [/m[ée]t[ée]o|saison|طقس|فصول/i, "⛅"], [/v[êe]tement|ملابس|لبس/i, "👕"], [/voyage|transport|ville|direction|سفر|مواصلات|مدين|اتجاه/i, "✈️"], [/verbe|conjug|فعل|أفعال|افعال/i, "⚡"], [/adjectif|صفات|صفة/i, "✨"], [/question|interrog|سؤال|أسئلة|اسئلة/i, "❓"], [/pr[ée]sent\b|pass[ée]|futur|مضارع|ماضي|مستقبل/i, "🕰️"], [/article|أدوات|ادوات|أداة/i, "🔖"], [/politesse|courtoisie|أدب|ادب/i, "🤝"], [/sport|رياض/i, "⚽"], [/sant[ée]|m[ée]decin|صح|مرض|طبيب/i, "🩺"], [/achat|magasin|shopping|تسوق|شراء/i, "🛍️"], [/t[ée]l[ée]phone|هاتف|تليفون/i, "📱"], [/musique|موسيق/i, "🎵"], [/nature|طبيع/i, "🌿"], [/pays|nationalit|دول|بلاد|جنسي/i, "🌍"]];
