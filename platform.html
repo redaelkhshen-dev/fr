@@ -1940,7 +1940,7 @@ html[data-theme=light] .crP{background:rgba(214,58,105,.12)}html[data-theme=ligh
 @keyframes bnxIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 .bnx-c::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--tc)}
 .bnx-c:hover{transform:translateY(-2px);border-color:var(--tc);box-shadow:0 10px 24px rgba(0,0,0,.3),0 0 0 1px var(--tc) inset}
-.bnx-c.t-live{--tc:#ff4d63}.bnx-c.t-late{--tc:var(--bad)}.bnx-c.t-soon{--tc:var(--warn)}.bnx-c.t-exam{--tc:#6aa8ff}.bnx-c.t-ok{--tc:#3ecf8e}.bnx-c.t-note{--tc:var(--accent)}
+.bnx-c.t-live{--tc:#ff4d63}.bnx-c.t-late{--tc:var(--bad)}.bnx-c.t-soon{--tc:var(--warn)}.bnx-c.t-exam{--tc:#6aa8ff}.bnx-c.t-ok{--tc:#3ecf8e}.bnx-c.t-note{--tc:var(--accent)}.bnx-c.t-reply{--tc:#b07cff}
 .bnx-c.un{background:linear-gradient(270deg,color-mix(in srgb,var(--tc) 16%,transparent),var(--bg2) 75%);border-color:color-mix(in srgb,var(--tc) 55%,var(--line))}
 .bnx-c.un::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);background-size:250% 100%;animation:bnxSheen 5s ease-in-out infinite;pointer-events:none}
 .bnx-c.gone{opacity:0;transform:translateX(-40px) scale(.96);max-height:0;margin-top:0;border-width:0}
@@ -2575,7 +2575,7 @@ const stageLabel = v => v === "all" ? "كل المراحل" : STAGES[v] || "—"
 const sysLabel = v => v === "all" ? "كل الأنظمة" : SYSTEMS[v] || "—";
 
 /* ---------- المصادقة ---------- */
-function clearSubs() { S.hwsubs = []; S.attempts = []; S.examKeys = {}; S.hwKeys = {}; S.certs = []; S.contentOn = false; S.unsubs.forEach(f => f()); S.unsubs = []; if (S.unsubSelf) { S.unsubSelf(); S.unsubSelf = null; } }
+function clearSubs() { S.myComments = []; S.hwsubs = []; S.attempts = []; S.examKeys = {}; S.hwKeys = {}; S.certs = []; S.contentOn = false; S.unsubs.forEach(f => f()); S.unsubs = []; if (S.unsubSelf) { S.unsubSelf(); S.unsubSelf = null; } }
 function sub(col, key) {
   const q = query(collection(db, col), orderBy("createdAt", "desc"));
   S.unsubs.push(onSnapshot(q, s => { S[key] = s.docs.map(d => ({ id: d.id, ...d.data() })); if (key === "students") checkNew(); if (key === "payments") checkPay(); onData(); }, e => console.warn(col, e.code)));
@@ -2596,7 +2596,7 @@ async function countView(id) {
     await b.commit(); done(); S.vcount[id] = (S.vcount[id] || 0) + 1; onData();
   } catch (er) { console.warn("view count", er.code || er); }
 }
-const startContent = () => { if (S.contentOn) return; S.contentOn = true; trackVisit(); subViews(); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "certs"), where("uid", "==", S.student.id)), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("certs", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "attempts"), where("uid", "==", S.student.id)), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("attempts", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "hwsubs"), where("uid", "==", S.student.id)), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("hwsubs", e.code))); };
+const startContent = () => { if (S.contentOn) return; S.contentOn = true; trackVisit(); subViews(); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "comments"), where("uid", "==", S.student.id)), q => { S.myComments = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("myComments", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "certs"), where("uid", "==", S.student.id)), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("certs", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "attempts"), where("uid", "==", S.student.id)), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("attempts", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "hwsubs"), where("uid", "==", S.student.id)), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("hwsubs", e.code))); };
 function checkNew() {
   const pn = S.students.filter(x => x.status === "pending").length;
   if (S.pn === undefined ? pn > 0 : pn > S.pn) toast(`🔔 ${pn} طلب تسجيل بانتظار مراجعتك`, "ok");
@@ -3128,6 +3128,11 @@ function notifItems() {
     const cr = n.createdAt?.seconds ? n.createdAt.seconds * 1000 : now; if (now - cr > 30 * 864e5) continue;
     out.push({ id: `n:${n.id}:${n.updatedAt || 0}`, ts: n.updatedAt || cr, pr: n.kind === "auto" ? 3 : 0.5, cls: n.kind === "auto" ? "" : "soon", ic: n.ic || "📢", t: n.title, s: n.body || "", href: n.href || "#/" });
   }
+  for (const c of S.myComments || []) {
+    if (!c.reply) continue; const rt = c.replyAt?.seconds ? c.replyAt.seconds * 1000 : 0; if (rt && now - rt > 30 * 864e5) continue;
+    const v = (S.videos || []).find(x => x.id === c.videoId), sn = String(c.reply).replace(/\s+/g, " ").trim();
+    out.push({ id: `cr:${c.id}:${c.replyAt?.seconds || 0}`, ts: rt, pr: 0.8, cls: "", ic: "💬", t: `رد مسيو رضا على تعليقك${v ? " في: " + v.title : ""}`, s: sn.length > 110 ? sn.slice(0, 110) + "…" : sn, href: "#/watch/" + c.videoId });
+  }
   for (const l of visible(S.lives || [])) if (l.status === "live") out.push({ id: `live:${l.id}:${l.liveAt || ""}`, ts: l.liveAt || 0, pr: -1, cls: "late", ic: "🔴", t: `بث مباشر الآن: ${l.title}`, s: "اضغط للانضمام للحصة", href: "#/live/" + l.id });
   for (const h of visible(S.homework || [])) {
     const st = hwStatus(h.id), due = hwDue(h.due), cr = h.createdAt?.seconds ? h.createdAt.seconds * 1000 : 0, href = h.questions?.length ? "#/hw/" + h.id : "#/";
@@ -3162,7 +3167,7 @@ function openBell() {
     <p class="sub bnx-fn" style="font-size:.8rem">${perm === "granted" ? "✅ تنبيهات المتصفح مفعّلة — تصلك عند فتح الموقع ولو في تبويب آخر." : perm === "denied" && can ? "تنبيهات المتصفح محظورة من إعدادات الموقع في متصفحك." : "التنبيهات تعمل أثناء فتح الموقع في المتصفح."}</p>
     <div class="mact"><button class="btn btn-line" data-close>إغلاق</button></div>`);
   const bp = $("#bp", m); $(".modal", m).classList.add("bnx-m");
-  const NTT = id => id.startsWith("live:") ? ["live", "بث مباشر"] : id.startsWith("late:") ? ["late", "متأخر"] : id.startsWith("due:") ? ["soon", "تذكير"] : id.startsWith("gr:") ? ["ok", "تصحيح"] : /^(ex|new):/.test(id) ? ["exam", "اختبار"] : ["note", "إعلان"];
+  const NTT = id => id.startsWith("live:") ? ["live", "بث مباشر"] : id.startsWith("late:") ? ["late", "متأخر"] : id.startsWith("due:") ? ["soon", "تذكير"] : id.startsWith("gr:") ? ["ok", "تصحيح"] : id.startsWith("cr:") ? ["reply", "رد على تعليقك"] : /^(ex|new):/.test(id) ? ["exam", "اختبار"] : ["note", "إعلان"];
   const NTG = [["urgent", "عاجل", "🔥"], ["rem", "تذكيرات", "⏰"], ["new", "جديد ومستجدات", "✨"]], ntg = t => t === "live" || t === "late" ? "urgent" : t === "soon" || t === "exam" ? "rem" : "new";
   const CHEV = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>`;
   const burst = el => { if (!el || matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (let i = 0; i < 12; i++) { const sp = document.createElement("span"); sp.className = "bnx-sp"; const an = (i / 12) * Math.PI * 2, d = 38 + Math.random() * 22; sp.style.cssText = `--dx:${Math.cos(an) * d}px;--dy:${Math.sin(an) * d}px;--dl:${Math.random() * 90}ms`; el.append(sp); setTimeout(() => sp.remove(), 900); } };
@@ -3193,7 +3198,7 @@ function openBell() {
 document.addEventListener("click", e => { if (e.target.closest("[data-bell]") && S.student) openBell(); });
 const BN = { t0: 0, base: new Set(), toasted: false };
 function maybeNotify() {
-  if (!S.student || !(S.homework?.length || S.exams?.length)) return;
+  if (!S.student || !(S.homework?.length || S.exams?.length || S.myComments?.length)) return;
   const now = Date.now(), items = notifItems(); if (!BN.t0) BN.t0 = now;
   if (now - BN.t0 < 3000) { items.forEach(x => BN.base.add(x.id)); setTimeout(() => { if (S.student) maybeNotify(); }, 3100); return; }
   const seen = lsSet(seenKey());
