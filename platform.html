@@ -2243,6 +2243,16 @@ html.pwa .loading{visibility:hidden}
 .ins-ph2 .hsx .me{background:none;position:relative;overflow:visible;animation:bnxPulse 2s ease-out infinite}.ins-ph2 .hsx .me img{width:100%;height:100%;border-radius:22%;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,.5)}.ins-ph2 .hsx .me b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:.55rem;color:#fff;white-space:nowrap}
 .ins-pvs{text-align:center}.ins-pvs h3{margin:0 0 6px}.ins-pvs p{margin:0 0 14px;color:var(--muted);max-width:260px}
 html[data-theme=light] .ins-ph2{border-color:#1b2540}
+
+/* ===== psg: قطعة / وثيقة ===== */
+.psg{margin:18px 0 8px;padding:16px 18px;border-radius:18px;border:2px solid var(--accent);background:linear-gradient(180deg,rgba(212,167,58,.1),rgba(212,167,58,.03));box-shadow:0 10px 28px -16px rgba(0,0,0,.6)}
+.psg h3{margin:0 0 10px;text-align:center;font-size:1.05rem}.psgx{white-space:pre-line;text-align:justify;line-height:1.95;font-size:.98rem}
+.psg[data-ql]{direction:ltr}.psg[data-ql] h3{unicode-bidi:plaintext}.psg:not([data-ql]) .psgx{unicode-bidi:plaintext}
+.psg+.card{margin-top:10px;border-inline-start:4px solid var(--accent)}
+.qpg{margin:14px 0;padding:14px;border:2px dashed var(--accent)!important;background:rgba(212,167,58,.05)}.qpgh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.qpg .pgt,.qpg .pgx{width:100%;margin-bottom:8px}.qpg .pgx{resize:vertical;line-height:1.8}.qpg .pgq{margin:6px 0;padding-inline-start:10px;border-inline-start:3px solid var(--accent)}
+#qs[data-ql] .pgt,#qs[data-ql] .pgx{direction:ltr;text-align:left}
+html[data-theme=light] .psg{background:linear-gradient(180deg,#fff3f6,#fff);border-color:#e5497a}html[data-theme=light] .psg+.card{border-inline-start-color:#e5497a}html[data-theme=light] .qpg{border-color:#e5497a!important;background:#fff7f9}html[data-theme=light] .qpg .pgq{border-color:#e5497a}
 </style>
 </head>
 <body>
@@ -3450,7 +3460,7 @@ function renderHwQuiz(id) {
   S.examOk = true; const sb = hwSub(id);
   if (sb?.answers) return showHwResult(h, sb);
   app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="banner" style="margin:0 0 18px"><div><h1>📝 ${esc(h.title)}</h1><p>${h.questions.length} سؤال · ${h.questions.reduce((t, q) => t + (Number(q.pts) || 1), 0)} درجة — يُحَل مرة واحدة، وتظهر الدرجة والأخطاء فور الإرسال</p></div></div>
-    <div class="alert" id="err" hidden></div><form id="xf" novalidate>${h.questions.map((q, i) => `<div class="card xq"${QL(h)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
+    <div class="alert" id="err" hidden></div><form id="xf" novalidate>${h.questions.map((q, i) => `${psgBox(q, h)}<div class="card xq"${QL(h)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
       ${isIQ(q) ? iqHTML(q, i) : q.t === "mcq" ? q.opts.map((o, j) => `<label class="xo"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join("") : `<textarea name="q${i}" maxlength="1500" placeholder="اكتب إجابتك هنا..."></textarea>`}</div>`).join("")}
     <div class="mact"><button class="btn btn-fill" id="sb">إرسال الإجابات</button><a class="btn btn-line" href="#/">إلغاء</a></div></form></div></main>`;
   $("#lo").onclick = doLogout;
@@ -3942,7 +3952,7 @@ function renderExam(id) {
   let t0 = S.exStart[id] || 0; if (!t0) { try { t0 = Number(localStorage.getItem(kst)) || 0; } catch {} if (t0) S.exStart[id] = t0; }
   if (dur && !t0) return examGate(ex, dur, () => { t0 = Date.now(); S.exStart[id] = t0; try { localStorage.setItem(kst, String(t0)); } catch {} renderExam(id); });
   app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="banner" style="margin:0 0 18px"><div><h1>📋 ${esc(ex.title)}</h1><p>${ex.questions.length} سؤال · ${ex.questions.reduce((t, q) => t + (Number(q.pts) || 1), 0)} درجة — يُحَل مرة واحدة فقط، وتظهر الدرجة فور الإرسال</p></div></div>
-    ${dur ? `<div class="xtimer" id="xt">${ringHTML(dur * 60)}<div class="xti"><b>الوقت المتبقي</b><small>تُرسَل إجاباتك تلقائيًا عند انتهاء الوقت</small></div></div>` : ""}<div class="alert" id="err" hidden></div><form id="xf" novalidate>${ex.questions.map((q, i) => `<div class="card xq"${QL(ex)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
+    ${dur ? `<div class="xtimer" id="xt">${ringHTML(dur * 60)}<div class="xti"><b>الوقت المتبقي</b><small>تُرسَل إجاباتك تلقائيًا عند انتهاء الوقت</small></div></div>` : ""}<div class="alert" id="err" hidden></div><form id="xf" novalidate>${ex.questions.map((q, i) => `${psgBox(q, ex)}<div class="card xq"${QL(ex)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
       ${isIQ(q) ? iqHTML(q, i) : q.t === "mcq" ? q.opts.map((o, j) => `<label class="xo"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join("") : `<textarea name="q${i}" maxlength="1500" placeholder="اكتب إجابتك هنا..."></textarea>`}</div>`).join("")}
     <div class="mact"><button class="btn btn-fill" id="sb">إرسال الإجابات</button><a class="btn btn-line" href="#/">إلغاء</a></div></form></div></main>`;
   $("#lo").onclick = doLogout;
@@ -4017,7 +4027,7 @@ function quizResultPage({ title, ex, keys, answers, per, sc, tot, p, pend, back 
     <div class="xrw"><svg viewBox="0 0 130 130" aria-hidden="true"><circle class="b" cx="65" cy="65" r="54"/><circle class="f" cx="65" cy="65" r="54" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${(C * (1 - Math.min(100, p) / 100)).toFixed(1)}"/></svg><div class="xrc"><b>${p}<small>%</small></b><span>${sc ?? "—"} / ${tot ?? "—"}</span></div></div>
     ${cnt ? `<div class="xstats"><div class="g">${ico(XI.ok, 22)}<b>${cnt.ok}</b><small>صحيحة</small></div><div class="r">${ico(XI.no, 22)}<b>${cnt.no}</b><small>خاطئة</small></div><div class="w">${ico(XI.hour, 22)}<b>${cnt.wait}</b><small>بانتظار التصحيح</small></div></div>` : ""}
     <p class="xnote ${pend ? "w" : ""}">${pend ? ico(XI.hour, 17) + " الدرجة مبدئية — فيها أسئلة مقالية بانتظار تصحيح المدرس" : ico(XI.ok, 17) + " تم التصحيح وحفظ درجتك"}</p></div>
-    ${ex.questions.map((q, i) => { const r = per?.[i], ans = answers?.[i], st = r?.ok === true ? "ok" : r?.ok === false ? "no" : ""; return `<div class="card xq ${st}"${QL(ex)}><div class="xh"><span class="xnum ${st}">${r?.ok === true ? ico(XI.ok, 18) : r?.ok === false ? ico(XI.no, 18) : i + 1}</span> <span>${esc(q.q)}</span><small class="badge ${r ? (r.ok ? "good" : r.ok === false ? "bad" : "warn") : ""}">${r ? r.got : "—"} / ${Number(q.pts) || 1}</small></div>
+    ${ex.questions.map((q, i) => { const r = per?.[i], ans = answers?.[i], st = r?.ok === true ? "ok" : r?.ok === false ? "no" : ""; return `${psgBox(q, ex)}<div class="card xq ${st}"${QL(ex)}><div class="xh"><span class="xnum ${st}">${r?.ok === true ? ico(XI.ok, 18) : r?.ok === false ? ico(XI.no, 18) : i + 1}</span> <span>${esc(q.q)}</span><small class="badge ${r ? (r.ok ? "good" : r.ok === false ? "bad" : "warn") : ""}">${r ? r.got : "—"} / ${Number(q.pts) || 1}</small></div>
       ${isIQ(q) ? iqReview(q, ans, keys?.[i]) : q.t === "mcq" ? q.opts.map((o, j) => `<div class="xo r ${keys && keys[i]?.c === j ? "right" : ""} ${ans === j && keys?.[i]?.c !== j ? "wrong" : ""}"><span>${ans === j ? "●" : "○"} ${esc(o)}${keys && keys[i]?.c === j ? " ✓" : ""}</span></div>`).join("") : `<p class="xans">${ans ? esc(ans) : "<i>لم تُجب</i>"}</p>${keys?.[i]?.k?.length ? `<small class="sub">الكلمات المطلوبة: ${esc(keys[i].k.join("، "))}</small>` : `<small class="sub">يصحّحه المدرس</small>`}`}</div>`; }).join("")}
     ${mistakesHTML(ex, keys, answers || [], per)}
     <div class="xfoot"><a class="btn btn-line" href="${back}">${ico(XI.home, 17)} العودة</a><a class="btn btn-fill" href="#/activity">${ico(XI.pulse, 17)} نشاطي</a></div></div></main>`;
@@ -4535,7 +4545,7 @@ function hwModal(h) {
     <label class="fl">آخر موعد (اختياري)<input type="date" name="due" value="${esc(h?.due)}"></label></div>
     <label class="fl">وصف / تعليمات (اختياري)<textarea name="description" maxlength="300">${esc(h?.description)}</textarea></label>
     <h3 style="margin:14px 0 4px">أسئلة تفاعلية (اختياري)</h3><p class="sub" style="margin-bottom:8px;font-size:.85rem">أضف أسئلة اختيار من متعدد أو مقالية، وتُصحَّح تلقائيًا وتظهر للطالب أخطاؤه في الآخر.</p>
-    <div id="qs">${(h?.questions || []).map((q, i) => qBlock(q, S.hwKeys?.[h.id]?.[i])).join("")}</div><button type="button" class="btn btn-line btn-sm" id="qa">+ إضافة سؤال</button>
+    <div id="qs">${qsHTML(h?.questions, S.hwKeys?.[h.id], false)}</div><button type="button" class="btn btn-line btn-sm" id="qa">+ إضافة سؤال</button> <button type="button" class="btn btn-line btn-sm" id="qpa">📄 + إضافة قطعة / وثيقة بأسئلتها</button>
     <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`);
   bindTarget($("#hwf", m), h); bindQs(m, $("#qs", m), 0); bindLang($("#hwf", m), $("#qs", m));
   $("#hwf", m).addEventListener("submit", async e => {
@@ -4598,6 +4608,18 @@ async function examAction(e) {
     if (a === "xdel") { const x = S.exams.find(x => x.id === id); if (!x || !confirm(`حذف الاختبار "${x.title}"؟ (درجات الطلاب السابقة تبقى محفوظة)`)) return; await deleteDoc(doc(db, "exams", id)); try { await deleteDoc(doc(db, "examKeys", id)); } catch {} toast("تم الحذف", "ok"); }
   } catch (er) { toast("فشلت العملية: " + (er.code || er.message), "err"); }
 }
+const psgBox = (q, o) => q?.pg && q.pg.x ? `<section class="psg"${QL(o)}>${q.pg.t ? `<h3>${esc(q.pg.t)}</h3>` : ""}<div class="psgx">${esc(q.pg.x)}</div></section>` : "";
+function pgBlock(pg, inner) {
+  return `<div class="qpg card"><div class="qpgh"><b>📄 قطعة / وثيقة</b><button type="button" class="btn btn-line btn-sm" data-rmpg>حذف القطعة وأسئلتها</button></div>
+    <input class="pgt" maxlength="120" placeholder="عنوان القطعة (اختياري) — مثال: Les rayons du supermarché" value="${esc(pg?.t)}"><textarea class="pgx" maxlength="6000" rows="7" placeholder="اكتب أو الصق نص القطعة / الوثيقة هنا...">${esc(pg?.x)}</textarea>
+    <div class="pgq">${inner}</div><button type="button" class="btn btn-line btn-sm pga">+ سؤال على القطعة</button></div>`;
+}
+function qsHTML(questions, keys, empty) {
+  const qs = questions?.length ? questions : empty ? [null] : []; let out = "", open = false, buf = "", pg = null;
+  const flush = () => { if (open) out += pgBlock(pg, buf); open = false; buf = ""; };
+  qs.forEach((q, i) => { const b = qBlock(q, keys?.[i]); if (q?.pg) { flush(); open = true; pg = q.pg; buf = b; } else if (q?.pgc && open) buf += b; else { flush(); out += b; } });
+  flush(); return out;
+}
 let qSeq = 0;
 const QL = o => o?.lang === "en" || o?.lang === "fr" ? ` data-ql="${o.lang}" lang="${o.lang}"` : "";
 const langField = o => `<label class="fl">لغة الأسئلة<select name="lang"><option value="fr" ${(o?.lang || "fr") === "fr" ? "selected" : ""}>🇫🇷 الفرنسية (Français)</option><option value="en" ${o?.lang === "en" ? "selected" : ""}>🇬🇧 الإنجليزية (English)</option></select></label>`;
@@ -4622,13 +4644,29 @@ function bindQs(m, qs, min) {
   const num = () => $$(".qb", qs).forEach((b, i) => $(".qn", b).textContent = "س" + (i + 1));
   num();
   $("#qa", m).onclick = () => { qs.insertAdjacentHTML("beforeend", qBlock()); num(); };
-  qs.addEventListener("click", e => { if (e.target.closest("[data-rm]")) { if ($$(".qb", qs).length > min) { e.target.closest(".qb").remove(); num(); } else toast("لازم سؤال واحد على الأقل", "err"); } });
+  const qpa = $("#qpa", m); if (qpa) qpa.onclick = () => { qs.insertAdjacentHTML("beforeend", pgBlock(null, qBlock())); num(); $$(".pgt", qs).pop()?.focus(); };
+  qs.addEventListener("click", e => {
+    const a = e.target.closest(".pga"); if (a) { $(".pgq", a.closest(".qpg")).insertAdjacentHTML("beforeend", qBlock()); num(); return; }
+    if (e.target.closest("[data-rmpg]")) { const g = e.target.closest(".qpg"), n = $$(".qb", g).length; if ($$(".qb", qs).length - n < min) return toast("لازم سؤال واحد على الأقل", "err"); if (!confirm("حذف القطعة وكل أسئلتها؟")) return; g.remove(); num(); }
+  });
+  qs.addEventListener("click", e => { if (e.target.closest("[data-rm]")) { if ($$(".qb", qs).length > min) { const b = e.target.closest(".qb"), g = b.closest(".qpg"); b.remove(); if (g && !$(".qb", g)) g.remove(); num(); } else toast("لازم سؤال واحد على الأقل", "err"); } });
   qs.addEventListener("change", e => { if (e.target.classList.contains("qt")) { const b = e.target.closest(".qb"), t = e.target.value; $(".qmcq", b).hidden = t !== "mcq"; $(".qess", b).hidden = t !== "essay"; $(".qfil", b).hidden = !(t === "fill" || t === "drag"); $(".qdis", b).hidden = t !== "drag"; $(".qmat", b).hidden = t !== "match"; const od = t === "orderw" || t === "orders"; $(".qord", b).hidden = !od; if (od) { $(".qor", b).placeholder = t === "orders" ? "اكتب الجمل الصحيحة بالترتيب، كل جملة في سطر\nBonjour, je m'appelle Sara.\nJ'ai quinze ans." : "اكتب الجملة الصحيحة كاملة\nJe suis étudiant à l'université"; $(".qorh", b).textContent = t === "orders" ? "اكتب كل جملة في سطر بالترتيب الصحيح (حد أدنى جملتان). سيتم خلطها للطالب تلقائيًا." : "اكتب الجملة الصحيحة، وكل كلمة ستصبح قطعة يرتّبها الطالب (حد أدنى كلمتان). يتم الخلط تلقائيًا."; } } });
 }
 const shuf = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 function readQs(qs) {
-  const questions = [], ks = [];
+  const questions = [], ks = [], gseen = new Set();
   for (const [i, b] of $$(".qb", qs).entries()) {
+    const g = b.closest(".qpg"), before = questions.length;
+    if (g && !gseen.has(g) && !$(".pgx", g).value.trim()) return { err: `اكتب نص القطعة قبل السؤال ${i + 1}` };
+    const r = readOne(b, i); if (r.err) return r;
+    const tag = {}; if (g) { if (!gseen.has(g)) { gseen.add(g); tag.pg = { t: $(".pgt", g).value.trim(), x: $(".pgx", g).value.trim() }; } else tag.pgc = true; }
+    Object.assign(r.q, tag); questions.push(r.q); ks.push(r.k);
+  }
+  return { questions, ks };
+}
+function readOne(b, i) {
+  const questions = [], ks = [];
+  {
     const t = $(".qt", b).value, q = $(".qq", b).value.trim(), pts = Number($(".qp", b).value) || 1; if (!q) return { err: `اكتب نص السؤال ${i + 1}` };
     if (t === "mcq") {
       const raw = $$(".qopt", b).map(x => x.value.trim()), ci = Number($(".qc:checked", b)?.value ?? -1), opts = [], map = {}; raw.forEach((o, j) => { if (o) { map[j] = opts.length; opts.push(o); } });
@@ -4660,7 +4698,7 @@ function readQs(qs) {
       questions.push({ t, q, pts, opts: [], left: pairs.map(p => p[0]), right: order.map(j => pairs[j][1]) }); ks.push({ m: pairs.map((_, j) => order.indexOf(j)) });
     } else { questions.push({ t, q, pts, opts: [] }); ks.push({ k: $(".qk", b).value.split(/[,،]/).map(x => x.trim()).filter(Boolean) }); }
   }
-  return { questions, ks };
+  return { q: questions[0], k: ks[0] };
 }
 function examModal(ex) {
   const keys = ex ? S.examKeys?.[ex.id] : null;
@@ -4669,8 +4707,8 @@ function examModal(ex) {
     <div class="pubbox"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" name="draft" style="width:20px;height:20px;flex:none" ${!ex || ex.draft ? "checked" : ""}> <span><b>حفظ كمسوّدة (غير منشور)</b><br><small class="sub">لن يراه أي طالب حتى تضغط «نشر الآن» من قائمة الاختبارات.</small></span></label></div>
     <label class="fl">تاريخ النشر (عند إلغاء المسوّدة يظهر للطلاب من هذا اليوم)<input type="date" name="publishAt" value="${esc(ex?.publishAt || todayStr())}"></label>
     <div class="fl"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="xtm" style="width:20px;height:20px;flex:none" ${ex?.duration ? "checked" : ""}> <span>⏱ تفعيل مؤقّت الاختبار (عدّاد تنازلي دائري للطالب)</span></label><input type="number" id="xdur" min="1" max="600" step="1" placeholder="مدة الاختبار بالدقائق" value="${esc(ex?.duration || 30)}" style="margin-top:8px" ${ex?.duration ? "" : "hidden"}><small class="sub">بدون تفعيل يكون الاختبار مفتوح الوقت. عند انتهاء الوقت تُرسَل إجابات الطالب تلقائيًا.</small></div>
-    <h3 style="margin:14px 0 8px">الأسئلة</h3><div id="qs">${(ex?.questions || [null]).map((q, i) => qBlock(q, keys?.[i])).join("")}</div>
-    <button type="button" class="btn btn-line btn-sm" id="qa">+ إضافة سؤال</button>
+    <h3 style="margin:14px 0 8px">الأسئلة</h3><div id="qs">${qsHTML(ex?.questions, keys, true)}</div>
+    <button type="button" class="btn btn-line btn-sm" id="qa">+ إضافة سؤال</button> <button type="button" class="btn btn-line btn-sm" id="qpa">📄 + إضافة قطعة / وثيقة بأسئلتها</button>
     <div class="mact"><button class="btn btn-fill" id="sb">حفظ الاختبار</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`, true);
   const form = $("#xf", m), qs = $("#qs", m); bindTarget(form, ex);
   $("#xtm", m).onchange = e => { $("#xdur", m).hidden = !e.target.checked; };
@@ -4735,7 +4773,7 @@ function exportGrades() {
 }
 function answersModal(name, title, ex, keys, answers) {
   const g = gradeExam(ex, keys, answers);
-  openModal(`<h2>${esc(name)} — ${esc(title)}</h2>${ex.questions.map((q, i) => { const ans = answers[i], r = g.per[i]; return `<div class="card xq"><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge ${r.ok ? "good" : r.ok === false ? "bad" : "warn"}">${r.got}/${r.pts}</small></div>
+  openModal(`<h2>${esc(name)} — ${esc(title)}</h2>${ex.questions.map((q, i) => { const ans = answers[i], r = g.per[i]; return `${psgBox(q, ex)}<div class="card xq"><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge ${r.ok ? "good" : r.ok === false ? "bad" : "warn"}">${r.got}/${r.pts}</small></div>
     ${isIQ(q) ? iqReview(q, ans, keys?.[i]) : q.t === "mcq" ? `<p>إجابة الطالب: <b>${ans >= 0 ? esc(q.opts[ans]) : "لم يجب"}</b> ${r.ok ? "✓" : ""}</p><small class="sub">الصحيحة: ${esc(q.opts[keys?.[i]?.c] ?? "—")}</small>` : `<p class="xans">${ans ? esc(ans) : "<i>لم يجب</i>"}</p>`}</div>`; }).join("")}<div class="mact"><button class="btn btn-line" data-close>إغلاق</button></div>`, true);
 }
 async function gradeAction(e) {
