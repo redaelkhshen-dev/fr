@@ -2295,6 +2295,8 @@ html[data-theme=light] .sbx{background:#fff;border-color:#f0dfe6;box-shadow:0 4p
 .ctx-more{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.ctx-more li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05)}.ctx-more small{color:var(--muted)}.ctx-more b{margin-inline-start:auto}
 .ctx-me{margin-top:14px!important}.ctx-go{position:relative;overflow:hidden}.ctx-go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:ctxSh 3s ease-in-out infinite}@keyframes ctxSh{60%,100%{transform:translateX(120%)}}
 html[data-theme=light] .ctx-hd{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#e5497a,#b82458 80%);border-color:#e5497a}html[data-theme=light] .ctx-hd h3{color:#fff}html[data-theme=light] .ctx-tl,html[data-theme=light] .ctx-tl small{color:#ffe3ec}html[data-theme=light] .ctx-t{background:#fff7f9;border-color:#f3c9d6}html[data-theme=light] .ctx-t span{color:#d63a69}html[data-theme=light] .ctx-more li{background:#fdeef2}html[data-theme=light] .ctx-pc.p1 b{color:#a8431f}html[data-theme=light] .ctx-pm .av{border-color:#e5497a}
+
+.ctx-c{scroll-margin-top:90px}.ctx-c.flash{animation:ctxFl 1.3s ease-in-out 2}@keyframes ctxFl{0%,100%{box-shadow:0 14px 34px -20px rgba(0,0,0,.7)}50%{box-shadow:0 0 0 3px #d4a73a,0 0 40px 6px rgba(212,167,58,.55)}}
 </style>
 </head>
 <body>
@@ -2440,7 +2442,7 @@ const storage = getStorage(fbApp);
 
 /* ---------- الحالة ---------- */
 const S = { vcount: {}, ready: false, user: null, student: null, busy: false, flash: "", videos: [], files: [], homework: [], hwsubs: [], exams: [], lives: [], notices: [], cards: [], cardDecks: [], courses: [], attempts: [], examKeys: {}, hwKeys: {}, certs: [], students: [], pw: {}, comments: [], ratings: [], payments: [], unsubs: [], unsubSelf: null, page: "" };
-const H = { tab: "videos", q: "", closed: new Set() };
+const H = { tab: "videos", q: "", focus: "", closed: new Set() };
 const A = { fq: "", fty: "", vq: "", cvid: "", cq: "", cstage: "", cgrade: "", tab: "overview", q: "", fstage: "", fstatus: "" };
 
 const isAdminUser = () => !!S.user && S.user.email === ADMIN_EMAIL;
@@ -2809,7 +2811,7 @@ function render() {
     if (route === "/pay") return renderPay();
     if (route === "/live") { H.tab = "live"; H.tabMoved = true; return go("/"); }
     if (route.startsWith("/live/")) return renderLiveRoom(route.slice(6));
-    if (route === "/contests") { H.tab = "contests"; H.tabMoved = true; return go("/"); }
+    if (route === "/contests" || route.startsWith("/contests/")) { H.tab = "contests"; H.tabMoved = true; H.focus = route.slice(10); H.q = ""; return go("/"); }
     if (route === "/certs") return renderCerts();
     if (route === "/activity") return renderActivity();
     if (route === "/cards") return renderCards();
@@ -3213,7 +3215,7 @@ function notifItems() {
   }
   for (const e of visible(S.exams || []).filter(examOpen).filter(isCt)) {
     const w = e.announced && (e.winners || []).find(x => x.uid === S.student.id), at = e.announcedAt?.seconds ? e.announcedAt.seconds * 1000 : 0;
-    if (e.announced && (!at || now - at < 14 * 864e5)) { out.push(w ? { id: `ctw:${e.id}`, ts: at, pr: 0.5, ic: "🏆", t: `🎉 مبروك! فزت بالمركز ${w.r} في مسابقة: ${e.title}`, s: w.prize || "شاهد قائمة الفائزين", href: "#/contests" } : { id: `ctw:${e.id}`, ts: at, pr: 1, ic: "🏆", t: `تم إعلان نتائج مسابقة: ${e.title}`, s: "اعرف الفائزين وجوائزهم", href: "#/contests" }); continue; }
+    if (e.announced && (!at || now - at < 14 * 864e5)) { out.push(w ? { id: `ctw:${e.id}`, ts: at, pr: 0.5, ic: "🏆", t: `🎉 مبروك! فزت بالمركز ${w.r} في مسابقة: ${e.title}`, s: w.prize || "شاهد قائمة الفائزين", href: "#/contests/" + e.id } : { id: `ctw:${e.id}`, ts: at, pr: 1, ic: "🏆", t: `تم إعلان نتائج مسابقة: ${e.title}`, s: "اعرف الفائزين وجوائزهم", href: "#/contests/" + e.id }); continue; }
     if (attOf(e.id) || ctEnded(e)) continue;
     out.push({ id: `ct:${e.id}:${td}`, pr: 1.5, ic: "🏆", t: `مسابقة: ${e.title}`, s: e.prizes?.[0] ? "جائزة المركز الأول: " + e.prizes[0] : "شارك الآن وفُز بجوائز", href: "#/exam/" + e.id });
   }
@@ -3601,6 +3603,7 @@ function fillHome() {
   } else if (H.tab === "contests") {
     const cs = ctList().filter(m);
     list.innerHTML = cs.length ? `<div class="ctx-hero"><span>${ico(ST_IC.contests, 34)}</span><div><h2>المسابقات</h2><p>شارك، تنافس، وفُز بجوائز الأوائل وأعلى الدرجات 🏆</p></div></div><div class="ctx-list">${cs.map(ctCard).join("")}</div>` : `<div class="cwrap"><div class="chead"><span class="cmed dim">${ico(ST_IC.contests, 38)}</span><h2>لا توجد مسابقات حاليًا</h2><p>تابع الإشعارات — مسابقة جديدة بجوائز قريبًا 🏆</p></div></div>`;
+    if (H.focus) { const el = $(`[data-cid="${CSS.escape(H.focus)}"]`, list); if (el) { H.focus = ""; setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2600); }, 150); } }
   } else if (H.tab === "certs") {
     { const cs = myCerts(); list.innerHTML = cs.length ? `<div class="cwrap"><div class="chead"><span class="cmed">${ico(ST_IC.certs, 38)}</span><h2>شهاداتي</h2><p>${cs.length} ${cs.length === 1 ? "شهادة تقدير" : "شهادات تقدير"} — فخورون بتميّزك ✨</p></div><div class="cgrid">${cs.map(c => certThumb(c, true)).join("")}</div></div>` : "";  if (cs.length) fitCerts(list); } if (!list.innerHTML) list.innerHTML = `<div class="cwrap"><div class="chead"><span class="cmed dim">${ico(ST_IC.certs, 38)}</span><h2>لا توجد شهادات بعد</h2><p>اجتهد في الدروس والاختبارات وستصلك شهادة تقدير 🌟</p></div></div>`;
   } else if (H.tab === "exams") {
@@ -3991,7 +3994,7 @@ function ctCard(e) {
   const ws = e.announced ? e.winners || [] : [];
   const win = ws.length ? `<div class="ctx-w"><h4><span>🏆</span> قائمة الفائزين</h4>${ws.length >= 3 ? podium(ws.slice(0, 3).map(w => ({ r: w.r, top: avatarHTML({ photo: w.photo, name: w.name }, 52) + `<span class="ctx-mk">${CT_M[w.r - 1]}</span>`, t: esc(w.name), s: `${w.pct}%${w.prize ? " · " + esc(cleanPz(w.prize)) : ""}` }))) : ""}${ws.slice(ws.length >= 3 ? 3 : 0).map(w => `<div class="ctx-r r${w.r} ${w.uid === S.student.id ? "me" : ""}"><span class="ctx-n">${CT_M[w.r - 1] || w.r}</span>${avatarHTML({ photo: w.photo, name: w.name }, 38)}<div class="ctx-i"><b>${esc(w.name)}</b><small>${w.sc}/${w.total} · ${w.pct}%</small></div>${w.prize ? `<em>${esc(cleanPz(w.prize))}</em>` : ""}</div>`).join("")}</div>` : "";
   const act = a ? `<a class="btn btn-line xbtn" href="#/exam/${esc(e.id)}">${ico(XI.eye, 17)} عرض نتيجتي</a>` : ended ? `<span class="ctx-end">🏁 انتهت المسابقة</span>` : `<a class="btn btn-fill xbtn ctx-go" href="#/exam/${esc(e.id)}">${ico(XI.play, 17)} شارك الآن وتنافس</a>`;
-  return `<article class="ctx-c ${ended ? "end" : ""} ${my ? "won" : ""}"><header class="ctx-hd"><i class="ctx-sp"></i><span class="ctx-st ${stat[0]}">${stat[1]}</span><div class="ctx-cup"><span>🏆</span></div><h3>${esc(e.title)}</h3>${left ? `<div class="ctx-tm"><div class="ctx-tl"><span>⏳ ${left}</span><small>${esc(e.endDate)}</small></div><div class="ctx-tr"><i style="width:${pc}%"></i></div></div>` : ""}</header>
+  return `<article class="ctx-c ${ended ? "end" : ""} ${my ? "won" : ""}" data-cid="${esc(e.id)}"><header class="ctx-hd"><i class="ctx-sp"></i><span class="ctx-st ${stat[0]}">${stat[1]}</span><div class="ctx-cup"><span>🏆</span></div><h3>${esc(e.title)}</h3>${left ? `<div class="ctx-tm"><div class="ctx-tl"><span>⏳ ${left}</span><small>${esc(e.endDate)}</small></div><div class="ctx-tr"><i style="width:${pc}%"></i></div></div>` : ""}</header>
     <div class="ctx-ts">${tile("q", n, "سؤال")}${tile("star", tot, "درجة")}${e.duration ? tile("timer", e.duration, "دقيقة") : tile("cal", "مفتوح", "الوقت")}</div>
     ${my ? `<div class="ctx-me">🎉 مبروك! حصلت على المركز ${my.r}${my.prize ? " — " + esc(cleanPz(my.prize)) : ""}</div>` : ""}${prizes}${win}<div class="ctx-a">${act}</div></article>`;
 }
@@ -4802,7 +4805,7 @@ function examModal(ex, ct) {
     $("#sb", m).disabled = true;
     try {
       const r = ex ? doc(db, "exams", ex.id) : doc(collection(db, "exams"));
-      if (ex) { await updateDoc(r, data); if (ex.draft && !data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests" : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
+      if (ex) { await updateDoc(r, data); if (ex.draft && !data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests/" + r.id : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
       else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); if (!data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests" : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
       await setDoc(doc(db, "examKeys", r.id), { keys: ks }); m.remove(); toast(data.draft ? "تم الحفظ كمسوّدة — لم يُنشر للطلاب" : "تم حفظ الاختبار ونشره", "ok");
     } catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
@@ -4981,7 +4984,7 @@ function ctRankModal(id) {
   $("#ctan", m)?.addEventListener("click", async () => {
     if (pend && !confirm("يوجد مقالي غير مصحَّح، سيُعلن الترتيب الحالي. متابعة؟")) return;
     const n = Math.min(10, Math.max(3, pz.length)), winners = rows.slice(0, n).map((r, i) => ({ r: i + 1, uid: r.uid, name: shortN(r.name), photo: r.st?.photo && !r.st.photo.startsWith("data:") ? r.st.photo : "", sc: r.sc, total: r.total, pct: r.pct, prize: pz[i] || "" }));
-    try { const first = !ex.announced; await updateDoc(doc(db, "exams", ex.id), { winners, announced: true, announcedAt: serverTimestamp() }); if (first) await autoNotice({ ic: "🏆", title: "تم إعلان نتائج مسابقة: " + ex.title, body: "اعرف الفائزين وجوائزهم", href: "#/contests" }, ex); m.remove(); toast("تم إعلان الفائزين للطلاب 🏆", "ok"); } catch (er) { toast("فشل: " + (er.code || er.message), "err"); }
+    try { const first = !ex.announced; await updateDoc(doc(db, "exams", ex.id), { winners, announced: true, announcedAt: serverTimestamp() }); if (first) await autoNotice({ ic: "🏆", title: "تم إعلان نتائج مسابقة: " + ex.title, body: "اعرف الفائزين وجوائزهم", href: "#/contests/" + ex.id }, ex); m.remove(); toast("تم إعلان الفائزين للطلاب 🏆", "ok"); } catch (er) { toast("فشل: " + (er.code || er.message), "err"); }
   });
   $("#ctun", m)?.addEventListener("click", async () => { try { await updateDoc(doc(db, "exams", ex.id), { announced: false }); m.remove(); toast("تم إخفاء النتائج", "ok"); } catch (er) { toast("فشل: " + (er.code || er.message), "err"); } });
 }
