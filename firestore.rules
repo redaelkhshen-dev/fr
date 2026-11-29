@@ -205,6 +205,11 @@ service cloud.firestore {
       allow read: if isAdmin() || isActiveStudent();
       allow write: if isAdmin();
     }
+    // رابط الفيديو الحقيقي: لا يظهر في قائمة الفيديوهات، ويُجلب لفيديو واحد فقط عند فتحه (الطالب لا يستطيع عمل list)
+    match /videoKeys/{id} {
+      allow get: if isAdmin() || isActiveStudent();
+      allow list, write: if isAdmin();
+    }
     match /liveKeys/{id} {
       allow read: if isAdmin() || (isActiveStudent()
         && exists(/databases/$(database)/documents/lives/$(id))

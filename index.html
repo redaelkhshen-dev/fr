@@ -2570,12 +2570,27 @@ function authMsg(e) {
 const fmtSize = n => !n ? "" : n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const fmtDate = t => { try { return t?.toDate ? t.toDate().toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" }) : "—"; } catch { return "—"; } };
 const ytId = u => { u = (u || "").trim(); if (/^[\w-]{11}$/.test(u)) return u; const m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/); return m ? m[1] : ""; };
+const PH_TH = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#1b1608"/><circle cx="160" cy="90" r="30" fill="none" stroke="#d4a73a" stroke-width="3"/><path d="M151 74v32l28-16z" fill="#d4a73a"/></svg>');
+const hasThumb = v => !!(v && (v.thumb || v.ytId)), thumbOf = v => v?.thumb || (v?.ytId ? `https://i.ytimg.com/vi/${v.ytId}/mqdefault.jpg` : PH_TH);
+const WK = {}, WKP = new Set(), ytOf = v => v?.ytId || S.videoKeys?.[v?.id] || WK[v?.id] || "";
+const makeThumb = y => new Promise(res => { const im = new Image(), t = setTimeout(() => res(""), 7000); im.crossOrigin = "anonymous"; im.onload = () => { try { const c = document.createElement("canvas"); c.width = 320; c.height = 180; c.getContext("2d").drawImage(im, 0, 0, 320, 180); clearTimeout(t); res(c.toDataURL("image/jpeg", 0.72)); } catch { clearTimeout(t); res(""); } }; im.onerror = () => { clearTimeout(t); res(""); }; im.src = `https://i.ytimg.com/vi/${y}/mqdefault.jpg`; });
+async function secureKey(vid, y, thumb, has) {
+  if (!(thumb || has)) { try { await updateDoc(doc(db, "videos", vid), { ytId: y }); } catch {} return false; }
+  try { await setDoc(doc(db, "videoKeys", vid), { ytId: y }); await updateDoc(doc(db, "videos", vid), { ...(thumb ? { thumb } : {}), ytId: deleteField() }); return true; }
+  catch (e) { console.warn("videoKeys", e.code); try { await updateDoc(doc(db, "videos", vid), { ytId: y }); } catch {} return false; }
+}
+let _mig = false;
+async function migrateKeys() {
+  if (_mig || !isAdminUser() || !S.videos.length) return; const todo = S.videos.filter(v => v.ytId); if (!todo.length) return; _mig = true; let n = 0, noth = 0;
+  for (const v of todo) { const th = v.thumb || await makeThumb(v.ytId); if (!th) { noth++; continue; } if (await secureKey(v.id, v.ytId, th, th)) n++; else break; }
+  if (n) toast(`🔒 تم تأمين ${n} فيديو (إخفاء الرابط الحقيقي)`, "ok"); if (noth) toast(`تعذر تأمين ${noth} فيديو لعدم تحميل صورته المصغرة — جرّب تعديل الفيديو وحفظه`, "err");
+}
 const driveLink = u => { const m = (u || "").match(/drive\.google\.com\/file\/d\/([\w-]+)/) || (u || "").match(/drive\.google\.com\/open\?id=([\w-]+)/); return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : u; };
 const stageLabel = v => v === "all" ? "كل المراحل" : STAGES[v] || "—";
 const sysLabel = v => v === "all" ? "كل الأنظمة" : SYSTEMS[v] || "—";
 
 /* ---------- المصادقة ---------- */
-function clearSubs() { S.myComments = []; S.hwsubs = []; S.attempts = []; S.examKeys = {}; S.hwKeys = {}; S.certs = []; S.contentOn = false; S.unsubs.forEach(f => f()); S.unsubs = []; if (S.unsubSelf) { S.unsubSelf(); S.unsubSelf = null; } }
+function clearSubs() { S.myComments = []; S.videoKeys = {}; for (const k in WK) delete WK[k]; S.hwsubs = []; S.attempts = []; S.examKeys = {}; S.hwKeys = {}; S.certs = []; S.contentOn = false; S.unsubs.forEach(f => f()); S.unsubs = []; if (S.unsubSelf) { S.unsubSelf(); S.unsubSelf = null; } }
 function sub(col, key) {
   const q = query(collection(db, col), orderBy("createdAt", "desc"));
   S.unsubs.push(onSnapshot(q, s => { S[key] = s.docs.map(d => ({ id: d.id, ...d.data() })); if (key === "students") checkNew(); if (key === "payments") checkPay(); onData(); }, e => console.warn(col, e.code)));
@@ -2613,7 +2628,7 @@ let _odT = 0;
 function onData() { if (_odT) return; _odT = setTimeout(() => { _odT = 0; onDataNow(); }, 40); }
 function onDataNow() {
   if (!isAdminUser() && S.student) { paintBell(); maybeNotify(); }
-  if (isAdminUser()) { if ($("#abody")) fillTab(); paintHwModal(); }
+  if (isAdminUser()) { if ($("#abody")) fillTab(); paintHwModal(); migrateKeys(); }
   else if (S.page === "home") fillHome();
   else if (S.page === "watch" && !S.watchOk) render();
   else if (S.page === "activity") paintActivity();
@@ -2664,7 +2679,7 @@ async function attachStudent(u) {
 onAuthStateChanged(auth, async u => {
   clearSubs(); S.user = u; S.student = null;
   if (!u) { S.ready = true; render(); return; }
-  if (u.email === ADMIN_EMAIL) { subViews(); sub("students", "students"); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); S.unsubs.push(onSnapshot(collection(db, "certs"), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "attempts"), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwKeys"), q => { S.hwKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "examKeys"), q => { S.examKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwsubs"), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); sub("comments", "comments"); sub("payments", "payments"); S.unsubs.push(onSnapshot(collection(db, "studentPw"), q => { S.pw = Object.fromEntries(q.docs.map(d => [d.id, d.data().pw])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "ratings"), s => { S.ratings = s.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.ready = true; render(); return; }
+  if (u.email === ADMIN_EMAIL) { subViews(); sub("students", "students"); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); S.unsubs.push(onSnapshot(collection(db, "certs"), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "attempts"), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwKeys"), q => { S.hwKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "videoKeys"), q => { S.videoKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().ytId])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "examKeys"), q => { S.examKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwsubs"), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); sub("comments", "comments"); sub("payments", "payments"); S.unsubs.push(onSnapshot(collection(db, "studentPw"), q => { S.pw = Object.fromEntries(q.docs.map(d => [d.id, d.data().pw])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "ratings"), s => { S.ratings = s.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.ready = true; render(); return; }
   if (S.busy) return;
   await attachStudent(u);
 });
@@ -3360,9 +3375,9 @@ const sideList = curId => {
   const all = visible(S.videos), cs = visible(S.courses || []).slice().reverse(), cids = new Set(cs.map(c => c.id)), cur = all.find(x => x.id === curId), cc = cur?.courseId;
   if (!all.filter(x => x.id !== curId).length) return `<p class="sub">لا يوجد المزيد</p>`;
   const row = (x, i) => { const pr = getProg(x.id), me = x.id === curId, pc = Math.min(100, Math.round(pr.p || 0));
-    return `<a class="sdr${me ? " cur" : ""}${pr.done ? " dn" : ""}" href="#/watch/${esc(x.id)}"${me ? ' aria-current="true"' : ""}><span class="sdn">${i}</span><span class="sdt"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(x.ytId)}/mqdefault.jpg" alt="">${pr.done ? `<i class="sdk">✓</i>` : me ? `<i class="sdp">▶</i>` : ""}${pc > 0 && !pr.done ? `<i class="sdb"><b style="width:${pc}%"></b></i>` : ""}</span><span class="sdx"><b>${esc(x.title)}</b><small>${me ? "● تشاهده الآن" : pr.done ? "✓ مكتمل" : pc > 0 ? `أكملت ${pc}%` : "لم تبدأ بعد"}</small></span></a>`; };
+    return `<a class="sdr${me ? " cur" : ""}${pr.done ? " dn" : ""}" href="#/watch/${esc(x.id)}"${me ? ' aria-current="true"' : ""}><span class="sdn">${i}</span><span class="sdt"><img loading="lazy" src="${thumbOf(x)}" alt="">${pr.done ? `<i class="sdk">✓</i>` : me ? `<i class="sdp">▶</i>` : ""}${pc > 0 && !pr.done ? `<i class="sdb"><b style="width:${pc}%"></b></i>` : ""}</span><span class="sdx"><b>${esc(x.title)}</b><small>${me ? "● تشاهده الآن" : pr.done ? "✓ مكتمل" : pc > 0 ? `أكملت ${pc}%` : "لم تبدأ بعد"}</small></span></a>`; };
   const grp = (id, ic, title, vids) => { const dn = vids.filter(x => getProg(x.id).done).length, pc = vids.length ? Math.round(vids.reduce((n, x) => n + Math.min(100, getProg(x.id).p || 0), 0) / vids.length) : 0, has = vids.some(x => x.id === curId);
-    return `<details class="sdg${has ? " has" : ""}"${has ? " open" : ""}><summary><span class="sdi${vids[0]?.ytId ? " vt" : ""}">${vids[0]?.ytId ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(vids[0].ytId)}/mqdefault.jpg" alt=""><i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><b>${vids.length}</b>` : ic}</span><span class="sdh"><b>${esc(title)}</b><small>${has ? "الكورس الحالي · " : ""}${vids.length} ${vids.length === 1 ? "درس" : "دروس"} · أكملت ${dn}</small><span class="sdq"><i style="width:${pc}%"></i></span></span><em>${pc}%</em><span class="sda" aria-hidden="true">⌄</span></summary><div class="sdl">${vids.map((x, i) => row(x, i + 1)).join("")}</div></details>`; };
+    return `<details class="sdg${has ? " has" : ""}"${has ? " open" : ""}><summary><span class="sdi${hasThumb(vids[0]) ? " vt" : ""}">${hasThumb(vids[0]) ? `<img loading="lazy" src="${thumbOf(vids[0])}" alt=""><i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><b>${vids.length}</b>` : ic}</span><span class="sdh"><b>${esc(title)}</b><small>${has ? "الكورس الحالي · " : ""}${vids.length} ${vids.length === 1 ? "درس" : "دروس"} · أكملت ${dn}</small><span class="sdq"><i style="width:${pc}%"></i></span></span><em>${pc}%</em><span class="sda" aria-hidden="true">⌄</span></summary><div class="sdl">${vids.map((x, i) => row(x, i + 1)).join("")}</div></details>`; };
   const gs = cs.map(c => ({ c, v: all.filter(x => x.courseId === c.id).slice().reverse() })).filter(g => g.v.length), oth = all.filter(x => !x.courseId || !cids.has(x.courseId));
   const out = gs.map(g => ({ k: g.c.id, h: grp(g.c.id, "📚", g.c.title, g.v), cur: g.c.id === cc })); if (oth.length) out.push({ k: "_o", h: grp("_o", "🎬", "فيديوهات أخرى", oth), cur: !cc || !cids.has(cc) });
   out.sort((a, b) => (b.cur ? 1 : 0) - (a.cur ? 1 : 0));
@@ -3480,7 +3495,7 @@ function hwSubmitModal(id) {
     catch (er) { showErr("فشل الإرسال: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
 }
-const vCard = (x, i) => { const pr = getProg(x.id); return `<a class="vcard" style="--i:${i}" href="#/watch/${esc(x.id)}" data-y="${esc(x.ytId)}"><div class="thumb"><span class="num">${String(i + 1).padStart(2, "0")}</span><img class="fr on" loading="lazy" src="https://i.ytimg.com/vi/${esc(x.ytId)}/mqdefault.jpg" alt=""><span class="play"><i>▶</i></span>${pr.done ? `<span class="done">✓ تمت المشاهدة</span>` : ""}${vwBadge(x.id)}${favBtn("v:" + x.id)}<span class="vp"><i style="width:${pr.p}%"></i></span></div><div class="vb"><h3>${esc(x.title)}</h3>${x.description ? `<p>${esc(x.description)}</p>` : ""}${pr.p > 0 && !pr.done ? `<small class="resume">▶ كمّل من ${fmtTime(pr.t)} · أكملت ${Math.round(pr.p)}%</small>` : ""}</div></a>`; };
+const vCard = (x, i) => { const pr = getProg(x.id); return `<a class="vcard" style="--i:${i}" href="#/watch/${esc(x.id)}" ${x.ytId ? `data-y="${esc(x.ytId)}"` : ""}><div class="thumb"><span class="num">${String(i + 1).padStart(2, "0")}</span><img class="fr on" loading="lazy" src="${thumbOf(x)}" alt=""><span class="play"><i>▶</i></span>${pr.done ? `<span class="done">✓ تمت المشاهدة</span>` : ""}${vwBadge(x.id)}${favBtn("v:" + x.id)}<span class="vp"><i style="width:${pr.p}%"></i></span></div><div class="vb"><h3>${esc(x.title)}</h3>${x.description ? `<p>${esc(x.description)}</p>` : ""}${pr.p > 0 && !pr.done ? `<small class="resume">▶ كمّل من ${fmtTime(pr.t)} · أكملت ${Math.round(pr.p)}%</small>` : ""}</div></a>`; };
 const ST_IC = {
   videos: '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m10.4 9.4 4.2 2.6-4.2 2.6z"/>',
   files: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
@@ -3503,7 +3518,7 @@ function fillHome() {
   { const te = $("#tabex"); if (te) { const n = visible(S.exams).filter(examOpen).filter(x => !attOf(x.id)).length; setTb(te, n ? `<span class="pbadge">${n}</span>` : ""); } }
   { const sbx = $("#subs"); if (sbx) sbx.innerHTML = subStrip(S.student); }
   { const c = $("#cont"); if (c) { const cand = visible(S.videos).map(v => ({ v, ...getProg(v.id), at: Math.max(S.student.progress?.[v.id]?.at || 0, readLocal()[v.id]?.at || 0) })).filter(x => x.p > 0 && !x.done && x.t > 5).sort((a, b) => b.at - a.at)[0];
-    c.innerHTML = cand ? `<a class="cont" href="#/watch/${esc(cand.v.id)}"><span class="cont-th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(cand.v.ytId)}/mqdefault.jpg" alt=""><i>▶</i></span><span class="cont-b"><small>كمّل من حيث وقفت</small><b>${esc(cand.v.title)}</b><span class="cont-bar"><i style="width:${Math.min(100, cand.p)}%"></i></span><em>وقفت عند ${fmtTime(cand.t)}${cand.d ? " من " + fmtTime(cand.d) : ""} · ${agoMs(cand.at)}</em></span><span class="btn btn-fill cont-go">▶ كمّل من ${fmtTime(cand.t)}</span></a>` : ""; } }
+    c.innerHTML = cand ? `<a class="cont" href="#/watch/${esc(cand.v.id)}"><span class="cont-th"><img loading="lazy" src="${thumbOf(cand.v)}" alt=""><i>▶</i></span><span class="cont-b"><small>كمّل من حيث وقفت</small><b>${esc(cand.v.title)}</b><span class="cont-bar"><i style="width:${Math.min(100, cand.p)}%"></i></span><em>وقفت عند ${fmtTime(cand.t)}${cand.d ? " من " + fmtTime(cand.d) : ""} · ${agoMs(cand.at)}</em></span><span class="btn btn-fill cont-go">▶ كمّل من ${fmtTime(cand.t)}</span></a>` : ""; } }
   const q = H.q.trim().toLowerCase();
   const m = x => !q || (x.title || "").toLowerCase().includes(q) || (x.description || "").toLowerCase().includes(q);
   if (H.tab === "videos") {
@@ -3512,7 +3527,7 @@ function fillHome() {
     if (!cs.length) list.innerHTML = v.length ? v.map(vCard).join("") : `<div class="empty">لا توجد فيديوهات لمرحلتك حاليًا</div>`;
     else {
       const sect = (id, ic, title, desc, vids) => { const dn = vids.filter(x => getProg(x.id).done).length, pc = vids.length ? Math.round(vids.reduce((a, x) => a + Math.min(100, getProg(x.id).p), 0) / vids.length) : 0;
-        return `<section class="crs"><details class="crd" data-id="${esc(id)}" ${H.closed.has(id) ? "" : "open"}><summary class="crh"><span class="crI vth">${vids[0]?.ytId ? `<img loading="lazy" src="https://i.ytimg.com/vi/${esc(vids[0].ytId)}/mqdefault.jpg" alt="">` : ic}<i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i></span><div class="crT"><b>${esc(title)}</b>${desc ? `<small>${esc(desc)}</small>` : ""}<div class="crM"><span>${vids.length} ${vids.length === 1 ? "درس" : "دروس"}</span><span>·</span><span>أكملت ${dn} من ${vids.length}</span><span class="crP"><i style="width:${pc}%"></i></span><em>${pc}%</em></div></div><span class="crA" aria-hidden="true">⌄</span></summary><div class="grid crg">${vids.map(vCard).join("")}</div></details></section>`; };
+        return `<section class="crs"><details class="crd" data-id="${esc(id)}" ${H.closed.has(id) ? "" : "open"}><summary class="crh"><span class="crI vth">${hasThumb(vids[0]) ? `<img loading="lazy" src="${thumbOf(vids[0])}" alt="">` : ic}<i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i></span><div class="crT"><b>${esc(title)}</b>${desc ? `<small>${esc(desc)}</small>` : ""}<div class="crM"><span>${vids.length} ${vids.length === 1 ? "درس" : "دروس"}</span><span>·</span><span>أكملت ${dn} من ${vids.length}</span><span class="crP"><i style="width:${pc}%"></i></span><em>${pc}%</em></div></div><span class="crA" aria-hidden="true">⌄</span></summary><div class="grid crg">${vids.map(vCard).join("")}</div></details></section>`; };
       const html = cs.map(c => ({ c, vids: v.filter(x => x.courseId === c.id) })).filter(g => g.vids.length).map(g => sect(g.c.id, "📚", g.c.title, g.c.description, g.vids));
       const other = v.filter(x => !x.courseId || !cids.has(x.courseId)); if (other.length) html.push(sect("_other", "🎬", "فيديوهات أخرى", "", other));
       list.innerHTML = html.join("") || `<div class="empty">لا توجد فيديوهات لمرحلتك حاليًا</div>`;
@@ -3542,6 +3557,12 @@ function renderWatch(id) {
   const v = S.videos.find(x => x.id === id);
   if (!v) { app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="empty">${S.videos.length ? "الفيديو غير موجود" : "جاري التحميل..."}</div><p class="alt" style="margin-top:16px"><a href="#/">← العودة للرئيسية</a></p></main>`; $("#lo").onclick = doLogout; return; }
   if (!visible([v]).length) { app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="empty">هذا الفيديو غير متاح لمرحلتك</div><p class="alt" style="margin-top:16px"><a href="#/">← العودة للرئيسية</a></p></main>`; $("#lo").onclick = doLogout; return; }
+  const yid = v.ytId || WK[id];
+  if (!yid) {
+    app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="empty" id="wkm">جاري تجهيز الفيديو...</div><p class="alt" style="margin-top:16px"><a href="#/">← العودة للرئيسية</a></p></main>`; $("#lo").onclick = doLogout;
+    if (!WKP.has(id)) { WKP.add(id); getDoc(doc(db, "videoKeys", id)).then(d => { const y = d.exists() ? d.data().ytId : ""; if (!y) throw 0; WK[id] = y; }).catch(() => { const m = $("#wkm"); if (m) m.textContent = "تعذر تحميل الفيديو الآن، أعد تحميل الصفحة"; }).finally(() => { WKP.delete(id); if (WK[id] && S.page === "watch" && location.hash === "#/watch/" + id) renderWatch(id); }); }
+    return;
+  }
   S.watchOk = true; countView(id);
 
   const wm = `${esc(s.name)} · ${esc(s.phone)}`;
@@ -3549,7 +3570,7 @@ function renderWatch(id) {
   app.innerHTML = `${studentHeader()}<main class="wrap sec wide"><div class="watch"><div>
     <div class="pbar wpb ${pr.p >= 90 ? "fin100" : ""}" style="--p:${pr.p}"><div class="ring" aria-hidden="true"><b id="pp">${Math.round(pr.p)}%</b></div><div class="vpm"><div class="vph"><span>🎯 تقدمك في هذا الفيديو</span><small id="pt">${pr.done ? "✅ أتممت مشاهدة هذا الفيديو" : st0 ? "سيبدأ الفيديو من حيث توقفت" : ""}</small></div>
       ${st0 ? `<div class="rs-note" id="rsn">▶ بدأنا من حيث وقفت (${fmtTime(st0)}) <button type="button" id="rst">ابدأ من البداية</button></div>` : ""}<div class="vtrack"><i id="pf" style="width:${pr.p}%"></i><u style="inset-inline-start:25%"></u><u style="inset-inline-start:50%"></u><u style="inset-inline-start:75%"></u><u class="fin" style="inset-inline-start:90%" title="يُحتسب مكتملًا عند 90%">🏁</u></div></div></div>
-    <div class="player" id="pl"><iframe id="ytp" src="https://www.youtube-nocookie.com/embed/${esc(v.ytId)}?rel=0&modestbranding=1&fs=0&disablekb=1&iv_load_policy=3&playsinline=1&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${st0 ? "&start=" + st0 : ""}" title="${esc(v.title)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
+    <div class="player" id="pl"><iframe id="ytp" src="https://www.youtube-nocookie.com/embed/${esc(yid)}?rel=0&modestbranding=1&fs=0&disablekb=1&iv_load_policy=3&playsinline=1&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${st0 ? "&start=" + st0 : ""}" title="${esc(v.title)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
       <div class="wm">${wm}</div><div class="wm b">${wm}</div><button class="fsx" id="fsx" type="button" aria-label="إغلاق ملء الشاشة">✕ إغلاق</button></div><div class="pctl" id="pc"><button class="btn btn-line btn-sm ibtn" id="fs" type="button"></button></div>
     <h1 style="font-size:1.4rem;margin-top:16px">${esc(v.title)}</h1><div class="vw-row" id="vwr">${vwBadge(id, "big")}<span class="vw-l">مشاهدة</span><span class="fav-w">${favBtn("v:" + id)}<small>مفضلتي</small></span></div>
     <p class="sub" style="margin-top:6px">${v.description ? esc(v.description) : ""}</p>
@@ -4177,7 +4198,7 @@ function paintActivity() {
   const mx = Math.max(1, ...cnt);
   $("#wk").innerHTML = days.map((d, i) => `<div class="wk-d ${i === 6 ? "today" : ""}"><span class="wk-n">${cnt[i] || ""}</span><i style="height:${Math.max(4, cnt[i] / mx * 90)}px" class="${cnt[i] ? "on" : ""}"></i><small>${d.toLocaleDateString("ar-EG", { weekday: "short" })}</small></div>`).join("");
   $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === AC.tab));
-  const al = $("#al"), row = (v, inner) => `<div class="arow"><a class="athumb" href="#/watch/${esc(v.id)}"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.ytId)}/mqdefault.jpg" alt=""></a><div class="ainfo">${inner}</div></div>`;
+  const al = $("#al"), row = (v, inner) => `<div class="arow"><a class="athumb" href="#/watch/${esc(v.id)}"><img loading="lazy" src="${thumbOf(v)}" alt=""></a><div class="ainfo">${inner}</div></div>`;
   if (AC.tab === "videos") {
     const seen = [...done, ...going].sort((a, b) => b.at - a.at);
     al.innerHTML = (seen.length ? seen.map(p => row(p.v, `<a href="#/watch/${esc(p.v.id)}"><h3>${esc(p.v.title)}</h3></a><div class="pbar-track" style="margin:6px 0"><i style="width:${p.p}%"></i></div><small>${p.done ? xchip("ok", "مكتمل", "good") : xchip("play", Math.round(p.p) + "%", "warn")} · آخر مشاهدة ${agoMs(p.at)}</small>`)).join("") : `<div class="empty">لم تشاهد أي فيديو بعد. ابدأ الآن من الصفحة الرئيسية!</div>`)
@@ -4463,7 +4484,7 @@ const TABS = {
       if (key[so]) list = [...list].sort((x, y) => key[so](x) - key[so](y)); else if (so === "az") list = [...list].sort((x, y) => (x.title || "").localeCompare(y.title || "", "ar"));
       const $g = $("#vl", b); $g.className = "vdx-grid " + (w === "list" ? "list" : "");
       $g.innerHTML = list.map((v, i) => { const c = v.courseId && S.courses.find(c => c.id === v.courseId), st = vstat(v.id), na = (v.attachments || []).length;
-        return `<article class="vdx-c" style="--i:${Math.min(i, 12)}"><div class="vdx-th"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.ytId)}/mqdefault.jpg" alt=""><a class="vdx-pl" href="https://youtu.be/${esc(v.ytId)}" target="_blank" rel="noopener" title="معاينة على يوتيوب" aria-label="معاينة"><span>${ico(SI.play, 26)}</span></a>${c ? `<span class="vdx-rb">${ico(SI.layers, 13)} ${esc(c.title)}</span>` : ""}<span class="vdx-vw2">${vwEye(14)} ${vFmt(vNum(v.id))}</span>${na ? `<span class="vdx-at">${ico(SI.clip, 13)} ${na}</span>` : ""}</div>
+        return `<article class="vdx-c" style="--i:${Math.min(i, 12)}"><div class="vdx-th"><img loading="lazy" src="${thumbOf(v)}" alt=""><a class="vdx-pl" href="https://youtu.be/${esc(ytOf(v))}" target="_blank" rel="noopener" title="معاينة على يوتيوب" aria-label="معاينة"><span>${ico(SI.play, 26)}</span></a>${c ? `<span class="vdx-rb">${ico(SI.layers, 13)} ${esc(c.title)}</span>` : ""}<span class="vdx-vw2">${vwEye(14)} ${vFmt(vNum(v.id))}</span>${na ? `<span class="vdx-at">${ico(SI.clip, 13)} ${na}</span>` : ""}</div>
         <div class="vdx-bd"><h3>${esc(v.title)}</h3>${v.description ? `<p class="vdx-ds">${esc(v.description)}</p>` : ""}<div class="vdx-tg"><span>${stageLabel(v.stage)}</span><span>${sysLabel(v.system)}</span><span class="g">${gradeLabel(v)}</span></div></div>
         <div class="vdx-ft"><span class="vdx-s" title="التقييم">${ico(SI.star, 15)}<b>${st.avg}</b></span><span class="vdx-s" title="التعليقات">${ico(SI.msg, 15)}<b>${st.c}</b></span><span class="vdx-ac">${ib("", "vedit", v.id, "edit", "تعديل الفيديو")}${ib("r", "vdel", v.id, "trash", "حذف الفيديو")}</span></div></article>`; }).join("") || `<div class="vdx-empty">${ico(SI.play, 40)}<h3>لا توجد فيديوهات مطابقة</h3><p>غيّر البحث أو الفلتر، أو أضف فيديو جديد.</p></div>`;
     }
@@ -5893,7 +5914,7 @@ async function contentAction(e) {
   try {
     if (a === "vadd") return videoModal();
     if (a === "vedit") return videoModal(S.videos.find(v => v.id === id));
-    if (a === "vdel") { const v = S.videos.find(v => v.id === id); if (v && confirm(`حذف الفيديو "${v.title}"؟`)) { for (const a of v.attachments || []) if (a.storagePath) { try { await deleteObject(ref(storage, a.storagePath)); } catch {} } await deleteDoc(doc(db, "videos", id)); toast("تم الحذف", "ok"); } return; }
+    if (a === "vdel") { const v = S.videos.find(v => v.id === id); if (v && confirm(`حذف الفيديو "${v.title}"؟`)) { for (const a of v.attachments || []) if (a.storagePath) { try { await deleteObject(ref(storage, a.storagePath)); } catch {} } await deleteDoc(doc(db, "videos", id)); try { await deleteDoc(doc(db, "videoKeys", id)); } catch {} toast("تم الحذف", "ok"); } return; }
     if (a === "fadd") return fileModal();
     if (a === "fedit") return fileModal(S.files.find(f => f.id === id));
     if (a === "fdel") {
@@ -5917,7 +5938,7 @@ function bindTarget(form, c) {
 function videoModal(v, preset) {
   const m = openModal(`<h2>${v ? "تعديل فيديو" : "إضافة فيديو"}</h2><div class="alert" id="err" hidden></div>
     <form id="vf" novalidate><label class="fl">عنوان الفيديو<input name="title" maxlength="120" value="${esc(v?.title)}"></label>
-    <label class="fl">رابط YouTube<input name="url" dir="ltr" placeholder="https://youtu.be/XXXXXXXXXXX" value="${v ? `https://youtu.be/${esc(v.ytId)}` : ""}"></label>
+    <label class="fl">رابط YouTube<input name="url" dir="ltr" placeholder="https://youtu.be/XXXXXXXXXXX" value="${v && ytOf(v) ? `https://youtu.be/${esc(ytOf(v))}` : ""}"></label>
     <p class="sub" style="margin-top:-6px;font-size:.84rem">اجعل الفيديو على يوتيوب <b>غير مدرج (Unlisted)</b> مع السماح بالتضمين.</p>
     <label class="fl">الكورس (اختياري)<select name="courseId"><option value="">بدون كورس</option>${S.courses.slice().reverse().map(c => `<option value="${esc(c.id)}" ${(v?.courseId || preset?.id) === c.id ? "selected" : ""}>📚 ${esc(c.title)}</option>`).join("")}</select></label>${targetFields(v || preset)}<label class="fl">وصف (اختياري)<textarea name="description" maxlength="300">${esc(v?.description)}</textarea></label>
     <div class="fl"><span>📎 ملفات الشرح للتحميل (PDF, Word, PowerPoint, Excel, صور, ZIP...)</span><div id="atl" class="atl"></div>
@@ -5935,7 +5956,7 @@ function videoModal(v, preset) {
     e.preventDefault(); showErr(""); const f = new FormData(e.target), title = (f.get("title") || "").trim(), id = ytId(f.get("url"));
     if (!title) return showErr("اكتب عنوان الفيديو");
     if (!id) return showErr("رابط يوتيوب غير صحيح");
-    const data = { title, ytId: id, courseId: f.get("courseId") || "", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", description: (f.get("description") || "").trim() };
+    const data = { title, courseId: f.get("courseId") || "", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", description: (f.get("description") || "").trim() };
     const pn = $$("[data-pn]", m).map(x => x.value.trim()), pairs = [...e.target.atf.files].map((x, i) => ({ x, n: pn[i] })).filter(o => o.x.size > 0), files = pairs.map(o => o.x), fnames = pairs.map(o => o.n), lraw = (f.get("atu") || "").split(/\n+/).map(l => l.trim()).filter(Boolean), links = lraw.map(l => (l.includes("|") ? l.slice(l.indexOf("|") + 1) : l).trim()), lnames = lraw.map(l => l.includes("|") ? l.slice(0, l.indexOf("|")).trim() : "");
     att.forEach(a => { a.name = (a.name || "").trim() || "ملف شرح"; });
     if (files.some(x => x.size > 50 * 1048576)) return showErr("الحد الأقصى لحجم كل ملف 50 ميجا");
@@ -5952,7 +5973,10 @@ function videoModal(v, preset) {
       links.forEach((l, i) => att.push({ name: lnames[i] || decodeURIComponent(l.split("?")[0].split("/").pop() || "ملف").slice(0, 60) || "ملف شرح", url: driveLink(l), storagePath: "", ext: "link", size: 0 }));
       data.attachments = att;
       for (const sp of removed) { try { await deleteObject(ref(storage, sp)); } catch {} }
-      if (v) await updateDoc(doc(db, "videos", v.id), data); else { const nr = await addDoc(collection(db, "videos"), { ...data, createdAt: serverTimestamp() }); await autoNotice({ ic: "🎬", title: "فيديو جديد: " + title, body: data.courseId ? "ضمن كورس: " + (S.courses.find(c => c.id === data.courseId)?.title || "") : "تمت إضافة درس جديد لمرحلتك", href: "#/watch/" + nr.id }, data); } m.remove(); toast("تم الحفظ", "ok"); }
+      const oldY = v ? ytOf(v) : "", th = (!v || oldY !== id || !v.thumb) ? await makeThumb(id) : "";
+      let vid = v?.id; if (th) data.thumb = th;
+      if (v) { await updateDoc(doc(db, "videos", v.id), data); if (oldY !== id && !(await secureKey(v.id, id, th, th || v.thumb))) toast("تم الحفظ لكن لم يُؤمَّن الرابط (صورة مصغرة أو قواعد)", "err"); } else { const nr = await addDoc(collection(db, "videos"), { ...data, createdAt: serverTimestamp() }); vid = nr.id;
+        if (!(await secureKey(vid, id, th, th))) toast("تم الحفظ لكن لم يُؤمَّن الرابط — تأكد من نشر firestore.rules الجديدة", "err"); await autoNotice({ ic: "🎬", title: "فيديو جديد: " + title, body: data.courseId ? "ضمن كورس: " + (S.courses.find(c => c.id === data.courseId)?.title || "") : "تمت إضافة درس جديد لمرحلتك", href: "#/watch/" + nr.id }, data); } m.remove(); toast("تم الحفظ", "ok"); }
     catch (er) { showErr((er.code || "").startsWith("storage/") ? "تعذر رفع الملفات على Firebase Storage. تأكد من تفعيله وقواعده أو استخدم روابط." : "فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; $("#pg", m).hidden = true; }
   });
 }
