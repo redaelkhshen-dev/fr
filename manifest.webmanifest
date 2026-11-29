@@ -33,5 +33,33 @@
   "orientation": "portrait",
   "categories": [
     "education"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "shortcuts": [
+    {
+      "name": "الفيديوهات",
+      "short_name": "فيديوهات",
+      "url": "./#/",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "تسجيل الدخول",
+      "short_name": "دخول",
+      "url": "./#/login",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

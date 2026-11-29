@@ -5,9 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0a07">
 <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}try{var n=navigator,c=n.connection||{};if((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||c.saveData||/2g/.test(c.effectiveType||""))document.documentElement.classList.add("lite");document.addEventListener("visibilitychange",function(){document.documentElement.classList.toggle("hid",document.hidden)})}catch(e){}</script>
+<script>try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("pwa")}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="splash/s-1290x2796.jpg" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1179x2556.jpg" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1284x2778.jpg" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1170x2532.jpg" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1125x2436.jpg" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1242x2688.jpg" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-828x1792.jpg" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1242x2208.jpg" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-750x1334.jpg" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-640x1136.jpg" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1620x2160.jpg" media="(device-width:810px) and (device-height:1080px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1668x2388.jpg" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-2048x2732.jpg" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1488x2266.jpg" media="(device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s-1640x2360.jpg" media="(device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
 <meta name="apple-mobile-web-app-title" content="تطبيق مسيو رضا">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2209,9 +2225,28 @@ html[data-theme=light] .smx-sc{--sc:#d63a69}html[data-theme=light] .smx-sc.good{
 .inx-tip{display:block;margin:8px 0 0;padding:9px 12px;border-radius:12px;background:rgba(224,184,79,.1);line-height:1.7;font-size:.9rem}.inx-tip svg{display:inline-block;vertical-align:-3px;margin-inline-end:6px}.inx-em{padding:18px;text-align:center;color:var(--muted,#9aa3b2)}
 html[data-theme=light] .inx-sc>div,html[data-theme=light] .inx-card{background:#fff;border-color:#f3c9d6}html[data-theme=light] .inx-sc b{color:#d63a69}html[data-theme=light] .inx-bar{background:#fbe3ea}html[data-theme=light] .inx-b,html[data-theme=light] .inx-bk i,html[data-theme=light] .inx-wb i,html[data-theme=light] .inx-hb i{background:linear-gradient(180deg,#f06292,#c92c5f)}html[data-theme=light] .inx-tip{background:#fdeef2}html[data-theme=light] .inx-rk,html[data-theme=light] .inx-pc.bad{background:#fde1e8;color:#c92c5f}html[data-theme=light] .inx-it{border-color:#f3c9d6}
 @media(max-width:600px){.inx-sc b{font-size:1.25rem}.inx-top{flex-wrap:wrap}.inx-hb{gap:2px}}
+
+/* ===== spl: شاشة تحميل التطبيق (PWA) ===== */
+.spl{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 42%,#3a2c0e 0,#17120a 45%,#0b0a07 100%);color:#f0cf6e;transition:opacity .5s,transform .5s}
+html.pwa #splash{display:flex}.spl.out{opacity:0;transform:scale(1.04);pointer-events:none}
+html.pwa .loading{visibility:hidden}
+.spl-ring{position:relative;width:132px;height:132px;margin-bottom:14px;animation:splIn .8s cubic-bezier(.2,.9,.3,1.2) both}.spl-ring img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:50%;object-fit:cover;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.spl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffe9a8,#c9971c,#7a5a14,#ffe9a8);animation:splSp 3s linear infinite}.spl-ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(212,167,58,.45);animation:bnxPulse 2s ease-out infinite}
+.spl-ring i{position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(212,167,58,.28),transparent 65%);animation:splGl 2.4s ease-in-out infinite}
+.spl-t{font-size:1.5rem;font-family:var(--fd);animation:splUp .7s .25s both}.spl-s{color:#bcb193;animation:splUp .7s .4s both}
+.spl-bar{width:140px;height:4px;margin-top:18px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;animation:splUp .7s .5s both}.spl-bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#c9971c,#ffe9a8);animation:splBar 1.3s ease-in-out infinite}
+@keyframes splIn{from{opacity:0;transform:scale(.6)}}@keyframes splSp{to{transform:rotate(360deg)}}@keyframes splGl{50%{opacity:.5;transform:scale(1.12)}}@keyframes splUp{from{opacity:0;transform:translateY(12px)}}@keyframes splBar{0%{transform:translateX(120%)}100%{transform:translateX(-260%)}}
+.spl.pv{position:absolute;display:flex;border-radius:inherit;z-index:1}.spl.pv .spl-ring{width:92px;height:92px}.spl.pv .spl-t{font-size:1.1rem}.spl.pv .spl-s{font-size:.75rem}
+.ins-pv{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:6px}
+.ins-ph2{position:relative;width:190px;height:380px;border-radius:34px;border:6px solid #2a2418;background:#0b0a07;overflow:hidden;box-shadow:0 24px 48px -18px rgba(0,0,0,.7),0 0 0 1px rgba(212,167,58,.35)}
+.ins-ph2 .hsx{position:absolute;inset:0;padding:38px 14px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;align-content:start;background:linear-gradient(160deg,#243a63,#0e1a33)}.ins-ph2 .hsx span{aspect-ratio:1;border-radius:22%;background:rgba(255,255,255,.14)}
+.ins-ph2 .hsx .me{background:none;position:relative;overflow:visible;animation:bnxPulse 2s ease-out infinite}.ins-ph2 .hsx .me img{width:100%;height:100%;border-radius:22%;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,.5)}.ins-ph2 .hsx .me b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:.55rem;color:#fff;white-space:nowrap}
+.ins-pvs{text-align:center}.ins-pvs h3{margin:0 0 6px}.ins-pvs p{margin:0 0 14px;color:var(--muted);max-width:260px}
+html[data-theme=light] .ins-ph2{border-color:#1b2540}
 </style>
 </head>
 <body>
+<div id="splash" class="spl" aria-hidden="true"><div class="spl-ring"><i></i><img src="icon-192.png" alt=""></div><b class="spl-t">مسيو رضا الخشن</b><small class="spl-s">منصة تعليم اللغة الفرنسية</small><span class="spl-bar"><i></i></span></div>
 <div id="app"><div class="loading"><div><div class="eif" aria-hidden="true"><svg viewBox="0 0 64 96" width="56" height="84"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c9971c"/></linearGradient></defs><g class="et" fill="none" stroke="url(#eg)" stroke-linecap="round" stroke-linejoin="round"><path class="e1" stroke-width="2.4" d="M32 4v10"/><path class="e2" stroke-width="3" d="M32 14 26 40h12zM26 40 20 60h24L38 40"/><path class="e3" stroke-width="3" d="M20 60 10 90M44 60l10 30M10 90h10c2-8 6-14 12-14s10 6 12 14h10"/><path class="e4" stroke-width="2" d="M24 50h16M17 68h30M22 40h20M15 80h34"/></g></svg><i class="esp"></i></div>جاري التحميل...</div></div></div>
 <div id="modal-root"></div>
 <div id="toast" aria-live="polite"></div>
@@ -2689,8 +2724,9 @@ function renderExpired() {
 }
 setInterval(() => { if (S.student && S.ready && !isAdminUser()) { const st = subInfo(S.student).state; if (st !== S.subSt) { const was = S.subSt; S.subSt = st; if (was && (st === "expired" || was === "expired")) render(); } } }, 30000);
 
+function hideSplash() { const e = document.getElementById("splash"); if (!e || e.dataset.h) return; e.dataset.h = 1; setTimeout(() => { e.classList.add("out"); setTimeout(() => e.remove(), 600); }, Math.max(0, 1300 - performance.now())); }
 function render() {
-  if (!S.ready) return;
+  if (!S.ready) return; hideSplash();
   stopTracker(); previewStop(); stopCommentSubs(); stopActivitySubs(); stopPaySubs();
   const route = location.hash.slice(1) || "/";
   S.page = ""; S.watchOk = false;
@@ -2913,12 +2949,17 @@ function renderInstall() {
     <div class="ins-note">${fsv(INSI.phone, 22)}<span><b>على iPhone؟</b> افتح الرابط في Safari، اضغط زر المشاركة ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></div></div></section>
   <section class="band"><div class="wrap"><div class="ins-hd"><span class="eyebrow">لماذا التطبيق؟</span><h2>كل ما تحتاجه على شاشتك</h2></div>
     <div class="ins-feat">${INS_FEAT.map(([i, t, d]) => `<div class="ins-f"><span class="ins-fi">${fsv(INSI[i], 26)}</span><b>${t}</b><small>${d}</small></div>`).join("")}</div></div></section>
+  <section class="band"><div class="wrap"><div class="ins-hd"><span class="eyebrow">الأيقونة وشاشة التحميل</span><h2>هكذا يظهر التطبيق عندك</h2><p>أيقونة المنصة على شاشتك الرئيسية، وشاشة ترحيب تظهر لحظة فتحه قبل تحميل الدروس.</p></div>
+    <div class="ins-pv"><div class="ins-pvs"><div class="ins-ph2"><div class="hsx">${Array.from({ length: 5 }, () => "<span></span>").join("")}<span class="me"><img src="icon-192.png" alt=""><b>مسيو رضا</b></span>${Array.from({ length: 6 }, () => "<span></span>").join("")}</div></div></div>
+    <div class="ins-pvs"><div class="ins-ph2" id="inspv"><div class="spl pv">${document.getElementById("splash")?.innerHTML || '<div class="spl-ring"><i></i><img src="icon-192.png" alt=""></div><b class="spl-t">مسيو رضا الخشن</b><small class="spl-s">منصة تعليم اللغة الفرنسية</small><span class="spl-bar"><i></i></span>'}</div></div></div></div>
+    <div style="text-align:center;margin-top:18px"><button type="button" class="btn btn-line btn-sm" id="inspr">↻ أعد تشغيل المعاينة</button></div></div></section>
   <section class="band alt" id="ins-video"><div class="wrap"><div class="ins-hd"><span class="eyebrow">فيديو</span><h2>خطوات التعامل مع المنصة</h2><p>شاهد الشرح الكامل: من التسجيل إلى المشاهدة والاختبارات.</p></div>
     <div class="ins-vid"><button type="button" class="ins-vp" id="insv" aria-label="تشغيل الفيديو"><img src="https://i.ytimg.com/vi/${INS_VID}/hqdefault.jpg" alt="" loading="lazy"><span class="ins-play">${fsv('<path d="m8 5 12 7-12 7z" fill="currentColor"/>', 34)}</span><span class="ins-vt">▶ شاهد الشرح</span></button></div>
     <div class="ins-feat ins-do">${INS_DO.map(([i, t, d], k) => `<div class="ins-f"><span class="ins-fi">${fsv(INSI[i], 26)}<em>${k + 1}</em></span><b>${t}</b><small>${d}</small></div>`).join("")}</div>
     <div class="ins-cta"><a class="btn btn-fill" href="#/register">ابدأ الآن — إنشاء حساب ${ARROW}</a><a class="btn btn-line" href="#/login">تسجيل الدخول</a></div></div></section>
   </main><footer class="foot"><div class="wrap foot-in"><span>© 2026 مسيو رضا الخشن. جميع الحقوق محفوظة.</span><div class="srow sm">${socRow()}</div></div></footer>`;
   bindPubNav();
+  $("#inspr").onclick = () => { const e = $("#inspv .spl"); const n = e.cloneNode(true); e.replaceWith(n); };
   $("#insv").onclick = e => { const b = e.currentTarget; b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${INS_VID}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="خطوات التعامل مع المنصة" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
 }
 
