@@ -2197,6 +2197,18 @@ html[data-theme=light] .stx-c.on{background:linear-gradient(135deg,var(--sc),col
 @media(max-width:600px){.smx-bar .ntx-s{max-width:none}}
 html[data-theme=light] .ntx-ht h2{color:#fff}
 html[data-theme=light] .smx-sc{--sc:#d63a69}html[data-theme=light] .smx-sc.good{--sc:#1fae66}html[data-theme=light] .smx-sc.warn{--sc:#e08a00}html[data-theme=light] .smx-sc.bad{--sc:#e0405a}html[data-theme=light] .smx-sc.on em{color:#fff}
+
+/* ===== inx: إحصائيات التدريس ===== */
+.inx-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.inx-sc>div{padding:14px;border-radius:16px;background:var(--card,#1a1d27);border:1px solid var(--line,rgba(255,255,255,.1));text-align:center}.inx-sc b{display:block;font-size:1.6rem;color:var(--gold,#e0b84f)}.inx-sc small{color:var(--muted,#9aa3b2)}
+.inx-card{padding:16px;margin-bottom:14px;border-radius:20px;background:var(--card,#1a1d27);border:1px solid var(--line,rgba(255,255,255,.1))}.inx-card h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:1.1rem}
+.inx-it{padding:12px 0;border-top:1px dashed var(--line,rgba(255,255,255,.12))}.inx-it:first-of-type{border-top:0}.inx-top{display:flex;align-items:center;gap:10px}.inx-rk{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:.85rem;background:rgba(224,84,106,.18);color:#ff8aa0}.inx-tt{flex:1;min-width:0}.inx-tt b{display:block;line-height:1.5}.inx-tt small,.inx-sm{color:var(--muted,#9aa3b2)}.inx-sm{display:block;margin-top:4px}
+.inx-pc{flex:none;padding:4px 10px;border-radius:99px;font-size:.8rem;font-weight:700}.inx-pc.bad{background:rgba(224,84,106,.18);color:#ff8aa0}
+.inx-bar{height:8px;margin:10px 0 6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.inx-b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e0b84f,#e0546a);transform-origin:right;animation:inxG .8s ease both}@keyframes inxG{from{transform:scaleX(0)}}
+.inx-bk,.inx-wb,.inx-hb{display:flex;align-items:flex-end;gap:6px;height:84px;margin:10px 0}.inx-bk span,.inx-wb span,.inx-hb span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;position:relative}.inx-bk i,.inx-wb i,.inx-hb i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e0b84f,#a8841f);transition:height .6s}.inx-bk em,.inx-wb em{font-style:normal;font-size:.72rem;color:var(--muted,#9aa3b2)}.inx-bk small,.inx-wb small,.inx-hb small{font-size:.62rem;color:var(--muted,#9aa3b2);white-space:nowrap}
+.inx-hb{height:110px;gap:3px;margin-bottom:22px}.inx-hb small{position:absolute;bottom:-18px}.inx-hb .top i,.inx-wb .top i{background:linear-gradient(180deg,#ff8aa0,#e0546a)}.inx-wb{margin-bottom:6px}
+.inx-tip{display:block;margin:8px 0 0;padding:9px 12px;border-radius:12px;background:rgba(224,184,79,.1);line-height:1.7;font-size:.9rem}.inx-tip svg{display:inline-block;vertical-align:-3px;margin-inline-end:6px}.inx-em{padding:18px;text-align:center;color:var(--muted,#9aa3b2)}
+html[data-theme=light] .inx-sc>div,html[data-theme=light] .inx-card{background:#fff;border-color:#f3c9d6}html[data-theme=light] .inx-sc b{color:#d63a69}html[data-theme=light] .inx-bar{background:#fbe3ea}html[data-theme=light] .inx-b,html[data-theme=light] .inx-bk i,html[data-theme=light] .inx-wb i,html[data-theme=light] .inx-hb i{background:linear-gradient(180deg,#f06292,#c92c5f)}html[data-theme=light] .inx-tip{background:#fdeef2}html[data-theme=light] .inx-rk,html[data-theme=light] .inx-pc.bad{background:#fde1e8;color:#c92c5f}html[data-theme=light] .inx-it{border-color:#f3c9d6}
+@media(max-width:600px){.inx-sc b{font-size:1.25rem}.inx-top{flex-wrap:wrap}.inx-hb{gap:2px}}
 </style>
 </head>
 <body>
@@ -2549,7 +2561,7 @@ async function countView(id) {
     await b.commit(); done(); S.vcount[id] = (S.vcount[id] || 0) + 1; onData();
   } catch (er) { console.warn("view count", er.code || er); }
 }
-const startContent = () => { if (S.contentOn) return; S.contentOn = true; subViews(); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "certs"), where("uid", "==", S.student.id)), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("certs", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "attempts"), where("uid", "==", S.student.id)), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("attempts", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "hwsubs"), where("uid", "==", S.student.id)), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("hwsubs", e.code))); };
+const startContent = () => { if (S.contentOn) return; S.contentOn = true; trackVisit(); subViews(); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "certs"), where("uid", "==", S.student.id)), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("certs", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "attempts"), where("uid", "==", S.student.id)), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("attempts", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "hwsubs"), where("uid", "==", S.student.id)), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("hwsubs", e.code))); };
 function checkNew() {
   const pn = S.students.filter(x => x.status === "pending").length;
   if (S.pn === undefined ? pn > 0 : pn > S.pn) toast(`🔔 ${pn} طلب تسجيل بانتظار مراجعتك`, "ok");
@@ -4227,13 +4239,14 @@ const AD_IC = {
   exams: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
   lives: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
   grades: '<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',
+  insights: '<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/><circle cx="19" cy="6" r="1.2"/>',
   certs: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14.2-1.5 7 5-2.7 5 2.7-1.5-7"/>',
   comments: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   notices: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
   security: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
   payments: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/>'
 };
-const AD_GROUPS = [["الرئيسية", [["overview", "نظرة عامة"], ["students", "الطلاب"], ["subs", "اشتراكات"], ["revenue", "الإيرادات"]]], ["المحتوى", [["courses", "الكورسات"], ["cards", "بطاقات الكلمات"], ["videos", "الفيديوهات"], ["files", "الملفات"], ["homework", "الواجبات"], ["exams", "الاختبارات"]]], ["التواصل", [["lives", "البث المباشر"], ["notices", "الإشعارات"], ["comments", "التعليقات"]]], ["التقييم", [["grades", "رصد الدرجات"], ["certs", "الشهادات"]]], ["المالية", [["payments", "المدفوعات"]]], ["الإعدادات", [["security", "الأمان وكلمة السر"]]]];
+const AD_GROUPS = [["الرئيسية", [["overview", "نظرة عامة"], ["students", "الطلاب"], ["subs", "اشتراكات"], ["revenue", "الإيرادات"]]], ["المحتوى", [["courses", "الكورسات"], ["cards", "بطاقات الكلمات"], ["videos", "الفيديوهات"], ["files", "الملفات"], ["homework", "الواجبات"], ["exams", "الاختبارات"]]], ["التواصل", [["lives", "البث المباشر"], ["notices", "الإشعارات"], ["comments", "التعليقات"]]], ["التقييم", [["grades", "رصد الدرجات"], ["insights", "إحصائيات التدريس"], ["certs", "الشهادات"]]], ["المالية", [["payments", "المدفوعات"]]], ["الإعدادات", [["security", "الأمان وكلمة السر"]]]];
 function renderAdmin() {
   S.page = "admin";
   const nav = AD_GROUPS.map(([g, items], gi) => `${gi ? '<div class="sep"></div>' : ""}<div class="asg">${g}</div>${items.map(([k, t]) => `<button class="atab" data-t="${k}" title="${t}"><i class="ai"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AD_IC[k]}</svg></i><span class="al">${t}</span><span class="ab"></span></button>`).join("")}`).join("");
@@ -4682,6 +4695,75 @@ TABS.certs = {
     $("#cl2", b).innerHTML = l.map(c => `<div class="acard"><div class="fcard" style="border:0;padding:0"><div class="ficon">🏅</div><div class="t"><h3>${esc(c.name)}</h3><small>${esc(c.title)} · ${esc(certDate(c))}</small></div></div>
       <div class="m"><span class="badge">${stageLabel(c.stage)}</span><span class="badge">${sysLabel(c.system)}</span><span class="badge good">${esc(c.grade || "")}</span></div>
       <div class="acts"><button class="btn btn-line btn-sm" data-a="cview" data-id="${esc(c.id)}">معاينة</button><button class="btn btn-fill btn-sm" data-a="cedit" data-id="${esc(c.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="cdel" data-id="${esc(c.id)}">حذف</button></div></div>`).join("") || `<div class="empty">لم تُصدر شهادات بعد</div>`;
+  }
+};
+/* ===== إحصائيات المدرس: الفيديوهات المتروكة، الأسئلة الأكثر غلطًا، أوقات الدخول ===== */
+function trackVisit() {
+  if (!S.student?.id || isAdminUser()) return;
+  try { if (sessionStorage.getItem("rf_act")) return; sessionStorage.setItem("rf_act", "1"); } catch {}
+  const now = new Date(), a = S.student.progress?.__act || {};
+  const h = Array.from({ length: 24 }, (_, i) => +(a.h?.[i]) || 0), w = Array.from({ length: 7 }, (_, i) => +(a.w?.[i]) || 0);
+  h[now.getHours()]++; w[now.getDay()]++;
+  const rec = { h, w, n: (a.n || 0) + 1, at: Date.now() };
+  S.student.progress = { ...(S.student.progress || {}), __act: rec };
+  updateDoc(doc(db, "students", S.student.id), { "progress.__act": rec }).catch(() => {});
+}
+const INX_D = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const inxHr = h => `${h % 12 || 12} ${h < 12 ? "ص" : "م"}`;
+const inxMin = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const inxMed = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+function insightsData() {
+  const act = S.students.filter(x => x.status === "active");
+  const vids = S.videos.map(v => {
+    const rs = act.filter(x => fits(v, x)).map(x => x.progress?.[v.id]).filter(r => r && r.p > 0);
+    const ab = rs.filter(r => r.p < 90), bk = [0, 0, 0, 0]; ab.forEach(r => bk[Math.min(3, Math.floor(r.p / 25))]++);
+    return { v, started: rs.length, done: rs.length - ab.length, ab: ab.length, rate: rs.length ? ab.length / rs.length : 0, bk, stop: inxMed(ab.map(r => r.t || 0).filter(Boolean)), pct: inxMed(ab.map(r => r.p)) };
+  }).filter(x => x.started >= 2 && x.ab > 0).sort((a, b) => b.rate - a.rate || b.ab - a.ab);
+  const qs = [];
+  S.exams.forEach(ex => {
+    const keys = S.examKeys?.[ex.id]; if (!keys) return;
+    const ats = S.attempts.filter(a => a.examId === ex.id && a.score !== undefined && Array.isArray(a.answers));
+    ex.questions.forEach((q, i) => {
+      let n = 0, bad = 0; const oc = {};
+      ats.forEach(a => { const g = gradeExam(ex, keys, a.answers).per[i]; if (!g || g.ok === null) return; n++; if (!g.ok) bad++; if (q.t === "mcq") { const c = a.answers[i]; if (c !== undefined && c !== null) oc[c] = (oc[c] || 0) + 1; } });
+      if (n < 2 || !bad) return;
+      let wrongTop = null; if (q.t === "mcq") { const e = Object.entries(oc).filter(([k]) => +k !== keys[i]?.c).sort((a, b) => b[1] - a[1])[0]; if (e) wrongTop = { t: q.opts?.[+e[0]], n: e[1] }; }
+      qs.push({ ex, q, i, n, bad, rate: bad / n, wrongTop, right: q.t === "mcq" ? q.opts?.[keys[i]?.c] : "" });
+    });
+  });
+  qs.sort((a, b) => b.rate - a.rate || b.bad - a.bad);
+  const h = Array(24).fill(0), w = Array(7).fill(0); let real = 0, est = 0;
+  act.forEach(x => {
+    const ac = x.progress?.__act;
+    if (ac && Array.isArray(ac.h)) { real++; ac.h.forEach((n, i) => h[i] += +n || 0); (ac.w || []).forEach((n, i) => w[i] += +n || 0); return; }
+    const ts = []; Object.entries(x.progress || {}).forEach(([k, r]) => { if (!k.startsWith("__") && r?.at) ts.push(r.at); });
+    S.attempts.filter(a => a.uid === x.id).forEach(a => { try { ts.push(attDate(a).getTime()); } catch {} });
+    if (ts.length) est++; ts.forEach(t => { const d = new Date(t); if (!isNaN(d)) { h[d.getHours()]++; w[d.getDay()]++; } });
+  });
+  return { vids, qs, h, w, real, est, total: act.length };
+}
+TABS.insights = {
+  skel: () => `<section class="ntx-hero"><i class="ntx-o o1"></i><i class="ntx-o o2"></i><i class="ntx-o o3"></i><div class="ntx-bell"><span>${ico(AD_IC.grades, 30)}</span></div><div class="ntx-ht"><h2>إحصائيات التدريس</h2><small>اعرف فين الطلاب بيقفوا، وإيه أكتر حاجة بتتغلط، ومتى بيدخلوا — وحسّن شرحك على أساسها</small></div></section><div id="inx"></div>`,
+  fill: b => {
+    const D = insightsData(), el = $("#inx", b), bar = (p, c) => `<i class="inx-b ${c || ""}" style="width:${Math.max(3, Math.round(p * 100))}%"></i>`;
+    const vC = D.vids.slice(0, 8).map((x, k) => { const mx = Math.max(1, ...x.bk);
+      return `<div class="inx-it"><div class="inx-top"><span class="inx-rk">${k + 1}</span><div class="inx-tt"><b>${esc(x.v.title)}</b><small>${x.started} بدأوه · ${x.done} أكملوه · ${x.ab} تركوه</small></div><span class="inx-pc bad">${Math.round(x.rate * 100)}٪ تركوه</span></div>
+        <div class="inx-bar">${bar(x.rate, "bad")}</div>
+        <div class="inx-bk">${["٠–٢٥٪", "٢٥–٥٠٪", "٥٠–٧٥٪", "٧٥–٩٠٪"].map((l, j) => `<span title="${x.bk[j]} طالب"><i style="height:${Math.round(x.bk[j] / mx * 100)}%"></i><em>${x.bk[j]}</em><small>${l}</small></span>`).join("")}</div>
+        <p class="inx-tip">${ico(AD_IC.videos, 15)} غالبًا بيقفوا عند ${x.stop ? `الدقيقة <b>${inxMin(x.stop)}</b>` : `حوالي <b>${Math.round(x.pct)}٪</b>`} — راجع الشرح قبل النقطة دي أو قسّمه لجزئين.</p></div>`; }).join("");
+    const qC = D.qs.slice(0, 8).map((x, k) => `<div class="inx-it"><div class="inx-top"><span class="inx-rk">${k + 1}</span><div class="inx-tt"><b>${esc((x.q.q || "").slice(0, 140))}</b><small>${esc(x.ex.title)} · س${x.i + 1} · ${QT[x.q.t] || ""}</small></div><span class="inx-pc bad">${Math.round(x.rate * 100)}٪ غلطوا</span></div>
+        <div class="inx-bar">${bar(x.rate, "bad")}</div><small class="inx-sm">${x.bad} من ${x.n} إجابة غلط</small>
+        ${x.wrongTop ? `<p class="inx-tip">✗ أكتر اختيار غلط: <b>${esc(x.wrongTop.t || "")}</b> (${x.wrongTop.n} طالب) · الصح: <b>${esc(x.right || "")}</b> — وضّح الفرق بينهم في الشرح.</p>` : `<p class="inx-tip">${ico(AD_IC.exams, 15)} الجزء ده محتاج مراجعة أو مثال إضافي في الحصة.</p>`}</div>`).join("");
+    const mxh = Math.max(1, ...D.h), mxw = Math.max(1, ...D.w), sum = D.h.reduce((a, c) => a + c, 0);
+    const best = D.h.reduce((bi, v, i) => v > D.h[bi] ? i : bi, 0), bd = D.w.reduce((bi, v, i) => v > D.w[bi] ? i : bi, 0);
+    const tC = sum ? `<div class="inx-hb">${D.h.map((v, i) => `<span class="${i === best ? "top" : ""}" title="${inxHr(i)}: ${v}"><i style="height:${Math.round(v / mxh * 100)}%"></i><small>${i % 3 === 0 ? inxHr(i) : ""}</small></span>`).join("")}</div>
+      <div class="inx-wb">${D.w.map((v, i) => `<span class="${i === bd ? "top" : ""}"><i style="height:${Math.round(v / mxw * 100)}%"></i><em>${v}</em><small>${INX_D[i]}</small></span>`).join("")}</div>
+      <p class="inx-tip">${ico(XI.timer, 15)} ذروة الدخول <b>${inxHr(best)}</b> ويوم <b>${INX_D[bd]}</b> — أنسب وقت لنشر فيديو جديد أو بث مباشر.</p>
+      <small class="inx-sm">${D.real} طالب مسجّل فعليًا${D.est ? ` + ${D.est} تقديري من آخر مشاهداتهم/اختباراتهم` : ""}. التسجيل الفعلي بيبدأ من أول دخول بعد التحديث.</small>` : `<div class="inx-em">لسه مفيش بيانات كفاية — هتظهر مع دخول الطلاب.</div>`;
+    el.innerHTML = `<div class="inx-sc"><div><b>${D.vids.length}</b><small>فيديو فيه تسرّب</small></div><div><b>${D.qs.length}</b><small>سؤال اتغلط فيه</small></div><div><b>${D.total}</b><small>طالب نشط</small></div></div>
+      <section class="inx-card"><h3>${ico(AD_IC.videos, 20)} الفيديوهات اللي بتتساب في النص</h3>${vC || '<div class="inx-em">مفيش فيديوهات فيها تسرّب واضح لسه (محتاج ٢ طلاب على الأقل بدأوا الفيديو).</div>'}</section>
+      <section class="inx-card"><h3>${ico(AD_IC.exams, 20)} أكتر الأسئلة غلطًا</h3>${qC || '<div class="inx-em">مفيش أسئلة اتغلط فيها لسه (محتاج محاولتين على الأقل).</div>'}</section>
+      <section class="inx-card"><h3>${ico(XI.timer, 20)} أوقات دخول الطلاب</h3>${tC}</section>`;
   }
 };
 function certEditModal(c) {
