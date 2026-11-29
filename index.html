@@ -2253,6 +2253,20 @@ html[data-theme=light] .ins-ph2{border-color:#1b2540}
 .qpg .pgt,.qpg .pgx{width:100%;margin-bottom:8px}.qpg .pgx{resize:vertical;line-height:1.8}.qpg .pgq{margin:6px 0;padding-inline-start:10px;border-inline-start:3px solid var(--accent)}
 #qs[data-ql] .pgt,#qs[data-ql] .pgx{direction:ltr;text-align:left}
 html[data-theme=light] .psg{background:linear-gradient(180deg,#fff3f6,#fff);border-color:#e5497a}html[data-theme=light] .psg+.card{border-inline-start-color:#e5497a}html[data-theme=light] .qpg{border-color:#e5497a!important;background:#fff7f9}html[data-theme=light] .qpg .pgq{border-color:#e5497a}
+
+/* ===== ctx: المسابقات ===== */
+.ctx-hero{display:flex;align-items:center;gap:14px;padding:18px;margin-bottom:16px;border-radius:22px;background:linear-gradient(135deg,#3a2c0e,#17120a);border:1px solid rgba(212,167,58,.5);color:#f0cf6e;position:relative;overflow:hidden}.ctx-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,233,168,.18) 50%,transparent 70%);animation:bnxSheen 4s linear infinite}
+.ctx-hero>span{flex:none;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:rgba(212,167,58,.18);animation:bnxSwing 3s ease-in-out infinite}.ctx-hero h2{margin:0}.ctx-hero p{margin:2px 0 0;color:#e6d9ae}
+.ctx-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.ctx-c{padding:16px;border-radius:22px;background:var(--card,#1a1d27);border:1px solid var(--line,rgba(255,255,255,.1));box-shadow:0 14px 34px -20px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:12px}.ctx-c.won{border-color:#d4a73a;box-shadow:0 0 0 2px rgba(212,167,58,.4),0 18px 40px -20px rgba(212,167,58,.5)}.ctx-c.end{opacity:.92}
+.ctx-top{display:flex;gap:12px;align-items:flex-start}.ctx-cup{flex:none;width:52px;height:52px;display:grid;place-items:center;font-size:1.7rem;border-radius:16px;background:linear-gradient(135deg,#d4a73a,#8a6414)}.ctx-top h3{margin:0 0 6px}
+.ctx-m{display:flex;flex-wrap:wrap;gap:6px}.ctx-m span{padding:3px 10px;border-radius:99px;font-size:.75rem;background:rgba(255,255,255,.07)}.ctx-m .t{background:rgba(212,167,58,.2);color:#f0cf6e}.ctx-m .x{background:rgba(224,84,106,.2);color:#ff8aa0}.ctx-m .d{background:rgba(70,190,120,.2);color:#6fdc9c}
+.ctx-p h4,.ctx-w h4{margin:0 0 8px;font-size:.95rem}.ctx-p ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ctx-p li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(212,167,58,.08)}.ctx-p li>span{font-size:1.4rem}.ctx-p small{display:block;color:var(--muted)}
+.ctx-me{padding:10px 12px;border-radius:14px;text-align:center;font-weight:700;color:#1b1608;background:linear-gradient(90deg,#f0cf6e,#d4a73a);overflow:hidden}
+.ctx-r{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:14px;background:rgba(255,255,255,.04)}.ctx-r.r1{background:linear-gradient(90deg,rgba(212,167,58,.28),rgba(212,167,58,.06))}.ctx-r.r2{background:rgba(190,200,215,.14)}.ctx-r.r3{background:rgba(205,127,50,.16)}.ctx-r.me{outline:2px solid #d4a73a}.ctx-r.pz{border:1px solid rgba(212,167,58,.35)}
+.ctx-n{flex:none;width:30px;text-align:center;font-size:1.25rem;font-weight:700}.ctx-i{flex:1;min-width:0}.ctx-i b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ctx-i small{color:var(--muted)}.ctx-r em{flex:none;max-width:38%;font-style:normal;font-size:.78rem;color:#f0cf6e;text-align:end}.ctx-sc{flex:none;text-align:center}.ctx-sc small{display:block;color:var(--muted)}
+.ctx-end{display:block;text-align:center;padding:10px;color:var(--muted)}.ctx-a .xbtn{width:100%;justify-content:center}.ctx-tb{max-height:55vh;overflow:auto;margin:10px 0}
+html[data-theme=light] .ctx-hero{background:linear-gradient(135deg,#e5497a,#c92c5f);border-color:#e5497a;color:#fff}html[data-theme=light] .ctx-hero p{color:#ffe3ec}html[data-theme=light] .ctx-c{background:#fff;border-color:#f3c9d6}html[data-theme=light] .ctx-cup{background:linear-gradient(135deg,#ffd36b,#e5497a)}html[data-theme=light] .ctx-m span,html[data-theme=light] .ctx-r{background:#fdeef2}html[data-theme=light] .ctx-p li{background:#fff3d6}html[data-theme=light] .ctx-r em,html[data-theme=light] .ctx-m .t{color:#a8431f}html[data-theme=light] .ctx-me{color:#fff;background:linear-gradient(90deg,#e5497a,#c92c5f)}html[data-theme=light] .ctx-r.r1{background:#ffe9b8}
 </style>
 </head>
 <body>
@@ -2767,6 +2781,7 @@ function render() {
     if (route === "/pay") return renderPay();
     if (route === "/live") { H.tab = "live"; H.tabMoved = true; return go("/"); }
     if (route.startsWith("/live/")) return renderLiveRoom(route.slice(6));
+    if (route === "/contests") { H.tab = "contests"; H.tabMoved = true; return go("/"); }
     if (route === "/certs") return renderCerts();
     if (route === "/activity") return renderActivity();
     if (route === "/cards") return renderCards();
@@ -3168,7 +3183,13 @@ function notifItems() {
     }
     const sb = hwSub(h.id); if (st === "graded" && sb?.scoredAt?.seconds && now - sb.scoredAt.seconds * 1000 < WEEK) out.push({ id: `gr:h:${h.id}`, pr: 4, ic: "✅", t: `تم تصحيح واجبك: ${h.title}`, s: sb.grade ? "درجتك: " + sb.grade : "شاهد النتيجة", href });
   }
-  for (const e of visible(S.exams || []).filter(examOpen)) {
+  for (const e of visible(S.exams || []).filter(examOpen).filter(isCt)) {
+    const w = e.announced && (e.winners || []).find(x => x.uid === S.student.id), at = e.announcedAt?.seconds ? e.announcedAt.seconds * 1000 : 0;
+    if (e.announced && (!at || now - at < 14 * 864e5)) { out.push(w ? { id: `ctw:${e.id}`, ts: at, pr: 0.5, ic: "🏆", t: `🎉 مبروك! فزت بالمركز ${w.r} في مسابقة: ${e.title}`, s: w.prize || "شاهد قائمة الفائزين", href: "#/contests" } : { id: `ctw:${e.id}`, ts: at, pr: 1, ic: "🏆", t: `تم إعلان نتائج مسابقة: ${e.title}`, s: "اعرف الفائزين وجوائزهم", href: "#/contests" }); continue; }
+    if (attOf(e.id) || ctEnded(e)) continue;
+    out.push({ id: `ct:${e.id}:${td}`, pr: 1.5, ic: "🏆", t: `مسابقة: ${e.title}`, s: e.prizes?.[0] ? "جائزة المركز الأول: " + e.prizes[0] : "شارك الآن وفُز بجوائز", href: "#/exam/" + e.id });
+  }
+  for (const e of visible(S.exams || []).filter(examOpen).filter(x => !isCt(x))) {
     if (attOf(e.id)) continue;
     const isNew = false, href = "#/exam/" + e.id;
     out.push(isNew ? { id: `new:e:${e.id}`, pr: 2, ic: "📋", t: `اختبار جديد: ${e.title}`, s: "متاح الآن — يُحَل مرة واحدة", href } : { id: `ex:${e.id}:${td}`, pr: 2, cls: "soon", ic: "📋", t: `تذكير: لم تحلّ اختبار "${e.title}" بعد`, s: "ادخل وحلّه الآن", href });
@@ -3507,6 +3528,7 @@ function hwSubmitModal(id) {
 }
 const vCard = (x, i) => { const pr = getProg(x.id); return `<a class="vcard" style="--i:${i}" href="#/watch/${esc(x.id)}" ${x.ytId ? `data-y="${esc(x.ytId)}"` : ""}><div class="thumb"><span class="num">${String(i + 1).padStart(2, "0")}</span><img class="fr on" loading="lazy" src="${thumbOf(x)}" alt=""><span class="play"><i>▶</i></span>${pr.done ? `<span class="done">✓ تمت المشاهدة</span>` : ""}${vwBadge(x.id)}${favBtn("v:" + x.id)}<span class="vp"><i style="width:${pr.p}%"></i></span></div><div class="vb"><h3>${esc(x.title)}</h3>${x.description ? `<p>${esc(x.description)}</p>` : ""}${pr.p > 0 && !pr.done ? `<small class="resume">▶ كمّل من ${fmtTime(pr.t)} · أكملت ${Math.round(pr.p)}%</small>` : ""}</div></a>`; };
 const ST_IC = {
+  contests: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.5 4.5M16 6h3.5c0 3-1.5 4.5-3.5 4.5M12 14v4M8.5 20.5h7M10 18h4"/>',
   videos: '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m10.4 9.4 4.2 2.6-4.2 2.6z"/>',
   files: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
   hw: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
@@ -3514,7 +3536,7 @@ const ST_IC = {
   live: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
   certs: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14.2-1.5 7 5-2.7 5 2.7-1.5-7"/>'
 };
-const stabsHTML = () => [["videos", "الفيديوهات", ""], ["files", "الملفات", ""], ["hw", "الواجبات", "tabhw"], ["exams", "الاختبارات", "tabex"], ["live", "بث مباشر", "tablv"], ["certs", "شهاداتي", "tabce"]].map(([k, t, id]) => `<button class="tab" data-t="${k}" ${id ? `id="${id}"` : ""}><i class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_IC[k]}</svg></i><span class="tl">${t}</span><span class="tb"></span></button>`).join("");
+const stabsHTML = () => [["videos", "الفيديوهات", ""], ["files", "الملفات", ""], ["hw", "الواجبات", "tabhw"], ["exams", "الاختبارات", "tabex"], ["live", "بث مباشر", "tablv"], ["contests", "المسابقات", "tabct"], ["certs", "شهاداتي", "tabce"]].map(([k, t, id]) => `<button class="tab" data-t="${k}" ${id ? `id="${id}"` : ""}><i class="ti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_IC[k]}</svg></i><span class="tl">${t}</span><span class="tb"></span></button>`).join("");
 const setTb = (el, html) => { const t = el && $(".tb", el); if (t) t.innerHTML = html; };
 function fillHome() {
   const list = $("#list"); if (!list) return;
@@ -3524,8 +3546,9 @@ function fillHome() {
   if (H.tabMoved) { H.tabMoved = false; { const r = $(".trow"), t = $(".tab.on"); if (r && t) r.scrollBy({ left: (t.getBoundingClientRect().left + t.offsetWidth / 2) - (r.getBoundingClientRect().left + r.clientWidth / 2), behavior: "smooth" }); } }
   { const th = $("#tabhw"); if (th) { const n = visible(S.homework).filter(h => hwStatus(h.id) !== "graded").length; setTb(th, n ? `<span class="pbadge">${n}</span>` : ""); } }
   { const tl = $("#tablv"); if (tl) setTb(tl, liveNow().length ? `<i class="ldot"></i>` : ""); }
+  { const tt = $("#tabct"); if (tt) { const n = ctList().filter(x => !ctEnded(x) && !attOf(x.id)).length; setTb(tt, n ? `<span class="pbadge">${n}</span>` : ""); } }
   { const tc = $("#tabce"); if (tc) setTb(tc, S.certs.length ? `<span class="pbadge">${S.certs.length}</span>` : ""); }
-  { const te = $("#tabex"); if (te) { const n = visible(S.exams).filter(examOpen).filter(x => !attOf(x.id)).length; setTb(te, n ? `<span class="pbadge">${n}</span>` : ""); } }
+  { const te = $("#tabex"); if (te) { const n = visible(S.exams).filter(examOpen).filter(x => !isCt(x)).filter(x => !attOf(x.id)).length; setTb(te, n ? `<span class="pbadge">${n}</span>` : ""); } }
   { const sbx = $("#subs"); if (sbx) sbx.innerHTML = subStrip(S.student); }
   { const c = $("#cont"); if (c) { const cand = visible(S.videos).map(v => ({ v, ...getProg(v.id), at: Math.max(S.student.progress?.[v.id]?.at || 0, readLocal()[v.id]?.at || 0) })).filter(x => x.p > 0 && !x.done && x.t > 5).sort((a, b) => b.at - a.at)[0];
     c.innerHTML = cand ? `<a class="cont" href="#/watch/${esc(cand.v.id)}"><span class="cont-th"><img loading="lazy" src="${thumbOf(cand.v)}" alt=""><i>▶</i></span><span class="cont-b"><small>كمّل من حيث وقفت</small><b>${esc(cand.v.title)}</b><span class="cont-bar"><i style="width:${Math.min(100, cand.p)}%"></i></span><em>وقفت عند ${fmtTime(cand.t)}${cand.d ? " من " + fmtTime(cand.d) : ""} · ${agoMs(cand.at)}</em></span><span class="btn btn-fill cont-go">▶ كمّل من ${fmtTime(cand.t)}</span></a>` : ""; } }
@@ -3545,10 +3568,13 @@ function fillHome() {
     }
   } else if (H.tab === "live") {
     list.innerHTML = liveCardsHTML();
+  } else if (H.tab === "contests") {
+    const cs = ctList().filter(m);
+    list.innerHTML = cs.length ? `<div class="ctx-hero"><span>${ico(ST_IC.contests, 34)}</span><div><h2>المسابقات</h2><p>شارك، تنافس، وفُز بجوائز الأوائل وأعلى الدرجات 🏆</p></div></div><div class="ctx-list">${cs.map(ctCard).join("")}</div>` : `<div class="cwrap"><div class="chead"><span class="cmed dim">${ico(ST_IC.contests, 38)}</span><h2>لا توجد مسابقات حاليًا</h2><p>تابع الإشعارات — مسابقة جديدة بجوائز قريبًا 🏆</p></div></div>`;
   } else if (H.tab === "certs") {
     { const cs = myCerts(); list.innerHTML = cs.length ? `<div class="cwrap"><div class="chead"><span class="cmed">${ico(ST_IC.certs, 38)}</span><h2>شهاداتي</h2><p>${cs.length} ${cs.length === 1 ? "شهادة تقدير" : "شهادات تقدير"} — فخورون بتميّزك ✨</p></div><div class="cgrid">${cs.map(c => certThumb(c, true)).join("")}</div></div>` : "";  if (cs.length) fitCerts(list); } if (!list.innerHTML) list.innerHTML = `<div class="cwrap"><div class="chead"><span class="cmed dim">${ico(ST_IC.certs, 38)}</span><h2>لا توجد شهادات بعد</h2><p>اجتهد في الدروس والاختبارات وستصلك شهادة تقدير 🌟</p></div></div>`;
   } else if (H.tab === "exams") {
-    const xs = visible(S.exams).filter(examOpen).filter(m);
+    const xs = visible(S.exams).filter(examOpen).filter(x => !isCt(x)).filter(m);
     list.innerHTML = xs.length ? `<div class="xlist">${xs.map(examCard).join("")}</div>` : `<div class="empty">لا توجد اختبارات لمرحلتك حاليًا</div>`;
   } else if (H.tab === "hw") {
     const hs = visible(S.homework).filter(m);
@@ -3806,6 +3832,7 @@ document.addEventListener("click", copyHandler);
 
 /* ---------- الاختبارات (الطالب) ---------- */
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const isCt = x => !!x.contest, ctEnded = x => !!x.contest && !!x.endDate && x.endDate < todayStr();
 const examOpen = e => !e.draft && (!e.publishAt || e.publishAt <= todayStr());
 /* ---------- أسئلة تفاعلية: ملء فراغات / سحب وإفلات / توصيل ---------- */
 const QT = { mcq: "اختيار من متعدد", essay: "مقالي / كتابي", fill: "ملء الفراغات", drag: "سحب وإفلات الكلمات", match: "توصيل كلمات بمعانيها", orderw: "ترتيب الكلمات (كوّن الجملة)", orders: "ترتيب الجمل (رتّب الفقرة)" };
@@ -3917,6 +3944,17 @@ const XI = {
   ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/>', no: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>', trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.5 4.5M16 6h3.5c0 3-1.5 4.5-3.5 4.5M12 14v4M8.5 20.5h7M10 18h4"/>', home: '<path d="m3 11 9-7.5 9 7.5M5.5 9.5V20h13V9.5"/>', pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>', back: '<path d="M9 5l7 7-7 7"/>'
 };
 const xchip = (ic, t, c = "") => `<span class="xchip ${c}">${ico(XI[ic], 15)}${t}</span>`;
+const CT_M = ["🥇", "🥈", "🥉"], shortN = n => String(n || "").trim().split(/\s+/).slice(0, 2).join(" ");
+const ctList = () => visible(S.exams).filter(x => x.contest && examOpen(x)).sort((a, b) => (ctEnded(a) - ctEnded(b)) || (b.publishAt || "").localeCompare(a.publishAt || ""));
+function ctCard(e) {
+  const a = attOf(e.id), ended = ctEnded(e), n = e.questions?.length || 0, tot = (e.questions || []).reduce((s, q) => s + (Number(q.pts) || 1), 0), my = e.announced && (e.winners || []).find(w => w.uid === S.student.id);
+  let left = ""; if (e.endDate) { const d = Math.ceil((new Date(e.endDate + "T23:59:59") - Date.now()) / 864e5); left = ended ? "انتهت" : d <= 1 ? "تنتهي اليوم" : `باقي ${d} يوم`; }
+  const prizes = (e.prizes || []).map((p, i) => `<li><span>${CT_M[i] || "🎖️"}</span><div><small>المركز ${["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"][i] || i + 1}</small><b>${esc(p)}</b></div></li>`).join("");
+  const win = e.announced && (e.winners || []).length ? `<div class="ctx-w"><h4>🏆 الفائزون</h4>${e.winners.map(w => `<div class="ctx-r r${w.r} ${w.uid === S.student.id ? "me" : ""}"><span class="ctx-n">${CT_M[w.r - 1] || w.r}</span>${avatarHTML({ photo: w.photo, name: w.name }, 40)}<div class="ctx-i"><b>${esc(w.name)}</b><small>${w.sc}/${w.total} · ${w.pct}%</small></div>${w.prize ? `<em>${esc(w.prize)}</em>` : ""}</div>`).join("")}</div>` : "";
+  const act = a ? `<a class="btn btn-line xbtn" href="#/exam/${esc(e.id)}">${ico(XI.eye, 17)} عرض نتيجتي</a>` : ended ? `<span class="ctx-end">🏁 انتهت المسابقة</span>` : `<a class="btn btn-fill xbtn" href="#/exam/${esc(e.id)}">${ico(XI.play, 17)} شارك الآن</a>`;
+  return `<article class="ctx-c ${ended ? "end" : ""} ${my ? "won" : ""}"><div class="ctx-top"><span class="ctx-cup">🏆</span><div><h3>${esc(e.title)}</h3><div class="ctx-m"><span>${n} سؤال</span><span>${tot} درجة</span>${e.duration ? `<span>⏱ ${e.duration} دقيقة</span>` : ""}${left ? `<span class="${ended ? "x" : "t"}">${left}</span>` : ""}${a ? `<span class="d">✓ شاركت</span>` : ""}</div></div></div>
+    ${my ? `<div class="ctx-me">🎉 مبروك! حصلت على المركز ${my.r}${my.prize ? " — " + esc(my.prize) : ""}</div>` : ""}${prizes ? `<div class="ctx-p"><h4>🎁 الجوائز</h4><ul>${prizes}</ul></div>` : ""}${win}<div class="ctx-a">${act}</div></article>`;
+}
 function examCard(e) {
   const a = attOf(e.id), n = e.questions?.length || 0, tot = (e.questions || []).reduce((s, q) => s + (Number(q.pts) || 1), 0), done = a && a.score !== undefined, pc = done ? pctOf(a) : 0;
   const side = done ? `<div class="xmini ${pctCls(pc)}" style="--p:${pc}"><b>${pc}%</b><small>${a.score}/${a.total}</small></div>` : `<div class="xmini none">${ico(XI.clip, 26)}</div>`;
@@ -3948,10 +3986,11 @@ function renderExam(id) {
   if (!fits(ex, s) || !examOpen(ex)) return msg("هذا الاختبار غير متاح لك حاليًا");
   S.examOk = true; const a = attOf(id); clearInterval(S.exTimer);
   if (a) return showExamResult(ex, a);
+  if (ctEnded(ex)) return msg("انتهت هذه المسابقة 🏁");
   const dur = Math.round(Number(ex.duration) || 0), kst = `rf_exs_${s.id}_${id}`; S.exStart = S.exStart || {};
   let t0 = S.exStart[id] || 0; if (!t0) { try { t0 = Number(localStorage.getItem(kst)) || 0; } catch {} if (t0) S.exStart[id] = t0; }
   if (dur && !t0) return examGate(ex, dur, () => { t0 = Date.now(); S.exStart[id] = t0; try { localStorage.setItem(kst, String(t0)); } catch {} renderExam(id); });
-  app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="banner" style="margin:0 0 18px"><div><h1>📋 ${esc(ex.title)}</h1><p>${ex.questions.length} سؤال · ${ex.questions.reduce((t, q) => t + (Number(q.pts) || 1), 0)} درجة — يُحَل مرة واحدة فقط، وتظهر الدرجة فور الإرسال</p></div></div>
+  app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="banner" style="margin:0 0 18px"><div><h1>${ex.contest ? "🏆" : "📋"} ${esc(ex.title)}</h1><p>${ex.questions.length} سؤال · ${ex.questions.reduce((t, q) => t + (Number(q.pts) || 1), 0)} درجة — يُحَل مرة واحدة فقط، وتظهر الدرجة فور الإرسال</p></div></div>
     ${dur ? `<div class="xtimer" id="xt">${ringHTML(dur * 60)}<div class="xti"><b>الوقت المتبقي</b><small>تُرسَل إجاباتك تلقائيًا عند انتهاء الوقت</small></div></div>` : ""}<div class="alert" id="err" hidden></div><form id="xf" novalidate>${ex.questions.map((q, i) => `${psgBox(q, ex)}<div class="card xq"${QL(ex)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
       ${isIQ(q) ? iqHTML(q, i) : q.t === "mcq" ? q.opts.map((o, j) => `<label class="xo"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join("") : `<textarea name="q${i}" maxlength="1500" placeholder="اكتب إجابتك هنا..."></textarea>`}</div>`).join("")}
     <div class="mact"><button class="btn btn-fill" id="sb">إرسال الإجابات</button><a class="btn btn-line" href="#/">إلغاء</a></div></form></div></main>`;
@@ -4316,6 +4355,7 @@ const AD_IC = {
   exams: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
   lives: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
   grades: '<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',
+  contests: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.5 4.5M16 6h3.5c0 3-1.5 4.5-3.5 4.5M12 14v4M8.5 20.5h7M10 18h4"/>',
   insights: '<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/><circle cx="19" cy="6" r="1.2"/>',
   certs: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14.2-1.5 7 5-2.7 5 2.7-1.5-7"/>',
   comments: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
@@ -4323,7 +4363,7 @@ const AD_IC = {
   security: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
   payments: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/>'
 };
-const AD_GROUPS = [["الرئيسية", [["overview", "نظرة عامة"], ["students", "الطلاب"], ["subs", "اشتراكات"], ["revenue", "الإيرادات"]]], ["المحتوى", [["courses", "الكورسات"], ["cards", "بطاقات الكلمات"], ["videos", "الفيديوهات"], ["files", "الملفات"], ["homework", "الواجبات"], ["exams", "الاختبارات"]]], ["التواصل", [["lives", "البث المباشر"], ["notices", "الإشعارات"], ["comments", "التعليقات"]]], ["التقييم", [["grades", "رصد الدرجات"], ["insights", "إحصائيات التدريس"], ["certs", "الشهادات"]]], ["المالية", [["payments", "المدفوعات"]]], ["الإعدادات", [["security", "الأمان وكلمة السر"]]]];
+const AD_GROUPS = [["الرئيسية", [["overview", "نظرة عامة"], ["students", "الطلاب"], ["subs", "اشتراكات"], ["revenue", "الإيرادات"]]], ["المحتوى", [["courses", "الكورسات"], ["cards", "بطاقات الكلمات"], ["videos", "الفيديوهات"], ["files", "الملفات"], ["homework", "الواجبات"], ["exams", "الاختبارات"]]], ["التواصل", [["lives", "البث المباشر"], ["notices", "الإشعارات"], ["comments", "التعليقات"]]], ["التقييم", [["grades", "رصد الدرجات"], ["contests", "المسابقات"], ["insights", "إحصائيات التدريس"], ["certs", "الشهادات"]]], ["المالية", [["payments", "المدفوعات"]]], ["الإعدادات", [["security", "الأمان وكلمة السر"]]]];
 function renderAdmin() {
   S.page = "admin";
   const nav = AD_GROUPS.map(([g, items], gi) => `${gi ? '<div class="sep"></div>' : ""}<div class="asg">${g}</div>${items.map(([k, t]) => `<button class="atab" data-t="${k}" title="${t}"><i class="ai"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AD_IC[k]}</svg></i><span class="al">${t}</span><span class="ab"></span></button>`).join("")}`).join("");
@@ -4590,7 +4630,7 @@ TABS.exams = {
   skel: () => `<div class="toolbar"><h2 style="flex:1">إدارة الاختبارات</h2><button class="btn btn-fill" data-a="xadd">+ إضافة اختبار</button></div>${filterBar()}<div class="agrid" id="xl"></div>`,
   init: b => { b.onclick = examAction; bindFilter(b); },
   fill: b => {
-    $("#xl", b).innerHTML = S.exams.filter(passFilter).map(x => { const at = S.attempts.filter(a => a.examId === x.id), tot = x.questions.reduce((s, q) => s + (Number(q.pts) || 1), 0), avg = at.length ? Math.round(at.reduce((s, a) => s + pctOf(a), 0) / at.length) : 0, fut = !examOpen(x), dr = !!x.draft, sched = !dr && fut;
+    $("#xl", b).innerHTML = S.exams.filter(x => !x.contest).filter(passFilter).map(x => { const at = S.attempts.filter(a => a.examId === x.id), tot = x.questions.reduce((s, q) => s + (Number(q.pts) || 1), 0), avg = at.length ? Math.round(at.reduce((s, a) => s + pctOf(a), 0) / at.length) : 0, fut = !examOpen(x), dr = !!x.draft, sched = !dr && fut;
       return `<div class="acard xadm ${dr ? "dr" : sched ? "sc" : "pb"}"><div class="xa-st">${dr ? `<span class="pst dr">${ico(FI.edit, 14)} مسوّدة — غير منشور</span>` : sched ? `<span class="pst sc">${ico(FI.cal, 14)} مجدول: ${esc(x.publishAt)}</span>` : `<span class="pst pb">${ico(FI.ok, 14)} منشور للطلاب</span>`}</div><div class="fcard" style="border:0;padding:0"><div class="ficon">📋</div><div class="t"><h3>${esc(x.title)}</h3><small>${x.questions.length} سؤال · ${tot} درجة</small></div></div>
         <div class="m"><span class="badge">${stageLabel(x.stage)}</span><span class="badge">${sysLabel(x.system)}</span><span class="badge good">${gradeLabel(x)}</span></div>
         <div class="m"><span class="badge">👥 ${at.length} حلّوه</span><span class="badge good">متوسط ${avg}%</span></div>
@@ -4700,28 +4740,30 @@ function readOne(b, i) {
   }
   return { q: questions[0], k: ks[0] };
 }
-function examModal(ex) {
+function examModal(ex, ct) {
+  const C = !!(ex?.contest || ct);
   const keys = ex ? S.examKeys?.[ex.id] : null;
-  const m = openModal(`<h2>${ex ? "تعديل اختبار" : "إضافة اختبار"}</h2><div class="alert" id="err" hidden></div>
-    <form id="xf" novalidate><label class="fl">عنوان الاختبار<input name="title" maxlength="120" value="${esc(ex?.title)}"></label>${langField(ex)}${targetFields(ex)}
+  const m = openModal(`<h2>${ex ? "تعديل" : "إضافة"} ${C ? "مسابقة 🏆" : "اختبار"}</h2><div class="alert" id="err" hidden></div>
+    <form id="xf" novalidate><label class="fl">عنوان ${C ? "المسابقة" : "الاختبار"}<input name="title" maxlength="120" value="${esc(ex?.title)}"></label>${langField(ex)}${targetFields(ex)}
+    ${C ? `<div class="ctf"><label class="fl">🎁 الجوائز — اكتب كل جائزة في سطر (الأول للمركز الأول، والثاني للثاني…)<textarea name="prizes" rows="4" maxlength="600" placeholder="المركز الأول: 200 جنيه&#10;المركز الثاني: كتاب مجاني&#10;المركز الثالث: شهر اشتراك مجاني">${esc((ex?.prizes || []).join("\n"))}</textarea></label><label class="fl">آخر يوم للمشاركة (اتركه فارغًا لو مفتوحة بدون موعد)<input type="date" name="endDate" value="${esc(ex?.endDate || "")}"></label></div>` : ""}
     <div class="pubbox"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" name="draft" style="width:20px;height:20px;flex:none" ${!ex || ex.draft ? "checked" : ""}> <span><b>حفظ كمسوّدة (غير منشور)</b><br><small class="sub">لن يراه أي طالب حتى تضغط «نشر الآن» من قائمة الاختبارات.</small></span></label></div>
     <label class="fl">تاريخ النشر (عند إلغاء المسوّدة يظهر للطلاب من هذا اليوم)<input type="date" name="publishAt" value="${esc(ex?.publishAt || todayStr())}"></label>
     <div class="fl"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="xtm" style="width:20px;height:20px;flex:none" ${ex?.duration ? "checked" : ""}> <span>⏱ تفعيل مؤقّت الاختبار (عدّاد تنازلي دائري للطالب)</span></label><input type="number" id="xdur" min="1" max="600" step="1" placeholder="مدة الاختبار بالدقائق" value="${esc(ex?.duration || 30)}" style="margin-top:8px" ${ex?.duration ? "" : "hidden"}><small class="sub">بدون تفعيل يكون الاختبار مفتوح الوقت. عند انتهاء الوقت تُرسَل إجابات الطالب تلقائيًا.</small></div>
     <h3 style="margin:14px 0 8px">الأسئلة</h3><div id="qs">${qsHTML(ex?.questions, keys, true)}</div>
     <button type="button" class="btn btn-line btn-sm" id="qa">+ إضافة سؤال</button> <button type="button" class="btn btn-line btn-sm" id="qpa">📄 + إضافة قطعة / وثيقة بأسئلتها</button>
-    <div class="mact"><button class="btn btn-fill" id="sb">حفظ الاختبار</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`, true);
+    <div class="mact"><button class="btn btn-fill" id="sb">حفظ ${C ? "المسابقة" : "الاختبار"}</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`, true);
   const form = $("#xf", m), qs = $("#qs", m); bindTarget(form, ex);
   $("#xtm", m).onchange = e => { $("#xdur", m).hidden = !e.target.checked; };
   bindQs(m, qs, 1); bindLang(form, qs);
   form.addEventListener("submit", async e => {
     e.preventDefault(); showErr(""); const f = new FormData(form), title = (f.get("title") || "").trim(); if (!title) return showErr("اكتب عنوان الاختبار");
     const rq = readQs(qs); if (rq.err) return showErr(rq.err); const { questions, ks } = rq;
-    const data = { title, lang: f.get("lang") === "en" ? "en" : "fr", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", publishAt: f.get("publishAt") || todayStr(), draft: !!f.get("draft"), duration: $("#xtm", m).checked ? Math.max(1, Math.min(600, Math.round(Number($("#xdur", m).value) || 30))) : 0, questions };
+    const data = { title, lang: f.get("lang") === "en" ? "en" : "fr", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", publishAt: f.get("publishAt") || todayStr(), draft: !!f.get("draft"), ...(C ? { contest: true, prizes: String(f.get("prizes") || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 10), endDate: f.get("endDate") || "" } : {}), duration: $("#xtm", m).checked ? Math.max(1, Math.min(600, Math.round(Number($("#xdur", m).value) || 30))) : 0, questions };
     $("#sb", m).disabled = true;
     try {
       const r = ex ? doc(db, "exams", ex.id) : doc(collection(db, "exams"));
-      if (ex) { await updateDoc(r, data); if (ex.draft && !data.draft) await autoNotice({ ic: "📋", title: "اختبار جديد: " + title, body: "متاح للحل — يُحَل مرة واحدة", href: "#/exam/" + r.id, showFrom: data.publishAt }, data); }
-      else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); if (!data.draft) await autoNotice({ ic: "📋", title: "اختبار جديد: " + title, body: "متاح للحل — يُحَل مرة واحدة", href: "#/exam/" + r.id, showFrom: data.publishAt }, data); }
+      if (ex) { await updateDoc(r, data); if (ex.draft && !data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests" : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
+      else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); if (!data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests" : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
       await setDoc(doc(db, "examKeys", r.id), { keys: ks }); m.remove(); toast(data.draft ? "تم الحفظ كمسوّدة — لم يُنشر للطلاب" : "تم حفظ الاختبار ونشره", "ok");
     } catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
@@ -4871,6 +4913,38 @@ TABS.insights = {
       <section class="inx-card"><h3>${ico(XI.timer, 20)} أوقات دخول الطلاب</h3>${tC}</section>`;
   }
 };
+/* ===== المسابقات (لوحة التحكم) ===== */
+function ctRank(ex) {
+  const keys = S.examKeys?.[ex.id]; if (!keys) return [];
+  return S.attempts.filter(a => a.examId === ex.id && Array.isArray(a.answers)).map(a => {
+    const g = gradeExam(ex, keys, a.answers), sc = g.pending && a.score !== undefined ? a.score : g.score, st = S.students.find(x => x.id === a.uid);
+    return { uid: a.uid, name: a.name || st?.name || "—", phone: a.phone || st?.phone || "", st, sc, total: g.total, pct: g.total ? Math.round(sc / g.total * 100) : 0, pend: !!g.pending && a.status !== "graded", t: a.createdAt?.seconds || 0 };
+  }).sort((x, y) => y.sc - x.sc || x.t - y.t);
+}
+TABS.contests = {
+  skel: () => `<section class="ntx-hero"><i class="ntx-o o1"></i><i class="ntx-o o2"></i><i class="ntx-o o3"></i><div class="ntx-bell"><span>${ico(AD_IC.contests, 30)}</span></div><div class="ntx-ht"><h2>المسابقات والجوائز</h2><small>أنشئ مسابقة بنفس أسئلة الاختبارات، حدّد الجوائز، وأعلن الأوائل للطلاب</small></div></section><div class="toolbar"><h2 style="flex:1">كل المسابقات</h2><button class="btn btn-fill" data-a="cadd">+ إضافة مسابقة</button></div>${filterBar()}<div class="agrid" id="cl"></div>`,
+  init: b => { b.onclick = e => { const x = e.target.closest("[data-a]"); if (x?.dataset.a === "cadd") return examModal(null, true); if (x?.dataset.a === "crank") return ctRankModal(x.dataset.id); return examAction(e); }; bindFilter(b); },
+  fill: b => {
+    $("#cl", b).innerHTML = S.exams.filter(isCt).filter(passFilter).sort((a, c) => (c.publishAt || "").localeCompare(a.publishAt || "")).map(x => { const at = S.attempts.filter(a => a.examId === x.id), fut = !examOpen(x), dr = !!x.draft, sched = !dr && fut, end = ctEnded(x);
+      return `<div class="acard xadm ${dr ? "dr" : sched ? "sc" : "pb"}"><div class="xa-st">${dr ? `<span class="pst dr">${ico(FI.edit, 14)} مسوّدة — غير منشورة</span>` : sched ? `<span class="pst sc">${ico(FI.cal, 14)} مجدولة: ${esc(x.publishAt)}</span>` : `<span class="pst pb">${ico(FI.ok, 14)} ${end ? "انتهت" : "منشورة للطلاب"}</span>`}${x.announced ? ` <span class="pst pb">🏆 أُعلنت النتائج</span>` : ""}</div><div class="fcard" style="border:0;padding:0"><div class="ficon">🏆</div><div class="t"><h3>${esc(x.title)}</h3><small>${x.questions.length} سؤال · ${(x.prizes || []).length} جائزة${x.endDate ? " · تنتهي " + esc(x.endDate) : ""}</small></div></div>
+        <div class="m"><span class="badge">${stageLabel(x.stage)}</span><span class="badge">${sysLabel(x.system)}</span><span class="badge good">${gradeLabel(x)}</span></div>
+        <div class="m"><span class="badge">👥 ${at.length} مشارك</span></div>
+        <div class="acts"><button class="btn btn-fill btn-sm" data-a="crank" data-id="${esc(x.id)}">🏆 الترتيب والإعلان</button><button class="btn ${dr || sched ? "btn-fill" : "btn-line"} btn-sm ibtn" data-a="xpub" data-id="${esc(x.id)}">${dr || sched ? ico(FI.send, 16) + " نشر الآن" : ico(SI.ban, 16) + " إلغاء النشر"}</button><button class="btn btn-line btn-sm" data-a="xedit" data-id="${esc(x.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="xdel" data-id="${esc(x.id)}">حذف</button></div></div>`; }).join("") || `<div class="empty">لم تُضف مسابقات بعد</div>`;
+  }
+};
+function ctRankModal(id) {
+  const ex = S.exams.find(x => x.id === id); if (!ex) return; const rows = ctRank(ex), pz = ex.prizes || [], pend = rows.filter(r => r.pend).length;
+  const m = openModal(`<h2>🏆 ${esc(ex.title)}</h2><p class="sub" style="margin-bottom:10px">${rows.length} مشارك — الترتيب بالدرجة الأعلى ثم بالأسرع تسليمًا. الدرجات محسوبة من إجابات الطلاب مباشرة.</p>
+    ${pend ? `<div class="alert">⚠️ ${pend} مشارك لديهم أسئلة مقالية لم تُصحَّح بعد — صحّحها من "رصد الدرجات" قبل الإعلان.</div>` : ""}
+    <div class="ctx-tb">${rows.length ? rows.map((r, i) => `<div class="ctx-r ${i < pz.length ? "pz" : ""} r${i + 1}"><span class="ctx-n">${CT_M[i] || i + 1}</span>${avatarHTML(r.st || { name: r.name }, 38)}<div class="ctx-i"><b>${esc(r.name)}</b><small dir="ltr">${esc(r.phone)} · ${new Date(r.t * 1000).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${r.pend ? " · ⏳ مقالي" : ""}</small></div><div class="ctx-sc"><b>${r.sc}/${r.total}</b><small>${r.pct}%</small></div>${pz[i] ? `<em>🎁 ${esc(pz[i])}</em>` : ""}</div>`).join("") : `<div class="empty">لا توجد مشاركات بعد</div>`}</div>
+    <div class="mact"><button class="btn btn-fill" id="ctan" ${rows.length ? "" : "disabled"}>${ex.announced ? "🔄 تحديث النتائج المعلنة" : "📣 إعلان الفائزين للطلاب"}</button>${ex.announced ? `<button class="btn btn-line" id="ctun">إخفاء النتائج</button>` : ""}<button class="btn btn-line" data-close>إغلاق</button></div>`, true);
+  $("#ctan", m)?.addEventListener("click", async () => {
+    if (pend && !confirm("يوجد مقالي غير مصحَّح، سيُعلن الترتيب الحالي. متابعة؟")) return;
+    const n = Math.min(10, Math.max(3, pz.length)), winners = rows.slice(0, n).map((r, i) => ({ r: i + 1, uid: r.uid, name: shortN(r.name), photo: r.st?.photo && !r.st.photo.startsWith("data:") ? r.st.photo : "", sc: r.sc, total: r.total, pct: r.pct, prize: pz[i] || "" }));
+    try { const first = !ex.announced; await updateDoc(doc(db, "exams", ex.id), { winners, announced: true, announcedAt: serverTimestamp() }); if (first) await autoNotice({ ic: "🏆", title: "تم إعلان نتائج مسابقة: " + ex.title, body: "اعرف الفائزين وجوائزهم", href: "#/contests" }, ex); m.remove(); toast("تم إعلان الفائزين للطلاب 🏆", "ok"); } catch (er) { toast("فشل: " + (er.code || er.message), "err"); }
+  });
+  $("#ctun", m)?.addEventListener("click", async () => { try { await updateDoc(doc(db, "exams", ex.id), { announced: false }); m.remove(); toast("تم إخفاء النتائج", "ok"); } catch (er) { toast("فشل: " + (er.code || er.message), "err"); } });
+}
 function certEditModal(c) {
   const m = openModal(`<h2>تعديل شهادة ${esc(c.name)}</h2><div class="alert" id="err" hidden></div>
     <form id="ce" novalidate><label class="fl">عنوان الشهادة<input name="title" maxlength="60" value="${esc(c.title)}" list="ctl"><datalist id="ctl">${CERT_TITLES.map(t => `<option value="${t}">`).join("")}</datalist></label>
