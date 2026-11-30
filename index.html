@@ -2297,6 +2297,13 @@ html[data-theme=light] .sbx{background:#fff;border-color:#f0dfe6;box-shadow:0 4p
 html[data-theme=light] .ctx-hd{background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#e5497a,#b82458 80%);border-color:#e5497a}html[data-theme=light] .ctx-hd h3{color:#fff}html[data-theme=light] .ctx-tl,html[data-theme=light] .ctx-tl small{color:#ffe3ec}html[data-theme=light] .ctx-t{background:#fff7f9;border-color:#f3c9d6}html[data-theme=light] .ctx-t span{color:#d63a69}html[data-theme=light] .ctx-more li{background:#fdeef2}html[data-theme=light] .ctx-pc.p1 b{color:#a8431f}html[data-theme=light] .ctx-pm .av{border-color:#e5497a}
 
 .ctx-c{scroll-margin-top:90px}.ctx-c.flash{animation:ctxFl 1.3s ease-in-out 2}@keyframes ctxFl{0%,100%{box-shadow:0 14px 34px -20px rgba(0,0,0,.7)}50%{box-shadow:0 0 0 3px #d4a73a,0 0 40px 6px rgba(212,167,58,.55)}}
+
+/* ===== xg: حماية من التصوير والنسخ ===== */
+html.xg body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.xg input,html.xg textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html.xg body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;background-image:var(--xgw);background-repeat:repeat}
+#xgo{display:none;position:fixed;inset:0;z-index:99998;place-items:center;text-align:center;padding:24px;background:#0b0a07;color:#f0cf6e}html.xg.xhide #xgo{display:grid}#xgo p{color:#cbbf9a}#xgo b{font-size:1.4rem}
+html.xg.xhide #app>*{visibility:hidden}
+@media print{html.xg body>*{display:none!important}}
 </style>
 </head>
 <body>
@@ -2794,10 +2801,32 @@ function renderExpired() {
 setInterval(() => { if (S.student && S.ready && !isAdminUser()) { const st = subInfo(S.student).state; if (st !== S.subSt) { const was = S.subSt; S.subSt = st; if (was && (st === "expired" || was === "expired")) render(); } } }, 30000);
 
 function hideSplash() { const e = document.getElementById("splash"); if (!e || e.dataset.h) return; e.dataset.h = 1; setTimeout(() => { e.classList.add("out"); setTimeout(() => e.remove(), 600); }, Math.max(0, 1300 - performance.now())); }
+/* ===== حماية الاختبارات والواجبات والمسابقات من التصوير والنسخ ===== */
+let _xg = 0, _xgT = 0;
+function xgHide(ms) { const h = document.documentElement; if (!h.classList.contains("xg")) return; h.classList.add("xhide"); clearTimeout(_xgT); if (ms) _xgT = setTimeout(() => h.classList.remove("xhide"), ms); }
+function xgSet(route) {
+  const h = document.documentElement, on = !!S.student && !isAdminUser() && /^\/(exam|hw)\//.test(route);
+  h.classList.toggle("xg", on); if (!on) { h.classList.remove("xhide"); return; }
+  const t = `${S.student.name || ""} · ${S.student.phone || ""}`.replace(/[<>&]/g, ""), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="170"><text x="160" y="85" text-anchor="middle" transform="rotate(-24 160 85)" font-family="sans-serif" font-size="15" font-weight="700" fill="rgba(128,128,128,.2)">${t}</text></svg>`;
+  h.style.setProperty("--xgw", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  if (!document.getElementById("xgo")) document.body.insertAdjacentHTML("beforeend", `<div id="xgo" aria-hidden="true"><div><b>🔒 المحتوى محمي</b><p>ارجع للصفحة لمتابعة الحل — تصوير الأسئلة أو نسخها غير مسموح</p></div></div>`);
+  if (!_xg) {
+    _xg = 1; const on = () => document.documentElement.classList.contains("xg"), stop = e => { if (on() && !/^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) e.preventDefault(); };
+    ["contextmenu", "copy", "cut", "dragstart", "selectstart"].forEach(ev => document.addEventListener(ev, e => { if (!on()) return; if (ev === "contextmenu" || ev === "copy" || ev === "cut" || ev === "dragstart") e.preventDefault(); else stop(e); }, true));
+    document.addEventListener("keydown", e => {
+      if (!on()) return; const k = (e.key || "").toLowerCase();
+      if (k === "printscreen" || k === "snapshot") { xgHide(2500); try { navigator.clipboard?.writeText(" ").catch(() => {}); } catch {} toast("تصوير الشاشة غير مسموح في الاختبارات", "err"); }
+      else if ((e.ctrlKey || e.metaKey) && ["p", "s", "u"].includes(k) || (e.metaKey && e.shiftKey && ["3", "4", "5", "s"].includes(k)) || k === "f12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c", "s"].includes(k))) { e.preventDefault(); xgHide(1800); }
+    }, true);
+    window.addEventListener("blur", () => xgHide(0)); window.addEventListener("focus", () => { if (on()) xgHide(250); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) xgHide(0); else if (on()) xgHide(250); });
+    window.addEventListener("pagehide", () => xgHide(0)); window.addEventListener("beforeprint", () => xgHide(0));
+  }
+}
 function render() {
   if (!S.ready) return; hideSplash();
   stopTracker(); previewStop(); stopCommentSubs(); stopActivitySubs(); stopPaySubs();
-  const route = location.hash.slice(1) || "/";
+  const route = location.hash.slice(1) || "/"; xgSet(route);
   S.page = ""; S.watchOk = false;
   if (isAdminUser()) { if (route.startsWith("/admin") && route !== "/admin-login") return renderAdmin(); return go("/admin"); }
   if (route === "/admin-login") return renderAdminLogin();
