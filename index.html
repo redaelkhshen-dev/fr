@@ -2313,6 +2313,8 @@ html.xg.xhide #app>*{visibility:hidden}
 .rmx-go.sent{background:rgba(70,190,120,.18)!important;color:#6fdc9c!important;border-color:rgba(70,190,120,.4)!important}
 html[data-theme=light] .rmx-st>div,html[data-theme=light] .rmx-r{background:#fff;border-color:#f3c9d6}
 @media(max-width:600px){.rmx-st{grid-template-columns:repeat(2,1fr)}}
+.rmx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.rmx-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.rmx-chip.on{background:linear-gradient(135deg,#f3d27a,#c8962e);color:#3b2a08;border-color:transparent}.rmx-gh{margin:12px 0 6px}.rmx-gh small{color:var(--muted)}
+html[data-theme=light] .rmx-chip{background:#fff;border-color:#f3c9d6}html[data-theme=light] .rmx-chip.on{background:linear-gradient(135deg,#e5497a,#c92c5f);color:#fff}
 </style>
 </head>
 <body>
@@ -4715,12 +4717,29 @@ TABS.exams = {
       return `<div class="acard xadm ${dr ? "dr" : sched ? "sc" : "pb"}"><div class="xa-st">${dr ? `<span class="pst dr">${ico(FI.edit, 14)} مسوّدة — غير منشور</span>` : sched ? `<span class="pst sc">${ico(FI.cal, 14)} مجدول: ${esc(x.publishAt)}</span>` : `<span class="pst pb">${ico(FI.ok, 14)} منشور للطلاب</span>`}</div><div class="fcard" style="border:0;padding:0"><div class="ficon">📋</div><div class="t"><h3>${esc(x.title)}</h3><small>${x.questions.length} سؤال · ${tot} درجة</small></div></div>
         <div class="m"><span class="badge">${stageLabel(x.stage)}</span><span class="badge">${sysLabel(x.system)}</span><span class="badge good">${gradeLabel(x)}</span></div>
         <div class="m"><span class="badge">👥 ${at.length} حلّوه</span><span class="badge good">متوسط ${avg}%</span></div>
-        <div class="acts"><button class="btn ${dr || sched ? "btn-fill" : "btn-line"} btn-sm ibtn" data-a="xpub" data-id="${esc(x.id)}">${dr || sched ? ico(FI.send, 16) + " نشر الآن" : ico(SI.ban, 16) + " إلغاء النشر"}</button><button class="btn btn-line btn-sm" data-a="xedit" data-id="${esc(x.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="xdel" data-id="${esc(x.id)}">حذف</button></div></div>`; }).join("") || `<div class="empty">لم تُضف اختبارات بعد</div>`;
+        <div class="acts"><button class="btn ${dr || sched ? "btn-fill" : "btn-line"} btn-sm ibtn" data-a="xpub" data-id="${esc(x.id)}">${dr || sched ? ico(FI.send, 16) + " نشر الآن" : ico(SI.ban, 16) + " إلغاء النشر"}</button><button class="btn btn-line btn-sm" data-a="xno" data-id="${esc(x.id)}">🔔 من لم يحل</button><button class="btn btn-line btn-sm" data-a="xedit" data-id="${esc(x.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="xdel" data-id="${esc(x.id)}">حذف</button></div></div>`; }).join("") || `<div class="empty">لم تُضف اختبارات بعد</div>`;
   }
 };
+/* من لم يحل الاختبار — مقسّمين حسب المرحلة والصف */
+function xnoModal(id) {
+  const it = rmItems().find(x => x.k === "e:" + id); if (!it) return toast("الاختبار غير منشور بعد", "err");
+  const tg = S.students.filter(st => st.status === "active" && fits(it.x, st)), no = tg.filter(st => !it.done(st.id));
+  let cur = "all";
+  const m = openModal(`<h2>🔔 لم يحلّوا: ${esc(it.t)}</h2><div id="xnos"></div><div class="rmx-chips" id="xnoc"></div><div id="xnol"></div><div class="mact"><button class="btn btn-line" data-close>إغلاق</button></div>`, true);
+  const paint = () => {
+    const stg = [...new Set(no.map(s => s.stage))];
+    $("#xnos", m).innerHTML = `<p class="sub" style="margin-bottom:10px">${no.length} من ${tg.length} طالب لم يحلّوا الاختبار بعد</p>`;
+    $("#xnoc", m).innerHTML = [["all", "الكل", no.length], ...stg.map(g => [g, stageLabel(g), no.filter(s => s.stage === g).length])].map(([k, t, n]) => `<button class="rmx-chip ${k === cur ? "on" : ""}" data-s="${esc(k)}">${esc(t)} <b>${n}</b></button>`).join("");
+    const list = no.filter(s => cur === "all" || s.stage === cur), gr = [...new Set(list.map(s => gradeLabel(s)))];
+    $("#xnol", m).innerHTML = gr.map(g => `<h4 class="rmx-gh">${esc(g)} <small>(${list.filter(s => gradeLabel(s) === g).length})</small></h4>` + list.filter(s => gradeLabel(s) === g).map(st => `<div class="rmx-r">${avatarHTML(st, 38)}<div class="rmx-i"><b>${esc(st.name)}</b><small dir="ltr">${esc(st.phone || "")}</small></div>${st.phone ? `<a class="btn btn-fill btn-sm rmx-go" target="_blank" rel="noopener" href="https://wa.me/${toIntl(st.phone)}?text=${encodeURIComponent(rmMsg(it, st))}">💬 واتساب</a>` : `<span class="badge">لا يوجد رقم</span>`}</div>`).join("")).join("") || `<div class="empty">🎉 الكل حلّ الاختبار</div>`;
+  };
+  m.addEventListener("click", e => { const c = e.target.closest(".rmx-chip"); if (c) { cur = c.dataset.s; paint(); } });
+  paint();
+}
 async function examAction(e) {
   const btn = e.target.closest("[data-a]"); if (!btn) return; const a = btn.dataset.a, id = btn.dataset.id;
   try {
+    if (a === "xno") return xnoModal(id);
     if (a === "xadd") return examModal();
     if (a === "xedit") return examModal(S.exams.find(x => x.id === id));
     if (a === "xpub") { const x = S.exams.find(x => x.id === id); if (!x) return;
