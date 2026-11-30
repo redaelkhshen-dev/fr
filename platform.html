@@ -4058,8 +4058,8 @@ function examGate(ex, dur, go) {
   app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="card xgate"><div class="xtimer big">${ringHTML(dur * 60)}</div><h2>📋 ${esc(ex.title)}</h2>
     <p class="sub">${ex.questions.length} سؤال · مدة الاختبار <b>${dur} دقيقة</b></p>
     <ul class="xrules"><li>يبدأ العدّاد التنازلي لحظة الضغط على «ابدأ الاختبار».</li><li>لا يتوقف العدّاد حتى لو غادرت الصفحة أو أغلقت المتصفح.</li><li>عند انتهاء الوقت تُرسَل إجاباتك تلقائيًا.</li><li>يُحَل الاختبار مرة واحدة فقط.</li></ul>
-    <div class="mact" style="justify-content:center"><button class="btn btn-fill" id="xgo">ابدأ الاختبار ⏱</button><a class="btn btn-line" href="#/">رجوع</a></div></div></div></main>`;
-  $("#lo").onclick = doLogout; $("#xgo").onclick = go;
+    <div class="mact" style="justify-content:center"><button class="btn btn-fill" id="xstart">ابدأ الاختبار ⏱</button><a class="btn btn-line" href="#/">رجوع</a></div></div></div></main>`;
+  $("#lo").onclick = doLogout; $("#xstart").onclick = go;
 }
 function renderExam(id) {
   S.page = "exam"; S.examOk = false; const s = S.student, ex = S.exams.find(x => x.id === id);
