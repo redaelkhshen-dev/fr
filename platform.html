@@ -2315,6 +2315,8 @@ html[data-theme=light] .rmx-st>div,html[data-theme=light] .rmx-r{background:#fff
 @media(max-width:600px){.rmx-st{grid-template-columns:repeat(2,1fr)}}
 .rmx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.rmx-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.rmx-chip.on{background:linear-gradient(135deg,#f3d27a,#c8962e);color:#3b2a08;border-color:transparent}.rmx-gh{margin:12px 0 6px}.rmx-gh small{color:var(--muted)}
 html[data-theme=light] .rmx-chip{background:#fff;border-color:#f3c9d6}html[data-theme=light] .rmx-chip.on{background:linear-gradient(135deg,#e5497a,#c92c5f);color:#fff}
+.xq.odd{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xq.odd>.xh{grid-column:1/-1}.xq.odd>.xo{margin:0;justify-content:center;text-align:center;font-weight:800;font-size:1.08rem;padding:14px 10px}.xq.odd>.xo input{display:none}.xq.odd>.xo:has(input:checked){border-color:var(--accent);background:rgba(212,164,58,.16);box-shadow:0 0 0 2px rgba(212,164,58,.35)}.xq.odd>.xo.r{flex-wrap:wrap}
+html[data-theme=light] .xq.odd>.xo:has(input:checked){background:rgba(214,58,105,.12);box-shadow:0 0 0 2px rgba(214,58,105,.35)}
 </style>
 </head>
 <body>
@@ -3552,7 +3554,7 @@ function renderHwQuiz(id) {
   S.examOk = true; const sb = hwSub(id);
   if (sb?.answers) return showHwResult(h, sb);
   app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="banner" style="margin:0 0 18px"><div><h1>📝 ${esc(h.title)}</h1><p>${h.questions.length} سؤال · ${h.questions.reduce((t, q) => t + (Number(q.pts) || 1), 0)} درجة — يُحَل مرة واحدة، وتظهر الدرجة والأخطاء فور الإرسال</p></div></div>
-    <div class="alert" id="err" hidden></div><form id="xf" novalidate>${h.questions.map((q, i) => `${psgBox(q, h)}<div class="card xq"${QL(h)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
+    <div class="alert" id="err" hidden></div><form id="xf" novalidate>${h.questions.map((q, i) => `${psgBox(q, h)}<div class="card xq${q.odd ? " odd" : ""}"${QL(h)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
       ${isIQ(q) ? iqHTML(q, i) : q.t === "mcq" ? q.opts.map((o, j) => `<label class="xo"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join("") : `<textarea name="q${i}" maxlength="1500" placeholder="اكتب إجابتك هنا..."></textarea>`}</div>`).join("")}
     <div class="mact"><button class="btn btn-fill" id="sb">إرسال الإجابات</button><a class="btn btn-line" href="#/">إلغاء</a></div></form></div></main>`;
   $("#lo").onclick = doLogout;
@@ -3907,7 +3909,7 @@ const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + St
 const isCt = x => !!x.contest, ctEnded = x => !!x.contest && !!x.endDate && x.endDate < todayStr();
 const examOpen = e => !e.draft && (!e.publishAt || e.publishAt <= todayStr());
 /* ---------- أسئلة تفاعلية: ملء فراغات / سحب وإفلات / توصيل ---------- */
-const QT = { mcq: "اختيار من متعدد", essay: "مقالي / كتابي", fill: "ملء الفراغات", drag: "سحب وإفلات الكلمات", match: "توصيل كلمات بمعانيها", orderw: "ترتيب الكلمات (كوّن الجملة)", orders: "ترتيب الجمل (رتّب الفقرة)" };
+const QT = { mcq: "اختيار من متعدد", odd: "الكلمة الدخيلة (Chasse l'intrus)", essay: "مقالي / كتابي", fill: "ملء الفراغات", drag: "سحب وإفلات الكلمات", match: "توصيل كلمات بمعانيها", orderw: "ترتيب الكلمات (كوّن الجملة)", orders: "ترتيب الجمل (رتّب الفقرة)" };
 const isIQ = q => q.t === "fill" || q.t === "drag" || q.t === "match" || q.t === "order";
 const isRtl = a => /[\u0600-\u06FF]/.test((a || []).join(" "));
 const pj = a => { try { const v = JSON.parse(a); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -4073,7 +4075,7 @@ function renderExam(id) {
   let t0 = S.exStart[id] || 0; if (!t0) { try { t0 = Number(localStorage.getItem(kst)) || 0; } catch {} if (t0) S.exStart[id] = t0; }
   if (dur && !t0) return examGate(ex, dur, () => { t0 = Date.now(); S.exStart[id] = t0; try { localStorage.setItem(kst, String(t0)); } catch {} renderExam(id); });
   app.innerHTML = `${studentHeader()}<main class="wrap sec"><div class="exam"><div class="banner" style="margin:0 0 18px"><div><h1>${ex.contest ? "🏆" : "📋"} ${esc(ex.title)}</h1><p>${ex.questions.length} سؤال · ${ex.questions.reduce((t, q) => t + (Number(q.pts) || 1), 0)} درجة — يُحَل مرة واحدة فقط، وتظهر الدرجة فور الإرسال</p></div></div>
-    ${dur ? `<div class="xtimer" id="xt">${ringHTML(dur * 60)}<div class="xti"><b>الوقت المتبقي</b><small>تُرسَل إجاباتك تلقائيًا عند انتهاء الوقت</small></div></div>` : ""}<div class="alert" id="err" hidden></div><form id="xf" novalidate>${ex.questions.map((q, i) => `${psgBox(q, ex)}<div class="card xq"${QL(ex)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
+    ${dur ? `<div class="xtimer" id="xt">${ringHTML(dur * 60)}<div class="xti"><b>الوقت المتبقي</b><small>تُرسَل إجاباتك تلقائيًا عند انتهاء الوقت</small></div></div>` : ""}<div class="alert" id="err" hidden></div><form id="xf" novalidate>${ex.questions.map((q, i) => `${psgBox(q, ex)}<div class="card xq${q.odd ? " odd" : ""}"${QL(ex)}><div class="xh"><b>${i + 1}.</b> <span>${esc(q.q)}</span><small class="badge">${Number(q.pts) || 1} درجة</small></div>
       ${isIQ(q) ? iqHTML(q, i) : q.t === "mcq" ? q.opts.map((o, j) => `<label class="xo"><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join("") : `<textarea name="q${i}" maxlength="1500" placeholder="اكتب إجابتك هنا..."></textarea>`}</div>`).join("")}
     <div class="mact"><button class="btn btn-fill" id="sb">إرسال الإجابات</button><a class="btn btn-line" href="#/">إلغاء</a></div></form></div></main>`;
   $("#lo").onclick = doLogout;
@@ -4148,7 +4150,7 @@ function quizResultPage({ title, ex, keys, answers, per, sc, tot, p, pend, back 
     <div class="xrw"><svg viewBox="0 0 130 130" aria-hidden="true"><circle class="b" cx="65" cy="65" r="54"/><circle class="f" cx="65" cy="65" r="54" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${(C * (1 - Math.min(100, p) / 100)).toFixed(1)}"/></svg><div class="xrc"><b>${p}<small>%</small></b><span>${sc ?? "—"} / ${tot ?? "—"}</span></div></div>
     ${cnt ? `<div class="xstats"><div class="g">${ico(XI.ok, 22)}<b>${cnt.ok}</b><small>صحيحة</small></div><div class="r">${ico(XI.no, 22)}<b>${cnt.no}</b><small>خاطئة</small></div><div class="w">${ico(XI.hour, 22)}<b>${cnt.wait}</b><small>بانتظار التصحيح</small></div></div>` : ""}
     <p class="xnote ${pend ? "w" : ""}">${pend ? ico(XI.hour, 17) + " الدرجة مبدئية — فيها أسئلة مقالية بانتظار تصحيح المدرس" : ico(XI.ok, 17) + " تم التصحيح وحفظ درجتك"}</p></div>
-    ${ex.questions.map((q, i) => { const r = per?.[i], ans = answers?.[i], st = r?.ok === true ? "ok" : r?.ok === false ? "no" : ""; return `${psgBox(q, ex)}<div class="card xq ${st}"${QL(ex)}><div class="xh"><span class="xnum ${st}">${r?.ok === true ? ico(XI.ok, 18) : r?.ok === false ? ico(XI.no, 18) : i + 1}</span> <span>${esc(q.q)}</span><small class="badge ${r ? (r.ok ? "good" : r.ok === false ? "bad" : "warn") : ""}">${r ? r.got : "—"} / ${Number(q.pts) || 1}</small></div>
+    ${ex.questions.map((q, i) => { const r = per?.[i], ans = answers?.[i], st = r?.ok === true ? "ok" : r?.ok === false ? "no" : ""; return `${psgBox(q, ex)}<div class="card xq ${st}${q.odd ? " odd" : ""}"${QL(ex)}><div class="xh"><span class="xnum ${st}">${r?.ok === true ? ico(XI.ok, 18) : r?.ok === false ? ico(XI.no, 18) : i + 1}</span> <span>${esc(q.q)}</span><small class="badge ${r ? (r.ok ? "good" : r.ok === false ? "bad" : "warn") : ""}">${r ? r.got : "—"} / ${Number(q.pts) || 1}</small></div>
       ${isIQ(q) ? iqReview(q, ans, keys?.[i]) : q.t === "mcq" ? q.opts.map((o, j) => `<div class="xo r ${keys && keys[i]?.c === j ? "right" : ""} ${ans === j && keys?.[i]?.c !== j ? "wrong" : ""}"><span>${ans === j ? "●" : "○"} ${esc(o)}${keys && keys[i]?.c === j ? " ✓" : ""}</span></div>`).join("") : `<p class="xans">${ans ? esc(ans) : "<i>لم تُجب</i>"}</p>${keys?.[i]?.k?.length ? `<small class="sub">الكلمات المطلوبة: ${esc(keys[i].k.join("، "))}</small>` : `<small class="sub">يصحّحه المدرس</small>`}`}</div>`; }).join("")}
     ${mistakesHTML(ex, keys, answers || [], per)}
     <div class="xfoot"><a class="btn btn-line" href="${back}">${ico(XI.home, 17)} العودة</a><a class="btn btn-fill" href="#/activity">${ico(XI.pulse, 17)} نشاطي</a></div></div></main>`;
@@ -4777,7 +4779,7 @@ const QL = o => o?.lang === "en" || o?.lang === "fr" ? ` data-ql="${o.lang}" lan
 const langField = o => `<label class="fl">لغة الأسئلة<select name="lang"><option value="fr" ${(o?.lang || "fr") === "fr" ? "selected" : ""}>🇫🇷 الفرنسية (Français)</option><option value="en" ${o?.lang === "en" ? "selected" : ""}>🇬🇧 الإنجليزية (English)</option></select></label>`;
 const bindLang = (form, qs) => { const sel = form.elements.lang; if (!sel) return; const ap = () => { qs.dataset.ql = sel.value; qs.lang = sel.value; }; sel.onchange = ap; ap(); };
 function qBlock(q, key) {
-  const n = ++qSeq, t = q?.t === "order" ? (q.m === "s" ? "orders" : "orderw") : (q?.t || "mcq"), opts = [...(q?.opts || []), "", "", "", ""].slice(0, 4), h = (...a) => a.includes(t) ? "" : "hidden";
+  const n = ++qSeq, t = q?.odd ? "odd" : q?.t === "order" ? (q.m === "s" ? "orders" : "orderw") : (q?.t || "mcq"), opts = [...(q?.opts || []), "", "", "", ""].slice(0, 4), h = (...a) => a.includes(t) ? "" : "hidden";
   let tx = "", dis = "", mt = "";
   if ((t === "fill" || t === "drag") && q?.text) { let j = 0; tx = q.text.replace(/___/g, () => "[[" + (key?.a?.[j++] ?? "") + "]]"); }
   if (t === "drag" && q?.bank && key?.a) { const rest = [...q.bank]; key.a.forEach(a => { const x = rest.indexOf(a); if (x >= 0) rest.splice(x, 1); }); dis = rest.join("، "); }
@@ -4785,7 +4787,7 @@ function qBlock(q, key) {
   if (t === "match" && q?.left && key?.m) mt = q.left.map((l, j) => `${l} = ${q.right[key.m[j]] ?? ""}`).join("\n");
   return `<div class="qb card" data-n="${n}"><div class="qbh"><b class="qn"></b><select class="qt">${Object.entries(QT).map(([k, v]) => `<option value="${k}" ${t === k ? "selected" : ""}>${v}</option>`).join("")}</select><label class="qpl">الدرجة <input class="qp" type="number" min="0.5" step="0.5" value="${esc(q?.pts ?? 1)}"></label><button type="button" class="btn btn-bad btn-sm" data-rm>حذف</button></div>
     <textarea class="qq" maxlength="600" placeholder="نص السؤال / التعليمات (مثال: أكمل الجملة)">${esc(q?.q)}</textarea>
-    <div class="qmcq" ${h("mcq")}>${opts.map((o, j) => `<label class="qo"><input type="radio" name="c${n}" class="qc" value="${j}" ${key?.c === j ? "checked" : ""}><input class="qopt" maxlength="200" placeholder="الاختيار ${j + 1}" value="${esc(o)}"></label>`).join("")}<small class="sub">حدّد الدائرة بجانب الإجابة الصحيحة (اترك الاختيارات الزائدة فارغة)</small></div>
+    <div class="qmcq" ${h("mcq", "odd")}>${opts.map((o, j) => `<label class="qo"><input type="radio" name="c${n}" class="qc" value="${j}" ${key?.c === j ? "checked" : ""}><input class="qopt" maxlength="200" placeholder="${t === "odd" ? "الكلمة" : "الاختيار"} ${j + 1}" value="${esc(o)}"></label>`).join("")}<small class="sub">حدّد الدائرة بجانب الإجابة الصحيحة (اترك الاختيارات الزائدة فارغة)</small></div>
     <div class="qess" ${h("essay")}><input class="qk" maxlength="400" placeholder="كلمات مفتاحية للتصحيح التلقائي، افصل بينها بفاصلة (اتركها فارغة للتصحيح اليدوي)" value="${esc((key?.k || []).join("، "))}"></div>
     <div class="qiq qfil" ${h("fill", "drag")}><textarea class="qtx" maxlength="800" dir="auto" placeholder="اكتب الجملة وضع الإجابة بين [[ ]] مكان كل فراغ. مثال: Je [[suis]] étudiant et tu [[es]] professeur">${esc(tx)}</textarea><small class="sub">كل كلمة بين [[ ]] ستصبح فراغًا. في «ملء الفراغات» يمكنك وضع أكثر من إجابة صحيحة بفاصل | مثل [[es|êtes]].</small></div>
     <div class="qiq qdis" ${h("drag")}><input class="qdi" maxlength="300" placeholder="كلمات إضافية خاطئة لتشتيت الطالب (اختياري) — افصل بينها بفاصلة" value="${esc(dis)}"></div>
@@ -4802,7 +4804,7 @@ function bindQs(m, qs, min) {
     if (e.target.closest("[data-rmpg]")) { const g = e.target.closest(".qpg"), n = $$(".qb", g).length; if ($$(".qb", qs).length - n < min) return toast("لازم سؤال واحد على الأقل", "err"); if (!confirm("حذف القطعة وكل أسئلتها؟")) return; g.remove(); num(); }
   });
   qs.addEventListener("click", e => { if (e.target.closest("[data-rm]")) { if ($$(".qb", qs).length > min) { const b = e.target.closest(".qb"), g = b.closest(".qpg"); b.remove(); if (g && !$(".qb", g)) g.remove(); num(); } else toast("لازم سؤال واحد على الأقل", "err"); } });
-  qs.addEventListener("change", e => { if (e.target.classList.contains("qt")) { const b = e.target.closest(".qb"), t = e.target.value; $(".qmcq", b).hidden = t !== "mcq"; $(".qess", b).hidden = t !== "essay"; $(".qfil", b).hidden = !(t === "fill" || t === "drag"); $(".qdis", b).hidden = t !== "drag"; $(".qmat", b).hidden = t !== "match"; const od = t === "orderw" || t === "orders"; $(".qord", b).hidden = !od; if (od) { $(".qor", b).placeholder = t === "orders" ? "اكتب الجمل الصحيحة بالترتيب، كل جملة في سطر\nBonjour, je m'appelle Sara.\nJ'ai quinze ans." : "اكتب الجملة الصحيحة كاملة\nJe suis étudiant à l'université"; $(".qorh", b).textContent = t === "orders" ? "اكتب كل جملة في سطر بالترتيب الصحيح (حد أدنى جملتان). سيتم خلطها للطالب تلقائيًا." : "اكتب الجملة الصحيحة، وكل كلمة ستصبح قطعة يرتّبها الطالب (حد أدنى كلمتان). يتم الخلط تلقائيًا."; } } });
+  qs.addEventListener("change", e => { if (e.target.classList.contains("qt")) { const b = e.target.closest(".qb"), t = e.target.value; $(".qmcq", b).hidden = !(t === "mcq" || t === "odd"); $$(".qopt", b).forEach((x, j) => x.placeholder = (t === "odd" ? "الكلمة " : "الاختيار ") + (j + 1)); $(".qess", b).hidden = t !== "essay"; $(".qfil", b).hidden = !(t === "fill" || t === "drag"); $(".qdis", b).hidden = t !== "drag"; $(".qmat", b).hidden = t !== "match"; const od = t === "orderw" || t === "orders"; $(".qord", b).hidden = !od; if (od) { $(".qor", b).placeholder = t === "orders" ? "اكتب الجمل الصحيحة بالترتيب، كل جملة في سطر\nBonjour, je m'appelle Sara.\nJ'ai quinze ans." : "اكتب الجملة الصحيحة كاملة\nJe suis étudiant à l'université"; $(".qorh", b).textContent = t === "orders" ? "اكتب كل جملة في سطر بالترتيب الصحيح (حد أدنى جملتان). سيتم خلطها للطالب تلقائيًا." : "اكتب الجملة الصحيحة، وكل كلمة ستصبح قطعة يرتّبها الطالب (حد أدنى كلمتان). يتم الخلط تلقائيًا."; } } });
 }
 const shuf = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 function readQs(qs) {
@@ -4820,11 +4822,12 @@ function readOne(b, i) {
   const questions = [], ks = [];
   {
     const t = $(".qt", b).value, q = $(".qq", b).value.trim(), pts = Number($(".qp", b).value) || 1; if (!q) return { err: `اكتب نص السؤال ${i + 1}` };
-    if (t === "mcq") {
+    if (t === "mcq" || t === "odd") {
       const raw = $$(".qopt", b).map(x => x.value.trim()), ci = Number($(".qc:checked", b)?.value ?? -1), opts = [], map = {}; raw.forEach((o, j) => { if (o) { map[j] = opts.length; opts.push(o); } });
+      if (t === "odd" && opts.length !== 4) return { err: `السؤال ${i + 1}: اكتب 4 كلمات بالضبط` };
       if (opts.length < 2) return { err: `السؤال ${i + 1}: أضف اختيارين على الأقل` };
       if (!(ci in map)) return { err: `السؤال ${i + 1}: حدّد الإجابة الصحيحة` };
-      questions.push({ t, q, pts, opts }); ks.push({ c: map[ci] });
+      questions.push(t === "odd" ? { t: "mcq", odd: true, q, pts, opts } : { t, q, pts, opts }); ks.push({ c: map[ci] });
     } else if (t === "fill" || t === "drag") {
       const ans = [], text = $(".qtx", b).value.replace(/\[\[([\s\S]*?)\]\]/g, (_, a) => { ans.push(a.trim()); return "___"; });
       if (!ans.length) return { err: `السؤال ${i + 1}: ضع الإجابة بين [[ ]] مكان كل فراغ` };
