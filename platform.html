@@ -5058,7 +5058,7 @@ function ctRankModal(id) {
   $("#ctun", m)?.addEventListener("click", async () => { try { await updateDoc(doc(db, "exams", ex.id), { announced: false }); m.remove(); toast("تم إخفاء النتائج", "ok"); } catch (er) { toast("فشل: " + (er.code || er.message), "err"); } });
 }
 /* ===== تذكير الطلاب (واتساب) بالاختبارات والواجبات والمسابقات ===== */
-const RM_DEF = "أهلاً {name} 🌟\nلسه ما {verb} {kind} \"{title}\" على منصة مسيو رضا الخشن{due}.\nادخل {act} من هنا: {link}\nبالتوفيق 🤍";
+const RM_DEF = "أهلاً {name} 🌟\nلسه {neg} \"{title}\" على منصة مسيو رضا الخشن{due}.\nادخل {act} من هنا: {link}\nبالتوفيق 🤍";
 const rmStore = { get() { try { return JSON.parse(localStorage.getItem("rf_rem") || "{}"); } catch { return {}; } }, set(k) { try { const o = this.get(); o[k] = Date.now(); localStorage.setItem("rf_rem", JSON.stringify(o)); } catch {} } };
 function rmItems() {
   const ex = S.exams.filter(x => !x.contest && examOpen(x)).map(x => ({ k: "e:" + x.id, g: "الاختبارات", t: x.title, kind: "اختبار", verb: "حليت", act: "وحلّه", due: "", link: "#/exam/" + x.id, x, done: u => S.attempts.some(a => a.examId === x.id && a.uid === u) }));
@@ -5068,7 +5068,7 @@ function rmItems() {
 }
 function rmMsg(it, st, tpl) {
   const base = location.origin + location.pathname;
-  return String(tpl || RM_DEF).replace(/\{name\}/g, (st.name || "").split(/\s+/)[0]).replace(/\{verb\}/g, it.verb).replace(/\{kind\}/g, it.kind).replace(/\{title\}/g, it.t).replace(/\{due\}/g, it.due).replace(/\{act\}/g, it.act).replace(/\{link\}/g, base + it.link);
+  return String(tpl || RM_DEF).replace(/\{name\}/g, (st.name || "").split(/\s+/)[0]).replace(/\{neg\}/g, it.kind === "اختبار" ? "انت محلتش الاختبار" : "ما " + it.verb + " " + it.kind).replace(/\{verb\}/g, it.verb).replace(/\{kind\}/g, it.kind).replace(/\{title\}/g, it.t).replace(/\{due\}/g, it.due).replace(/\{act\}/g, it.act).replace(/\{link\}/g, base + it.link);
 }
 TABS.remind = {
   skel: () => `<section class="ntx-hero"><i class="ntx-o o1"></i><i class="ntx-o o2"></i><i class="ntx-o o3"></i><div class="ntx-bell"><span>${ico(AD_IC.remind, 30)}</span></div><div class="ntx-ht"><h2>تذكير الطلاب</h2><small>اختر اختبارًا أو واجبًا أو مسابقة، وابعت تذكير واتساب لكل طالب لم يُنجزها بضغطة زر</small></div></section>
