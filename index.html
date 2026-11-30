@@ -2300,7 +2300,6 @@ html[data-theme=light] .ctx-hd{background:radial-gradient(circle at 50% 0%,rgba(
 
 /* ===== xg: حماية من التصوير والنسخ ===== */
 html.xg body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.xg input,html.xg textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-html.xg body::after{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;background-image:var(--xgw);background-repeat:repeat}
 #xgo{display:none;position:fixed;inset:0;z-index:99998;place-items:center;text-align:center;padding:24px;background:#0b0a07;color:#f0cf6e}html.xg.xhide #xgo{display:grid}#xgo p{color:#cbbf9a}#xgo b{font-size:1.4rem}
 html.xg.xhide #app>*{visibility:hidden}
 @media print{html.xg body>*{display:none!important}}
@@ -2807,8 +2806,6 @@ function xgHide(ms) { const h = document.documentElement; if (!h.classList.conta
 function xgSet(route) {
   const h = document.documentElement, on = !!S.student && !isAdminUser() && /^\/(exam|hw)\//.test(route);
   h.classList.toggle("xg", on); if (!on) { h.classList.remove("xhide"); return; }
-  const t = `${S.student.name || ""} · ${S.student.phone || ""}`.replace(/[<>&]/g, ""), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="170"><text x="160" y="85" text-anchor="middle" transform="rotate(-24 160 85)" font-family="sans-serif" font-size="15" font-weight="700" fill="rgba(128,128,128,.2)">${t}</text></svg>`;
-  h.style.setProperty("--xgw", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
   if (!document.getElementById("xgo")) document.body.insertAdjacentHTML("beforeend", `<div id="xgo" aria-hidden="true"><div><b>🔒 المحتوى محمي</b><p>ارجع للصفحة لمتابعة الحل — تصوير الأسئلة أو نسخها غير مسموح</p></div></div>`);
   if (!_xg) {
     _xg = 1; const on = () => document.documentElement.classList.contains("xg"), stop = e => { if (on() && !/^(INPUT|TEXTAREA)$/.test(e.target?.tagName)) e.preventDefault(); };
