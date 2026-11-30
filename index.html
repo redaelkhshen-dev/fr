@@ -4796,7 +4796,7 @@ function qBlock(q, key) {
     <textarea class="qq" maxlength="600" placeholder="نص السؤال / التعليمات (مثال: أكمل الجملة)">${esc(q?.q)}</textarea>
     <div class="qmcq" ${h("mcq", "odd")}>${opts.map((o, j) => `<label class="qo"><input type="radio" name="c${n}" class="qc" value="${j}" ${key?.c === j ? "checked" : ""}><input class="qopt" maxlength="200" placeholder="${t === "odd" ? "الكلمة" : "الاختيار"} ${j + 1}" value="${esc(o)}"></label>`).join("")}<small class="sub">حدّد الدائرة بجانب الإجابة الصحيحة (اترك الاختيارات الزائدة فارغة)</small></div>
     <div class="qtf" ${h("tf")}><label class="qo"><input type="radio" name="tf${n}" class="qtfc" value="0" ${key?.c === 0 ? "checked" : ""}><b>✅ صح (Vrai)</b></label><label class="qo"><input type="radio" name="tf${n}" class="qtfc" value="1" ${key?.c === 1 ? "checked" : ""}><b>❌ خطأ (Faux)</b></label><small class="sub">اكتب الجملة في خانة نص السؤال، ثم حدّد هل هي صحيحة أم خاطئة.</small></div>
-    <div class="qiq qpic" ${h("pic")}><div class="pic-list">${(q?.pics || []).map((x, j) => picItem(x.u, x.p, key?.a?.[j] ?? "")).join("")}</div><label class="btn btn-line btn-sm pic-add">🖼 + إضافة صور<input type="file" accept="image/*" multiple hidden class="pic-f"></label> <span class="pic-st sub"></span><small class="sub" style="display:block;margin-top:6px">ارفع الصور (حتى 8)، واكتب تحت كل صورة الكلمة الصحيحة. لو في أكثر من إجابة مقبولة افصل بينها بـ | مثل: la salade|salade. الصور تظهر للطالب بحروف A) B) C)...</small></div>
+    <div class="qiq qpic" ${h("pic")}><div class="pic-list">${(q?.pics || []).map((x, j) => picItem(x.u, x.p, key?.a?.[j] ?? "")).join("")}</div><label class="btn btn-line btn-sm pic-add">🖼 + إضافة صور<input type="file" accept="image/*" multiple hidden class="pic-f"></label> <span class="pic-st sub"></span><small class="sub" style="display:block;margin-top:6px">ارفع الصور (حتى 8، بتتصغّر وتتحفظ داخل الاختبار نفسه بدون Storage)، واكتب تحت كل صورة الكلمة الصحيحة. لو في أكثر من إجابة مقبولة افصل بينها بـ | مثل: la salade|salade. الصور تظهر للطالب بحروف A) B) C)...</small></div>
     <div class="qess" ${h("essay")}><input class="qk" maxlength="400" placeholder="كلمات مفتاحية للتصحيح التلقائي، افصل بينها بفاصلة (اتركها فارغة للتصحيح اليدوي)" value="${esc((key?.k || []).join("، "))}"></div>
     <div class="qiq qfil" ${h("fill", "drag")}><textarea class="qtx" maxlength="800" dir="auto" placeholder="اكتب الجملة وضع الإجابة بين [[ ]] مكان كل فراغ. مثال: Je [[suis]] étudiant et tu [[es]] professeur">${esc(tx)}</textarea><small class="sub">كل كلمة بين [[ ]] ستصبح فراغًا. في «ملء الفراغات» يمكنك وضع أكثر من إجابة صحيحة بفاصل | مثل [[es|êtes]].</small></div>
     <div class="qiq qdis" ${h("drag")}><input class="qdi" maxlength="300" placeholder="كلمات إضافية خاطئة لتشتيت الطالب (اختياري) — افصل بينها بفاصلة" value="${esc(dis)}"></div>
@@ -4804,7 +4804,7 @@ function qBlock(q, key) {
     <div class="qiq qmat" ${h("match")}><textarea class="qmt" maxlength="1200" dir="auto" placeholder="اكتب كل زوج في سطر: الكلمة = معناها&#10;Bonjour = صباح الخير&#10;Merci = شكرًا&#10;Livre = كتاب">${esc(mt)}</textarea><small class="sub">سطر لكل زوج (حد أدنى زوجان). سيتم خلط العمود الثاني للطالب تلقائيًا.</small></div></div>`;
 }
 const picItem = (u, p, w) => `<div class="pic-it" data-u="${esc(u)}" data-p="${esc(p || "")}"><img src="${esc(u)}" alt=""><input class="pic-w" dir="auto" maxlength="120" placeholder="الكلمة الصحيحة" value="${esc(w)}"><button type="button" class="btn btn-bad btn-sm" data-rmpic>✕</button></div>`;
-const fitImg = (file, max = 520) => new Promise((ok, bad) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : bad(new Error("فشل")), "image/jpeg", .85); }; im.onerror = () => bad(new Error("ملف غير صالح")); im.src = u; });
+const fitImg = (file, max = 520) => new Promise((ok, bad) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { const r = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : bad(new Error("فشل")), "image/jpeg", .72); }; im.onerror = () => bad(new Error("ملف غير صالح")); im.src = u; });
 function bindQs(m, qs, min) {
   qs.addEventListener("click", e => { const r = e.target.closest("[data-rmpic]"); if (r) r.closest(".pic-it").remove(); });
   qs.addEventListener("change", async e => {
@@ -4812,10 +4812,8 @@ function bindQs(m, qs, min) {
     for (const file of files) {
       if ($$(".pic-it", list).length >= 8) { toast("الحد الأقصى 8 صور", "err"); break; }
       if (!file.type.startsWith("image/")) { toast("الملف لازم يكون صورة", "err"); continue; }
-      try { st.textContent = "جاري رفع الصورة..."; const blob = await fitImg(file), path = `files/qpic_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
-        await new Promise((ok, bad) => { const t = uploadBytesResumable(ref(storage, path), blob, { contentType: "image/jpeg" }); let moved = false, dead = setTimeout(() => { if (!moved) { try { t.cancel(); } catch { } bad(Object.assign(new Error("لا يوجد اتصال بـ Storage"), { code: "timeout (فعّل Storage وانشر storage.rules)" })); } }, 20000);
-          t.on("state_changed", sn => { if (sn.bytesTransferred > 0) moved = true; st.textContent = `جاري رفع الصورة... ${Math.round(100 * sn.bytesTransferred / (sn.totalBytes || 1))}%`; }, er => { clearTimeout(dead); bad(er); }, () => { clearTimeout(dead); ok(); }); });
-        list.insertAdjacentHTML("beforeend", picItem(await getDownloadURL(ref(storage, path)), path, ""));
+      try { st.textContent = "جاري تجهيز الصورة..."; const blob = await fitImg(file, 360), url = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(new Error("فشل قراءة الصورة")); r.readAsDataURL(blob); });
+        list.insertAdjacentHTML("beforeend", picItem(url, "", ""));
       } catch (er) { toast("تعذر رفع الصورة: " + (er.code || er.message), "err"); }
     }
     st.textContent = "";
@@ -4841,6 +4839,7 @@ function readQs(qs) {
     const tag = {}; if (g) { if (!gseen.has(g)) { gseen.add(g); tag.pg = { t: $(".pgt", g).value.trim(), x: $(".pgx", g).value.trim() }; } else tag.pgc = true; }
     Object.assign(r.q, tag); questions.push(r.q); ks.push(r.k);
   }
+  if (JSON.stringify(questions).length > 900000) return { err: "حجم الأسئلة (الصور) كبير جدًا؛ قلّل عدد الصور أو وزّعها على أكثر من اختبار" };
   return { questions, ks };
 }
 function readOne(b, i) {
