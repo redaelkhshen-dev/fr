@@ -4813,7 +4813,8 @@ function bindQs(m, qs, min) {
       if ($$(".pic-it", list).length >= 8) { toast("الحد الأقصى 8 صور", "err"); break; }
       if (!file.type.startsWith("image/")) { toast("الملف لازم يكون صورة", "err"); continue; }
       try { st.textContent = "جاري رفع الصورة..."; const blob = await fitImg(file), path = `files/qpic_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
-        await new Promise((ok, bad) => { const t = uploadBytesResumable(ref(storage, path), blob, { contentType: "image/jpeg" }); t.on("state_changed", null, bad, ok); });
+        await new Promise((ok, bad) => { const t = uploadBytesResumable(ref(storage, path), blob, { contentType: "image/jpeg" }); let moved = false, dead = setTimeout(() => { if (!moved) { try { t.cancel(); } catch { } bad(Object.assign(new Error("لا يوجد اتصال بـ Storage"), { code: "timeout (فعّل Storage وانشر storage.rules)" })); } }, 20000);
+          t.on("state_changed", sn => { if (sn.bytesTransferred > 0) moved = true; st.textContent = `جاري رفع الصورة... ${Math.round(100 * sn.bytesTransferred / (sn.totalBytes || 1))}%`; }, er => { clearTimeout(dead); bad(er); }, () => { clearTimeout(dead); ok(); }); });
         list.insertAdjacentHTML("beforeend", picItem(await getDownloadURL(ref(storage, path)), path, ""));
       } catch (er) { toast("تعذر رفع الصورة: " + (er.code || er.message), "err"); }
     }
