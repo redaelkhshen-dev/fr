@@ -2809,6 +2809,7 @@ function render() {
     S.subSt = subInfo(S.student).state;
     if (S.subSt === "expired" && route !== "/pay" && route !== "/profile") return renderExpired();
     if (route === "/pay") return renderPay();
+    if (route.startsWith("/t/")) { const t = route.slice(3); if (["videos", "files", "hw", "exams", "live", "contests", "certs"].includes(t)) { H.tab = t; H.tabMoved = true; H.q = ""; return go("/"); } }
     if (route === "/live") { H.tab = "live"; H.tabMoved = true; return go("/"); }
     if (route.startsWith("/live/")) return renderLiveRoom(route.slice(6));
     if (route === "/contests" || route.startsWith("/contests/")) { H.tab = "contests"; H.tabMoved = true; H.focus = route.slice(10); H.q = ""; return go("/"); }
@@ -3205,7 +3206,7 @@ function notifItems() {
   }
   for (const l of visible(S.lives || [])) if (l.status === "live") out.push({ id: `live:${l.id}:${l.liveAt || ""}`, ts: l.liveAt || 0, pr: -1, cls: "late", ic: "🔴", t: `بث مباشر الآن: ${l.title}`, s: "اضغط للانضمام للحصة", href: "#/live/" + l.id });
   for (const h of visible(S.homework || [])) {
-    const st = hwStatus(h.id), due = hwDue(h.due), cr = h.createdAt?.seconds ? h.createdAt.seconds * 1000 : 0, href = h.questions?.length ? "#/hw/" + h.id : "#/";
+    const st = hwStatus(h.id), due = hwDue(h.due), cr = h.createdAt?.seconds ? h.createdAt.seconds * 1000 : 0, href = h.questions?.length ? "#/hw/" + h.id : "#/t/hw";
     if (st === "none" && due) {
       const days = Math.round((new Date(h.due) - new Date(td)) / 864e5);
       if (due < now) out.push({ id: `late:h:${h.id}`, pr: 0, cls: "late", ic: "⚠️", t: `فات موعد تسليم الواجب: ${h.title}`, s: "سلّمه بأسرع وقت أو كلّم مسيو رضا", href });
@@ -4639,7 +4640,7 @@ function hwModal(h) {
     if (link && !/^https?:\/\//i.test(link)) return showErr("الرابط يجب أن يبدأ بـ https://");
     const data = { title, lang: f.get("lang") === "en" ? "en" : "fr", questions: rq.questions, url: link ? driveLink(link) : "", ext: f.get("ext"), due: f.get("due") || "", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", description: (f.get("description") || "").trim() };
     $("#sb", m).disabled = true;
-    try { const r = h ? doc(db, "homework", h.id) : doc(collection(db, "homework")); if (h) await updateDoc(r, data); else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); await autoNotice({ ic: "📝", title: "واجب جديد: " + title, body: data.due ? "آخر موعد: " + data.due : "تم رفع واجب جديد", href: rq.questions.length ? "#/hw/" + r.id : "#/" }, data); } if (rq.questions.length) await setDoc(doc(db, "hwKeys", r.id), { keys: rq.ks }); m.remove(); toast("تم الحفظ", "ok"); }
+    try { const r = h ? doc(db, "homework", h.id) : doc(collection(db, "homework")); if (h) await updateDoc(r, data); else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); await autoNotice({ ic: "📝", title: "واجب جديد: " + title, body: data.due ? "آخر موعد: " + data.due : "تم رفع واجب جديد", href: rq.questions.length ? "#/hw/" + r.id : "#/t/hw" }, data); } if (rq.questions.length) await setDoc(doc(db, "hwKeys", r.id), { keys: rq.ks }); m.remove(); toast("تم الحفظ", "ok"); }
     catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
 }
@@ -4806,7 +4807,7 @@ function examModal(ex, ct) {
     try {
       const r = ex ? doc(db, "exams", ex.id) : doc(collection(db, "exams"));
       if (ex) { await updateDoc(r, data); if (ex.draft && !data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests/" + r.id : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
-      else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); if (!data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests" : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
+      else { await setDoc(r, { ...data, createdAt: serverTimestamp() }); if (!data.draft) await autoNotice({ ic: C ? "🏆" : "📋", title: (C ? "مسابقة جديدة: " : "اختبار جديد: ") + title, body: C ? (data.prizes?.[0] ? "جائزة المركز الأول: " + data.prizes[0] : "شارك الآن وفُز بجوائز") : "متاح للحل — يُحَل مرة واحدة", href: C ? "#/contests/" + r.id : "#/exam/" + r.id, showFrom: data.publishAt }, data); }
       await setDoc(doc(db, "examKeys", r.id), { keys: ks }); m.remove(); toast(data.draft ? "تم الحفظ كمسوّدة — لم يُنشر للطلاب" : "تم حفظ الاختبار ونشره", "ok");
     } catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
@@ -5076,7 +5077,7 @@ function liveModal(l) {
     $("#sb", m).disabled = true;
     try {
       const r = l ? doc(db, "lives", l.id) : doc(collection(db, "lives"));
-      if (l) await updateDoc(r, data); else { await setDoc(r, { ...data, status: "scheduled", createdAt: serverTimestamp() }); await autoNotice({ ic: "📡", title: "حصة بث مباشر قادمة: " + title, body: data.startAt ? "الموعد: " + lvWhen(data) : "سيتم الإعلان عند بدء البث" }, data); }
+      if (l) await updateDoc(r, data); else { await setDoc(r, { ...data, status: "scheduled", createdAt: serverTimestamp() }); await autoNotice({ ic: "📡", title: "حصة بث مباشر قادمة: " + title, body: data.startAt ? "الموعد: " + lvWhen(data) : "سيتم الإعلان عند بدء البث", href: "#/t/live" }, data); }
       await setDoc(doc(db, "liveKeys", r.id), { url: raw }); m.remove(); toast("تم حفظ البث", "ok");
     } catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
@@ -6165,7 +6166,7 @@ function fileModal(fl) {
         if (fl?.storagePath && link !== fl.url) { try { await deleteObject(ref(storage, fl.storagePath)); } catch {} }
         if (!fl || link !== fl.url) Object.assign(data, { url: driveLink(link), storagePath: "", ext: (link.split("?")[0].split(".").pop() || "").length <= 4 ? link.split("?")[0].split(".").pop().toLowerCase() : "link", size: 0 });
       }
-      if (fl) await updateDoc(doc(db, "files", fl.id), data); else { await addDoc(collection(db, "files"), { ...data, createdAt: serverTimestamp() }); await autoNotice({ ic: "📄", title: "ملف جديد: " + (data.title || "ملف"), body: "تمت إضافة ملف جديد لمرحلتك" }, data); }
+      if (fl) await updateDoc(doc(db, "files", fl.id), data); else { await addDoc(collection(db, "files"), { ...data, createdAt: serverTimestamp() }); await autoNotice({ ic: "📄", title: "ملف جديد: " + (data.title || "ملف"), body: "تمت إضافة ملف جديد لمرحلتك", href: "#/t/files" }, data); }
       m.remove(); toast("تم الحفظ", "ok");
     } catch (er) {
       const stor = (er.code || "").startsWith("storage/");
