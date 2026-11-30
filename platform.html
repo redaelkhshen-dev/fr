@@ -325,19 +325,19 @@ input[readonly]{opacity:.75;cursor:not-allowed}.fi-lk{flex:none;display:grid;pla
 .cthumb{width:300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
 .cprev{position:relative;width:100%;aspect-ratio:1.414;overflow:hidden;background:#fbf7ec}.cprev .cert{position:absolute;top:0;inset-inline-start:0;width:900px;transform-origin:top right;transform:scale(var(--sc,.3334))}
 .cinfo{padding:14px 16px}.cinfo small{color:var(--muted)}
-.cert{width:900px;aspect-ratio:1.414;background:#fffdf5;color:#2a2310;padding:22px;direction:rtl;font-family:var(--fd);box-sizing:border-box}
-.cert-in{position:relative;height:100%;border:3px double #b8862b;outline:1px solid #d4a73a;outline-offset:-10px;padding:26px 50px;text-align:center;display:flex;flex-direction:column;align-items:center;background:radial-gradient(70% 60% at 50% 40%,#fffbe8,#fffdf5)}
-.cc{position:absolute;width:46px;height:46px;border:3px solid #b8862b}.cc.tl{top:10px;left:10px;border-right:0;border-bottom:0}.cc.tr{top:10px;right:10px;border-left:0;border-bottom:0}.cc.bl{bottom:10px;left:10px;border-right:0;border-top:0}.cc.br{bottom:10px;right:10px;border-left:0;border-top:0}
-.cert-top{display:flex;align-items:center;gap:12px}.cert-top img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #b8862b}.cert-top div{text-align:right}.cert-top b{display:block;font-size:1.15rem;color:#7a520a}.cert-top small{color:#8a7a50;font-size:.8rem}
-.cert-t{font-size:2.9rem;margin:14px 0 2px;font-weight:800;background:linear-gradient(90deg,#8a5f0a,#d4a73a,#8a5f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cert-orn{color:#b8862b;letter-spacing:.5em;font-size:.9rem}
-.cert-p{font-size:1.1rem;color:#5b4a1d;margin-top:12px;line-height:1.9}.cert-r{max-width:680px;font-size:1.05rem}
-.cert-n{font-size:2.5rem;font-weight:800;color:#2a2310;margin-top:6px;padding:0 40px 4px;border-bottom:2px solid #d4a73a}
-.cert-s{color:#7a6a3a;margin-top:6px;font-size:.95rem}
+.cert{--bg:#fffdf5;--bg2:#fffbe8;--ca:#b8862b;--cl:#d4a73a;--tx:#2a2310;--t2:#5b4a1d;--t3:#7a6a3a;--t4:#8a7a50;--br:#7a520a;--td:#8a5f0a;--sl:#f6dc8c;position:relative;width:900px;aspect-ratio:1.414;background:var(--bg);color:var(--tx);padding:22px;direction:rtl;font-family:var(--fd);box-sizing:border-box}
+.cert-in{position:relative;height:100%;border:3px double var(--ca);outline:1px solid var(--cl);outline-offset:-10px;padding:26px 50px;text-align:center;display:flex;flex-direction:column;align-items:center;background:radial-gradient(70% 60% at 50% 40%,var(--bg2),var(--bg))}
+.cc{position:absolute;width:46px;height:46px;border:3px solid var(--ca)}.cc.tl{top:10px;left:10px;border-right:0;border-bottom:0}.cc.tr{top:10px;right:10px;border-left:0;border-bottom:0}.cc.bl{bottom:10px;left:10px;border-right:0;border-top:0}.cc.br{bottom:10px;right:10px;border-left:0;border-top:0}
+.cert-top{display:flex;align-items:center;gap:12px}.cert-top img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ca)}.cert-top div{text-align:right}.cert-top b{display:block;font-size:1.15rem;color:var(--br)}.cert-top small{color:var(--t4);font-size:.8rem}
+.cert-t{font-size:2.9rem;margin:14px 0 2px;font-weight:800;background:linear-gradient(90deg,var(--td),var(--cl),var(--td));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert-orn{color:var(--ca);letter-spacing:.5em;font-size:.9rem}
+.cert-p{font-size:1.1rem;color:var(--t2);margin-top:12px;line-height:1.9}.cert-r{max-width:680px;font-size:1.05rem}
+.cert-n{font-size:2.5rem;font-weight:800;color:var(--tx);margin-top:6px;padding:0 40px 4px;border-bottom:2px solid var(--cl)}
+.cert-s{color:var(--t3);margin-top:6px;font-size:.95rem}
 .cert-f{margin-top:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;width:100%;padding:0 20px}.cert-f>div:first-child{justify-self:center;text-align:center;transform:translateX(45px)}.cert-f>div:last-child{justify-self:center;transform:translateX(-45px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.cert-f>div:last-child .sig{display:block;text-align:center}.cert-mid{display:flex;flex-direction:column;align-items:center;gap:6px}
-.cert-f small{display:block;color:#8a7a50;font-size:.8rem}.cert-f b{font-size:1.05rem;color:#2a2310}.cert-f .sig{font-family:"Cairo",var(--fd);font-size:1.3rem;color:#7a520a}
-.cert-seal{width:84px;height:84px;border-radius:50%;padding:4px;background:conic-gradient(#f6dc8c,#b8862b,#f6dc8c,#b8862b,#f6dc8c);box-shadow:0 4px 14px rgba(120,80,10,.35)}.cert-seal img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fffdf5}
-.cert-no{display:flex;flex-direction:column;align-items:center;font-size:.78rem;color:#8a7a50;line-height:1.4}.cert-no bdi{font:600 .85rem monospace;color:#5b4a1d;letter-spacing:.06em}
+.cert-f small{display:block;color:var(--t4);font-size:.8rem}.cert-f b{font-size:1.05rem;color:var(--tx)}.cert-f .sig{font-family:"Cairo",var(--fd);font-size:1.3rem;color:var(--br)}
+.cert-seal{width:84px;height:84px;border-radius:50%;padding:4px;background:conic-gradient(var(--sl),var(--ca),var(--sl),var(--ca),var(--sl));box-shadow:0 4px 14px rgba(120,80,10,.35)}.cert-seal img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg)}
+.cert-no{display:flex;flex-direction:column;align-items:center;font-size:.78rem;color:var(--t4);line-height:1.4}.cert-no bdi{font:600 .85rem monospace;color:var(--t2);letter-spacing:.06em}
 .cert-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.86);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:16px}
 .cert-bar{display:flex;gap:10px;margin-bottom:14px}.cert-wrap{flex:none;transform-origin:top center}
 @media(max-width:940px){.cert-wrap{zoom:.8}}@media(max-width:760px){.cert-wrap{zoom:.55}}@media(max-width:480px){.cert-wrap{zoom:.38}}
@@ -2333,7 +2333,7 @@ html[data-theme=light] .gmx-b,html[data-theme=light] .gmx-p{background:#fff;bord
 .toolbar.cf select{-webkit-appearance:none;appearance:none;cursor:pointer;padding:0 16px 0 42px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d4a43a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:left 16px center;background-size:14px}
 .toolbar.cf select:hover,.toolbar .sq input:hover{border-color:rgba(212,164,58,.55)}.toolbar.cf select:focus,.toolbar .sq input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,164,58,.18)}
 .toolbar.cf select option{background:#17130b;color:#f4ead2}
-.toolbar .sq{flex:1 1 100%;max-width:none;min-width:0}.toolbar .sq svg{right:16px;color:var(--accent);width:20px;height:20px}html body .toolbar .sq input{width:100%;max-width:none;padding:0 48px 0 16px!important;font-weight:500}.toolbar .sq input::placeholder{color:var(--muted);font-weight:400}
+.toolbar .sq{flex:1 1 280px;max-width:none;min-width:0}.toolbar>#cso{flex:0 0 190px;max-width:190px}.toolbar .sq svg{right:16px;color:var(--accent);width:20px;height:20px}html body .toolbar .sq input{width:100%;max-width:none;padding:0 48px 0 16px!important;font-weight:500}.toolbar .sq input::placeholder{color:var(--muted);font-weight:400}
 html[data-theme=light] .toolbar.cf select,html[data-theme=light] .toolbar .sq input{background-color:#fff;border-color:#f3c9d6}
 html[data-theme=light] .toolbar.cf select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d63a69' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}
 html[data-theme=light] .toolbar.cf select:hover,html[data-theme=light] .toolbar .sq input:hover{border-color:#e5497a}html[data-theme=light] .toolbar.cf select:focus,html[data-theme=light] .toolbar .sq input:focus{border-color:#d63a69;box-shadow:0 0 0 3px rgba(214,58,105,.15)}html[data-theme=light] .toolbar .sq svg{color:#d63a69}html[data-theme=light] .toolbar.cf select option{background:#fff;color:#2b1a22}
@@ -2345,6 +2345,18 @@ html[data-theme=light] .toolbar.cf select:hover,html[data-theme=light] .toolbar 
 html body .cmx-search{min-height:44px;border-radius:12px;padding:0 14px}html body .cmx-search input{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 4px!important;height:42px;color:inherit;font:inherit}.cmx-search svg{color:var(--accent);flex:none}
 html[data-theme=light] .cmx-bar .cmx-end select{background-color:#fff;border-color:#f3c9d6;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d63a69' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>")}html[data-theme=light] .cmx-bar .cmx-end select option{background:#fff;color:#2b1a22}html[data-theme=light] .cmx-search svg{color:#d63a69}
 @media(max-width:640px){html body .cmx-bar .cmx-end{width:100%}html body .cmx-bar .cmx-end select{flex:1;min-width:0;width:auto;max-width:none}}
+.cert.t-royal{--bg:#10204a;--bg2:#1b3070;--ca:#d4a73a;--cl:#f3d27a;--tx:#fbf1d4;--t2:#e2d7b6;--t3:#c9be9a;--t4:#b0a584;--br:#f3d27a;--td:#e8c15f;--sl:#f6dc8c}
+.cert.t-emerald{--bg:#f7fbf6;--bg2:#e9f6ec;--ca:#1f7a4d;--cl:#3aa876;--tx:#11301f;--t2:#2f5a43;--t3:#4d7a62;--t4:#6a8f7a;--br:#14603a;--td:#14603a;--sl:#8fd5b0}
+.cert.t-rose{--bg:#fff8fa;--bg2:#ffe8f0;--ca:#c92c5f;--cl:#e5497a;--tx:#3a1020;--t2:#6a2a42;--t3:#8a4a62;--t4:#a06a80;--br:#a8204e;--td:#a8204e;--sl:#f6a8c2}
+.cert.t-onyx{--bg:#15110a;--bg2:#241c0d;--ca:#c9a24a;--cl:#f0d27a;--tx:#f7ecd0;--t2:#dccfa8;--t3:#bfb28c;--t4:#a69a76;--br:#f0d27a;--td:#e3bd62;--sl:#f6dc8c}
+.cert.t-modern{--bg:#ffffff;--bg2:#f4f6fb;--ca:#1f2a44;--cl:#d4a73a;--tx:#141a2b;--t2:#3a4460;--t3:#5a6482;--t4:#7a84a2;--br:#1f2a44;--td:#1f2a44;--sl:#e8cf85}
+.cert.t-modern .cc{display:none}.cert.t-modern .cert-in{border:0;outline:0;padding-top:40px;padding-bottom:40px}.cert.t-modern::before,.cert.t-modern::after{content:"";position:absolute;left:0;right:0;height:30px;background:var(--ca);border:0 solid var(--cl)}.cert.t-modern::before{top:0;border-bottom-width:5px}.cert.t-modern::after{bottom:0;border-top-width:5px}
+.cert.t-royal .cert-in,.cert.t-onyx .cert-in{background:radial-gradient(70% 60% at 50% 40%,var(--bg2),var(--bg))}
+.ctpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 12px}.ctp{cursor:pointer;display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-radius:12px;padding:6px;text-align:center;background:var(--card);transition:border-color .2s,transform .2s}.ctp:hover{transform:translateY(-2px);border-color:rgba(212,164,58,.6)}.ctp input{display:none}.ctp:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,164,58,.25)}.ctp .cprev{border-radius:8px;pointer-events:none}.ctp b{font-size:.82rem}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.cgrid .cthumb{width:auto}.cthumb.ca .cinfo h3{margin:0 0 4px;font-size:1.05rem}.cthumb.ca .cinfo .m{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.cthumb.ca .cact{display:flex;gap:6px;flex-wrap:wrap}.cthumb.ca .cact .btn{flex:1;white-space:nowrap}.ctag{position:absolute;top:10px;inset-inline-start:10px;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;backdrop-filter:blur(4px)}
+.cstyl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.cstyl button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.cstyl button.on{background:linear-gradient(135deg,#f3d27a,#c8962e);color:#3b2a08;border-color:transparent;font-weight:700}.cstyl em{font-style:normal;opacity:.7;font-size:.8rem}.cstyl i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.4)}
+html[data-theme=light] .cstyl button{background:#fff;border-color:#f3c9d6}html[data-theme=light] .cstyl button.on{background:linear-gradient(135deg,#e5497a,#c92c5f);color:#fff}html[data-theme=light] .ctp{background:#fff;border-color:#f3c9d6}
+@media(max-width:560px){.ctpls{grid-template-columns:repeat(2,minmax(0,1fr))}.cgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -4200,10 +4212,20 @@ async function showExamResult(ex, a, keys) {
 
 /* ---------- الشهادات ---------- */
 const CERT_TITLES = ["شهادة تقدير", "شهادة تفوق", "شهادة التزام وانضباط", "شهادة إتمام مستوى", "شهادة الطالب المثالي"];
+const CERT_TPL = {
+  classic: { n: "كلاسيكي ذهبي", dot: "#d4a73a", bg: "#fffdf5", bg2: "#fffbe8", a: "#b8862b", l: "#d4a73a", tx: "#2a2310", t2: "#5b4a1d", t3: "#7a6a3a", t4: "#8a7a50", br: "#7a520a", td: "#8a5f0a", sl: "#f6dc8c" },
+  royal: { n: "ملكي كحلي", dot: "#10204a", bg: "#10204a", bg2: "#1b3070", a: "#d4a73a", l: "#f3d27a", tx: "#fbf1d4", t2: "#e2d7b6", t3: "#c9be9a", t4: "#b0a584", br: "#f3d27a", td: "#e8c15f", sl: "#f6dc8c" },
+  emerald: { n: "زمردي", dot: "#1f7a4d", bg: "#f7fbf6", bg2: "#e9f6ec", a: "#1f7a4d", l: "#3aa876", tx: "#11301f", t2: "#2f5a43", t3: "#4d7a62", t4: "#6a8f7a", br: "#14603a", td: "#14603a", sl: "#8fd5b0" },
+  rose: { n: "وردي أنيق", dot: "#c92c5f", bg: "#fff8fa", bg2: "#ffe8f0", a: "#c92c5f", l: "#e5497a", tx: "#3a1020", t2: "#6a2a42", t3: "#8a4a62", t4: "#a06a80", br: "#a8204e", td: "#a8204e", sl: "#f6a8c2" },
+  modern: { n: "عصري بشرائط", dot: "#1f2a44", band: true, bg: "#ffffff", bg2: "#f4f6fb", a: "#1f2a44", l: "#d4a73a", tx: "#141a2b", t2: "#3a4460", t3: "#5a6482", t4: "#7a84a2", br: "#1f2a44", td: "#1f2a44", sl: "#e8cf85" },
+  onyx: { n: "أسود وذهبي", dot: "#15110a", bg: "#15110a", bg2: "#241c0d", a: "#c9a24a", l: "#f0d27a", tx: "#f7ecd0", t2: "#dccfa8", t3: "#bfb28c", t4: "#a69a76", br: "#f0d27a", td: "#e3bd62", sl: "#f6dc8c" }
+};
+const certGallery = cur => `<div class="ctpls">${Object.entries(CERT_TPL).map(([k, t]) => `<label class="ctp"><input type="radio" name="tpl" value="${k}" ${k === cur ? "checked" : ""}><div class="cprev">${certHTML({ tpl: k, title: "شهادة تقدير", name: "اسم الطالب", stage: "", grade: "", issuedAt: todayStr(), serial: "RF-26-00000" })}</div><b>${t.n}</b></label>`).join("")}</div>`;
+const certTpl = c => CERT_TPL[c?.tpl] ? c.tpl : "classic";
 const certDate = c => { try { return new Date(c.issuedAt + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch { return c.issuedAt || ""; } };
 function certHTML(c) {
   const stg = `${STAGES[c.stage] || ""}${c.grade ? " — " + c.grade : ""}${SYSTEMS[c.system] ? " — " + SYSTEMS[c.system] : ""}`;
-  return `<div class="cert"><div class="cert-in"><i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i>
+  return `<div class="cert t-${certTpl(c)}"><div class="cert-in"><i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i>
     <div class="cert-top"><img src="teacher.jpg" alt=""><div><b>منصة مسيو رضا الخشن</b><small>لتعليم اللغة الفرنسية</small></div></div>
     <h2 class="cert-t">${esc(c.title)}</h2><div class="cert-orn">✦ ✦ ✦</div>
     <p class="cert-p">تتقدّم منصة مسيو رضا الخشن بخالص الشكر والتقدير للطالب / الطالبة</p>
@@ -4216,26 +4238,28 @@ async function certCanvas(c) {
   const k = 2.4, W = 900 * k, H = 636 * k, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
   const fam = (getComputedStyle(document.body).fontFamily.split(",")[0] || "sans-serif").trim();
   try { await Promise.all([`800 40px ${fam}`, `700 20px ${fam}`, `400 16px ${fam}`].map(f => document.fonts.load(f, "مسيو رضا الخشن"))); } catch {}
-  const img = await loadImg("teacher.jpg"); x.scale(k, k); x.direction = "rtl"; x.textBaseline = "middle";
-  const F = (w, z, f) => `${w} ${z}px ${f || fam}, "Segoe UI", Tahoma, sans-serif`, T = (t, px, py, o = {}) => { x.font = F(o.w || 400, o.z || 16, o.f); x.fillStyle = o.c || "#2a2310"; x.textAlign = o.a || "center"; x.direction = o.d || "rtl"; x.fillText(t, px, py); };
-  x.fillStyle = "#fffdf5"; x.fillRect(0, 0, 900, 636);
-  const g = x.createRadialGradient(450, 250, 20, 450, 250, 420); g.addColorStop(0, "#fffbe8"); g.addColorStop(1, "#fffdf5"); x.fillStyle = g; x.fillRect(22, 22, 856, 592);
-  x.strokeStyle = "#b8862b"; x.lineWidth = 3; x.strokeRect(23.5, 23.5, 853, 589); x.lineWidth = 1; x.strokeStyle = "#d4a73a"; x.strokeRect(28, 28, 844, 580); x.lineWidth = 1; x.strokeRect(36, 36, 828, 564);
-  x.strokeStyle = "#b8862b"; x.lineWidth = 3; [[36, 36, 1, 1], [864, 36, -1, 1], [36, 600, 1, -1], [864, 600, -1, -1]].forEach(([cx, cy, dx, dy]) => { x.beginPath(); x.moveTo(cx + 46 * dx, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + 46 * dy); x.stroke(); });
+  const P = CERT_TPL[certTpl(c)], img = await loadImg("teacher.jpg"); x.scale(k, k); x.direction = "rtl"; x.textBaseline = "middle";
+  const F = (w, z, f) => `${w} ${z}px ${f || fam}, "Segoe UI", Tahoma, sans-serif`, T = (t, px, py, o = {}) => { x.font = F(o.w || 400, o.z || 16, o.f); x.fillStyle = o.c || P.tx; x.textAlign = o.a || "center"; x.direction = o.d || "rtl"; x.fillText(t, px, py); };
+  x.fillStyle = P.bg; x.fillRect(0, 0, 900, 636);
+  const g = x.createRadialGradient(450, 250, 20, 450, 250, 420); g.addColorStop(0, P.bg2); g.addColorStop(1, P.bg); x.fillStyle = g; x.fillRect(22, 22, 856, 592);
+  if (P.band) { x.fillStyle = P.a; x.fillRect(0, 0, 900, 30); x.fillRect(0, 606, 900, 30); x.fillStyle = P.l; x.fillRect(0, 30, 900, 5); x.fillRect(0, 601, 900, 5); } else {
+  x.strokeStyle = P.a; x.lineWidth = 3; x.strokeRect(23.5, 23.5, 853, 589); x.lineWidth = 1; x.strokeStyle = P.l; x.strokeRect(28, 28, 844, 580); x.lineWidth = 1; x.strokeRect(36, 36, 828, 564);
+  x.strokeStyle = P.a; x.lineWidth = 3; [[36, 36, 1, 1], [864, 36, -1, 1], [36, 600, 1, -1], [864, 600, -1, -1]].forEach(([cx, cy, dx, dy]) => { x.beginPath(); x.moveTo(cx + 46 * dx, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + 46 * dy); x.stroke(); });
+  }
   const circ = (cx, cy, r, bw, bc) => { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.closePath(); x.clip(); x.drawImage(img, cx - r, cy - r, r * 2, r * 2); x.restore(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.lineWidth = bw; x.strokeStyle = bc; x.stroke(); };
-  circ(560, 80, 28, 2, "#b8862b"); T("منصة مسيو رضا الخشن", 522, 72, { a: "right", w: 700, z: 18, c: "#7a520a" }); T("لتعليم اللغة الفرنسية", 522, 94, { a: "right", z: 12.5, c: "#8a7a50" });
-  const tg = x.createLinearGradient(300, 0, 600, 0); tg.addColorStop(0, "#8a5f0a"); tg.addColorStop(.5, "#d4a73a"); tg.addColorStop(1, "#8a5f0a"); T(c.title, 450, 165, { w: 800, z: 46, c: tg });
-  T("✦   ✦   ✦", 450, 204, { z: 14, c: "#b8862b" });
-  T("تتقدّم منصة مسيو رضا الخشن بخالص الشكر والتقدير للطالب / الطالبة", 450, 245, { z: 18, c: "#5b4a1d" });
-  T(c.name, 450, 305, { w: 800, z: 40 }); x.strokeStyle = "#d4a73a"; x.lineWidth = 2; x.beginPath(); x.moveTo(280, 332); x.lineTo(620, 332); x.stroke();
-  T(`${STAGES[c.stage] || ""}${c.grade ? " — " + c.grade : ""}${SYSTEMS[c.system] ? " — " + SYSTEMS[c.system] : ""}`, 450, 354, { z: 15, c: "#7a6a3a" });
+  circ(560, 80, 28, 2, P.a); T("منصة مسيو رضا الخشن", 522, 72, { a: "right", w: 700, z: 18, c: P.br }); T("لتعليم اللغة الفرنسية", 522, 94, { a: "right", z: 12.5, c: P.t4 });
+  const tg = x.createLinearGradient(300, 0, 600, 0); tg.addColorStop(0, P.td); tg.addColorStop(.5, P.l); tg.addColorStop(1, P.td); T(c.title, 450, 165, { w: 800, z: 46, c: tg });
+  T("✦   ✦   ✦", 450, 204, { z: 14, c: P.a });
+  T("تتقدّم منصة مسيو رضا الخشن بخالص الشكر والتقدير للطالب / الطالبة", 450, 245, { z: 18, c: P.t2 });
+  T(c.name, 450, 305, { w: 800, z: 40 }); x.strokeStyle = P.l; x.lineWidth = 2; x.beginPath(); x.moveTo(280, 332); x.lineTo(620, 332); x.stroke();
+  T(`${STAGES[c.stage] || ""}${c.grade ? " — " + c.grade : ""}${SYSTEMS[c.system] ? " — " + SYSTEMS[c.system] : ""}`, 450, 354, { z: 15, c: P.t3 });
   const reason = c.reason || "تقديرًا لاجتهاده وتميّزه في دراسة اللغة الفرنسية، متمنين له دوام التوفيق والنجاح"; x.font = F(400, 17); const words = reason.split(/\s+/), lines = []; let ln = "";
   words.forEach(w => { const t = ln ? ln + " " + w : w; if (x.measureText(t).width > 640 && ln) { lines.push(ln); ln = w; } else ln = t; }); if (ln) lines.push(ln);
-  lines.slice(0, 4).forEach((l, i) => T(l, 450, 398 + i * 30, { z: 17, c: "#5b4a1d" }));
-  const sg = x.createLinearGradient(408, 458, 492, 542); ["#f6dc8c", "#b8862b", "#f6dc8c", "#b8862b"].forEach((cl, i) => sg.addColorStop(i / 3, cl)); x.beginPath(); x.arc(450, 500, 42, 0, 7); x.fillStyle = sg; x.fill(); x.beginPath(); x.arc(450, 500, 37, 0, 7); x.fillStyle = "#fffdf5"; x.fill(); circ(450, 500, 34.5, 0, "#fffdf5");
-  T("رقم الشهادة", 450, 556, { z: 12, c: "#8a7a50" }); T(c.serial || "", 450, 574, { w: 700, z: 14, f: "monospace", c: "#5b4a1d", d: "ltr" });
-  T("التاريخ", 697, 548, { z: 12.5, c: "#8a7a50" }); T(certDate(c), 697, 574, { w: 700, z: 16.5 });
-  T("مدرّس اللغة الفرنسية", 225, 548, { z: 12.5, c: "#8a7a50" }); T("مسيو رضا الخشن", 225, 576, { w: 700, z: 21, c: "#7a520a" });
+  lines.slice(0, 4).forEach((l, i) => T(l, 450, 398 + i * 30, { z: 17, c: P.t2 }));
+  const sg = x.createLinearGradient(408, 458, 492, 542); [P.sl, P.a, P.sl, P.a].forEach((cl, i) => sg.addColorStop(i / 3, cl)); x.beginPath(); x.arc(450, 500, 42, 0, 7); x.fillStyle = sg; x.fill(); x.beginPath(); x.arc(450, 500, 37, 0, 7); x.fillStyle = P.bg; x.fill(); circ(450, 500, 34.5, 0, P.bg);
+  T("رقم الشهادة", 450, 556, { z: 12, c: P.t4 }); T(c.serial || "", 450, 574, { w: 700, z: 14, f: "monospace", c: P.t2, d: "ltr" });
+  T("التاريخ", 697, 548, { z: 12.5, c: P.t4 }); T(certDate(c), 697, 574, { w: 700, z: 16.5 });
+  T("مدرّس اللغة الفرنسية", 225, 548, { z: 12.5, c: P.t4 }); T("مسيو رضا الخشن", 225, 576, { w: 700, z: 21, c: P.br });
   return cv;
 }
 async function downloadCert(c, btn) {
@@ -5008,17 +5032,27 @@ async function gradeAction(e) {
 
 /* ---------- الشهادات (الأدمن) ---------- */
 TABS.certs = {
-  skel: () => `<div class="toolbar"><h2 style="flex:1">شهادات التقدير</h2><button class="btn btn-fill" data-a="cadd">+ إصدار شهادة</button></div>${filterBar()}<input id="cq" placeholder="بحث باسم الطالب" style="margin-bottom:12px" value="${esc(A.cq || "")}"><div class="agrid" id="cl2"></div>`,
-  init: b => { bindFilter(b); $("#cq", b).oninput = e => { A.cq = e.target.value; fillTab(); }; b.onclick = async e => {
+  skel: () => `<div class="nt-head"><span class="nt-hi">${ico(ST_IC.certs, 26)}</span><div><h2>شهادات التقدير</h2><small>أصدر شهادات بتصميمات متعددة، وتابع ما حصل عليه كل طالب، وحمّلها بصيغة صورة عالية الجودة</small></div><button class="btn btn-fill" data-a="cadd" style="margin-inline-start:auto">+ إصدار شهادة</button></div>
+    <div class="sstats" id="cst"></div>${filterBar()}<div class="toolbar"><span class="sq">${ico(SI.search, 18)}<input id="cq" placeholder="بحث باسم الطالب أو رقم الشهادة" value="${esc(A.cq || "")}"></span><select id="cso" aria-label="ترتيب"><option value="new">الأحدث أولًا</option><option value="old">الأقدم أولًا</option><option value="name">حسب الاسم</option></select></div>
+    <div class="cstyl" id="cch"></div><div class="cgrid" id="cl2"></div>`,
+  init: b => { bindFilter(b); $("#cq", b).oninput = e => { A.cq = e.target.value; fillTab(); setTimeout(() => { const i = $("#cq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); }; const so = $("#cso", b); so.value = A.cso2 || "new"; so.onchange = e => { A.cso2 = e.target.value; fillTab(); };
+    b.onclick = async e => {
+    const t = e.target.closest("[data-ct]"); if (t) { A.ctp = A.ctp === t.dataset.ct ? "" : t.dataset.ct; return fillTab(); }
     const x = e.target.closest("[data-a]"); if (!x) return; const id = x.dataset.id, c = S.certs.find(k => k.id === id);
     try { if (x.dataset.a === "cadd") return certModal(); if (x.dataset.a === "cview" && c) return openCert(c); if (x.dataset.a === "cedit" && c) return certEditModal(c);
       if (x.dataset.a === "cdel" && c && confirm(`حذف شهادة ${c.name}؟`)) { await deleteDoc(doc(db, "certs", id)); toast("تم الحذف", "ok"); } }
     catch (er) { toast("فشلت العملية: " + (er.code || er.message), "err"); } }; },
   fill: b => {
-    const l = [...S.certs].filter(c => passFilter(c) && (!A.cq || (c.name + c.phone).includes(A.cq))).sort((a, b) => (b.issuedAt || "").localeCompare(a.issuedAt || ""));
-    $("#cl2", b).innerHTML = l.map(c => `<div class="acard"><div class="fcard" style="border:0;padding:0"><div class="ficon">🏅</div><div class="t"><h3>${esc(c.name)}</h3><small>${esc(c.title)} · ${esc(certDate(c))}</small></div></div>
+    const base = S.certs.filter(c => passFilter(c) && (!A.cq || (c.name + " " + (c.phone || "") + " " + (c.serial || "")).toLowerCase().includes(A.cq.trim().toLowerCase())));
+    const l = base.filter(c => !A.ctp || certTpl(c) === A.ctp), mo = new Date().toISOString().slice(0, 7);
+    l.sort((a, c) => A.cso2 === "name" ? (a.name || "").localeCompare(c.name || "", "ar") : A.cso2 === "old" ? (a.issuedAt || "").localeCompare(c.issuedAt || "") : (c.issuedAt || "").localeCompare(a.issuedAt || ""));
+    const tc = {}; S.certs.forEach(c => { tc[certTpl(c)] = (tc[certTpl(c)] || 0) + 1; }); const te = Object.entries(tc).sort((x, y) => y[1] - x[1])[0], topTpl = te ? CERT_TPL[te[0]].n : "—";
+    $("#cst", b).innerHTML = [["certs", "all", "إجمالي الشهادات", S.certs.length], ["calendar", "warn", "صادرة هذا الشهر", S.certs.filter(c => (c.issuedAt || "").startsWith(mo)).length], ["users", "good", "طلاب حصلوا على شهادة", new Set(S.certs.map(c => c.uid)).size], ["star", "all", "الأكثر استخدامًا", topTpl]].map(([i, t, lb, n]) => `<div class="sst ${t}"><span class="ssi">${ico(i === "certs" ? ST_IC.certs : i === "calendar" ? I_CAL : i === "users" ? SBI.crown : CMI.star, 24)}</span><div><b style="${String(n).length > 6 ? "font-size:1.05rem" : ""}">${n}</b><small>${lb}</small></div></div>`).join("");
+    $("#cch", b).innerHTML = `<button type="button" data-ct="" class="${!A.ctp ? "on" : ""}">كل التصميمات <em>${base.length}</em></button>` + Object.entries(CERT_TPL).map(([k, t]) => `<button type="button" data-ct="${k}" class="${A.ctp === k ? "on" : ""}"><i style="background:${t.dot}"></i>${t.n} <em>${base.filter(c => certTpl(c) === k).length}</em></button>`).join("");
+    $("#cl2", b).innerHTML = l.map(c => `<div class="cthumb ca"><span class="ctag">${esc(CERT_TPL[certTpl(c)].n)}</span><div class="cprev">${certHTML(c)}</div><div class="cinfo"><h3>${esc(c.name)}</h3><small>${esc(c.title)} · ${esc(certDate(c))}</small>
       <div class="m"><span class="badge">${stageLabel(c.stage)}</span><span class="badge">${sysLabel(c.system)}</span><span class="badge good">${esc(c.grade || "")}</span></div>
-      <div class="acts"><button class="btn btn-line btn-sm" data-a="cview" data-id="${esc(c.id)}">معاينة</button><button class="btn btn-fill btn-sm" data-a="cedit" data-id="${esc(c.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="cdel" data-id="${esc(c.id)}">حذف</button></div></div>`).join("") || `<div class="empty">لم تُصدر شهادات بعد</div>`;
+      <div class="cact"><button class="btn btn-line btn-sm" data-a="cview" data-id="${esc(c.id)}">${ico(I_EYE, 16)} معاينة</button><button class="btn btn-line btn-sm" data-cd="${esc(c.id)}" title="تحميل">${ico(I_DL, 16)}</button><button class="btn btn-fill btn-sm" data-a="cedit" data-id="${esc(c.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="cdel" data-id="${esc(c.id)}">حذف</button></div></div></div>`).join("") || `<div class="empty">${S.certs.length ? "لا توجد شهادات مطابقة" : "لم تُصدر شهادات بعد"}</div>`;
+    fitCerts(b);
   }
 };
 /* ===== إحصائيات المدرس: الفيديوهات المتروكة، الأسئلة الأكثر غلطًا، أوقات الدخول ===== */
@@ -5168,13 +5202,14 @@ function paintRm(b) {
 function certEditModal(c) {
   const m = openModal(`<h2>تعديل شهادة ${esc(c.name)}</h2><div class="alert" id="err" hidden></div>
     <form id="ce" novalidate><label class="fl">عنوان الشهادة<input name="title" maxlength="60" value="${esc(c.title)}" list="ctl"><datalist id="ctl">${CERT_TITLES.map(t => `<option value="${t}">`).join("")}</datalist></label>
+    <h3 style="margin:4px 0 4px">تصميم الشهادة</h3>${certGallery(certTpl(c))}
     <label class="fl">سبب التقدير<textarea name="reason" maxlength="200">${esc(c.reason)}</textarea></label>
     <label class="fl">تاريخ الشهادة<input type="date" name="issuedAt" value="${esc(c.issuedAt)}"></label>
-    <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`);
+    <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`, true); fitCerts(m);
   $("#ce", m).addEventListener("submit", async e => {
     e.preventDefault(); showErr(""); const f = new FormData(e.target), title = (f.get("title") || "").trim(); if (!title) return showErr("اكتب عنوان الشهادة");
     $("#sb", m).disabled = true;
-    try { await updateDoc(doc(db, "certs", c.id), { title, reason: (f.get("reason") || "").trim(), issuedAt: f.get("issuedAt") || c.issuedAt }); m.remove(); toast("تم تعديل الشهادة", "ok"); }
+    try { await updateDoc(doc(db, "certs", c.id), { tpl: new FormData(e.target).get("tpl") || "classic", title, reason: (f.get("reason") || "").trim(), issuedAt: f.get("issuedAt") || c.issuedAt }); m.remove(); toast("تم تعديل الشهادة", "ok"); }
     catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
 }
@@ -5183,13 +5218,14 @@ function certModal() {
     <form id="cf" novalidate>
     <label class="fl">نوع الشهادة<select name="tsel">${CERT_TITLES.map(t => `<option>${t}</option>`).join("")}<option value="">عنوان آخر...</option></select></label>
     <label class="fl" id="tcw" hidden>العنوان<input name="tcustom" maxlength="60"></label>
+    <h3 style="margin:4px 0 4px">اختر تصميم الشهادة</h3>${certGallery("classic")}
     <label class="fl">سبب التقدير (اختياري — يظهر في الشهادة)<textarea name="reason" maxlength="200" placeholder="تقديرًا لاجتهاده وتميّزه في دراسة اللغة الفرنسية"></textarea></label>
     <label class="fl">تاريخ الشهادة<input type="date" name="issuedAt" value="${todayStr()}"></label>
     <h3 style="margin:12px 0 6px">اختر الطلاب</h3>${targetFields()}
     <input id="cs" placeholder="بحث باسم الطالب أو رقمه" style="margin:6px 0">
     <div class="rcp-h"><label><input type="checkbox" id="call"> تحديد الكل</label><small class="sub" id="ccount"></small></div><div class="rcp" id="rcp"></div>
     <div class="mact"><button class="btn btn-fill" id="sb">إصدار الشهادات</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`, true);
-  const form = $("#cf", m); bindTarget(form, null); const picked = new Set();
+  const form = $("#cf", m); bindTarget(form, null); const picked = new Set(); fitCerts(m);
   const list = () => { const q = ($("#cs", m).value || "").trim(), f = { stage: form.stage.value, system: form.system.value, grade: form.grade.value };
     return S.students.filter(x => x.status === "active" && fits(f, x) && (!q || (x.name + x.phone).includes(q))); };
   const paint = () => { const l = list(); $("#rcp", m).innerHTML = l.map(x => `<label class="rc"><input type="checkbox" data-u="${esc(x.id)}" ${picked.has(x.id) ? "checked" : ""}>${avatarHTML(x, 28)}<span>${esc(x.name)}<small class="ph"> ${esc(x.phone)} · ${esc(x.grade || "")}</small></span></label>`).join("") || `<div class="empty">لا يوجد طلاب مطابقون</div>`;
@@ -5202,7 +5238,7 @@ function certModal() {
     if (!title) return showErr("اكتب عنوان الشهادة"); if (!picked.size) return showErr("اختر طالبًا واحدًا على الأقل");
     const st = S.students.filter(x => picked.has(x.id)); $("#sb", m).disabled = true; let n = 0;
     try {
-      for (const x of st) { const r = doc(collection(db, "certs")); await setDoc(r, { uid: x.id, name: x.name, phone: x.phone, stage: x.stage, system: x.system, grade: x.grade || "", title, reason: (f.get("reason") || "").trim(), issuedAt: f.get("issuedAt") || todayStr(), serial: "RF-" + String(new Date().getFullYear()).slice(2) + "-" + Math.floor(10000 + Math.random() * 90000), createdAt: serverTimestamp() }); n++; }
+      for (const x of st) { const r = doc(collection(db, "certs")); await setDoc(r, { uid: x.id, name: x.name, phone: x.phone, stage: x.stage, system: x.system, grade: x.grade || "", title, reason: (f.get("reason") || "").trim(), issuedAt: f.get("issuedAt") || todayStr(), tpl: f.get("tpl") || "classic", serial: "RF-" + String(new Date().getFullYear()).slice(2) + "-" + Math.floor(10000 + Math.random() * 90000), createdAt: serverTimestamp() }); n++; }
       m.remove(); toast(`تم إصدار ${n} شهادة`, "ok");
     } catch (er) { showErr(`تم إصدار ${n} فقط. الخطأ: ` + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
