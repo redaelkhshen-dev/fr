@@ -3179,7 +3179,7 @@ function renderRegister() {
   app.innerHTML = authShell(`<div class="card auth-card wide">${brand()}<h1>إنشاء حساب طالب</h1><p class="sub">املأ بياناتك بدقة، وسيتم تثبيت الحساب على جهازك</p>
   <div class="alert" id="err" hidden></div>
   <form id="f" novalidate>
-    ${fld("رقم الواتس الخاص بالطالب", "phone", `<input name="phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="username" maxlength="11" placeholder="01XXXXXXXXX">`)}
+    ${fld("رقم الواتس", "phone", `<input name="phone" type="tel" inputmode="numeric" dir="ltr" autocomplete="username" maxlength="11" placeholder="01XXXXXXXXX">`)}
     ${profileFields({})}
     ${pickerHTML("", {})}
     <div class="row2">
