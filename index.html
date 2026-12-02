@@ -320,7 +320,7 @@ input[readonly]{opacity:.75;cursor:not-allowed}.fi-lk{flex:none;display:grid;pla
 .cthumb{position:relative;transition:transform .2s,box-shadow .2s,border-color .2s}.cthumb:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .cthumb.lg{width:min(600px,100%);border-radius:20px;border-color:rgba(212,167,58,.45);background:linear-gradient(180deg,var(--card),var(--bg2));box-shadow:0 10px 34px rgba(0,0,0,.3)}
 .cribbon{position:absolute;z-index:2;top:12px;inset-inline-end:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#1a1405;box-shadow:0 6px 16px rgba(0,0,0,.35)}
-.cact{display:flex;gap:10px;margin-top:14px}.cact .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.crc.chid{opacity:.72}.crc.chid .cbn{filter:grayscale(.7)}.cch.chd{background:rgba(224,84,106,.2);color:#ff8aa0}.cact{display:flex;gap:10px;margin-top:14px}.cact .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .cinfo small{display:inline-flex;align-items:center;gap:6px}.cthumb.lg .cinfo{padding:18px 20px 20px;text-align:center}.cthumb.lg .cinfo h3{font-size:1.25rem;margin:0 0 4px}.cthumb.lg .cact .btn{min-height:46px;font-size:1rem}
 .cthumb{width:300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
 .cprev{position:relative;width:100%;aspect-ratio:1.414;overflow:hidden;background:#fbf7ec}.cprev .cert{position:absolute;top:0;inset-inline-start:0;width:900px;transform-origin:top right;transform:scale(var(--sc,.3334))}
@@ -4145,7 +4145,8 @@ const sideList = curId => {
   return `<div class="sdh2"><h3>محتوى الدورة</h3><span>${all.length} فيديو</span></div>${out.map(g => g.h).join("")}`;
 };
 /* ---------- الصفحة الرئيسية للطالب ---------- */
-const visible = list => list.filter(x => fits(x, S.student));
+const courseHid = id => !!id && !!(S.courses || []).find(c => c.id === id)?.hidden;
+const visible = list => list.filter(x => fits(x, S.student) && !x.hidden && !courseHid(x.courseId));
 function renderHome() {
   S.page = "home"; const s = S.student;
   app.innerHTML = `${studentHeader()}<section class="shero"><div class="wrap shero-in"><div class="st"><span class="eyebrow">${STAGES[s.stage]} · ${SYSTEMS[s.system]}</span>
@@ -6088,11 +6089,11 @@ TABS.courses = {
   fill: b => {
     const HUES = [[43, 30], [265, 290], [160, 190], [345, 15], [210, 235], [25, 5]];
     $("#cl", b).innerHTML = S.courses.filter(passFilter).map((c, ci) => { const vs = S.videos.filter(v => v.courseId === c.id).slice().reverse(), [h1, h2] = HUES[ci % HUES.length], ns = S.students.filter(x => (x.status || "active") === "active" && fits(c, x)).length, na = vs.reduce((n, v) => n + (v.attachments || []).length, 0);
-      return `<div class="acard crc" style="--h1:${h1};--h2:${h2}"><div class="cbn"><span class="cbi">${ico(AD_IC.courses, 30)}</span><div class="cbt"><h3>${esc(c.title)}</h3><div class="m"><span class="cch">${stageLabel(c.stage)}</span><span class="cch">${sysLabel(c.system)}</span><span class="cch">${gradeLabel(c)}</span></div></div><span class="cnum">${ci + 1}</span></div>
+      return `<div class="acard crc ${c.hidden ? "chid" : ""}" style="--h1:${h1};--h2:${h2}"><div class="cbn"><span class="cbi">${ico(AD_IC.courses, 30)}</span><div class="cbt"><h3>${esc(c.title)}</h3><div class="m"><span class="cch">${stageLabel(c.stage)}</span><span class="cch">${sysLabel(c.system)}</span><span class="cch">${gradeLabel(c)}</span>${c.hidden ? '<span class="cch chd">🙈 مخفي عن الطلاب</span>' : ""}</div></div><span class="cnum">${ci + 1}</span></div>
         <div class="cst"><span>${ico(SI.play, 17)}<b>${vs.length}</b> ${vs.length === 1 ? "فيديو" : "فيديوهات"}</span><span>${ico(SI.users, 17)}<b>${ns}</b> طالب</span><span>${ico(SI.clip, 17)}<b>${na}</b> ملف شرح</span></div>
         ${c.description ? `<p class="sub" style="white-space:pre-wrap">${esc(c.description)}</p>` : ""}
         ${vs.length ? `<ol class="crl2">${vs.map((v, i) => `<li><span class="cn">${i + 1}</span><span class="ct">${esc(v.title)}</span>${ico(SI.play, 15)}</li>`).join("")}</ol>` : `<div class="cem">لا توجد فيديوهات بعد</div>`}
-        <div class="cact"><button class="btn btn-fill btn-sm" data-a="cvid" data-id="${esc(c.id)}">${ico(SI.plus, 16)} إضافة فيديو</button><span class="ia" style="width:auto">${ib("", "cedit", c.id, "edit", "تعديل الكورس")}${ib("r", "cdel", c.id, "trash", "حذف الكورس")}</span></div></div>`; }).join("") || `<div class="empty">لا توجد كورسات — اضغط «إضافة كورس»</div>`;
+        <div class="cact"><button class="btn btn-fill btn-sm" data-a="cvid" data-id="${esc(c.id)}">${ico(SI.plus, 16)} إضافة فيديو</button><label class="upd-sw" title="${c.hidden ? "إظهار الكورس للطلاب" : "إخفاء الكورس عن الطلاب"}"><input type="checkbox" data-a="chide" data-id="${esc(c.id)}" ${c.hidden ? "" : "checked"}><i></i></label><span class="ia" style="width:auto">${ib("", "cedit", c.id, "edit", "تعديل الكورس")}${ib("r", "cdel", c.id, "trash", "حذف الكورس")}</span></div></div>`; }).join("") || `<div class="empty">لا توجد كورسات — اضغط «إضافة كورس»</div>`;
   }
 };
 async function courseAction(e) {
@@ -6100,6 +6101,7 @@ async function courseAction(e) {
   try {
     if (a === "cadd") return courseModal();
     if (a === "cedit") return courseModal(c);
+    if (a === "chide") { if (!c) return; const hide = !btn.checked; await updateDoc(doc(db, "courses", id), { hidden: hide }); toast(hide ? "تم إخفاء الكورس عن الطلاب (وفيديوهاته)" : "الكورس ظاهر للطلاب الآن", "ok"); return; }
     if (a === "cvid") return videoModal(null, c);
     if (a === "cdel") { if (!c) return; const n = S.videos.filter(v => v.courseId === id).length; if (!confirm(`حذف الكورس "${c.title}"؟${n ? `\\nفيديوهاته (${n}) لن تُحذف وستظهر للطلاب تحت «فيديوهات أخرى».` : ""}`)) return; await deleteDoc(doc(db, "courses", id)); toast("تم حذف الكورس", "ok"); }
   } catch (er) { toast("فشلت العملية: " + (er.code || er.message), "err"); }
