@@ -2886,6 +2886,16 @@ html[data-theme=light] .ix2-kp,html[data-theme=light] .ix2-cd{background:#fff;bo
 html[data-theme=light] .lead-an span{background-image:linear-gradient(100deg,var(--muted,#777) 0%,var(--muted,#777) 30%,#e5497a 45%,#8f1d36 52%,var(--muted,#777) 70%,var(--muted,#777) 100%)}
 @keyframes leadIn{to{opacity:1;transform:none}}@keyframes leadSh{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
 @media(prefers-reduced-motion:reduce){.lead-an span{animation:none;opacity:1;transform:none;background:none;-webkit-text-fill-color:currentColor;color:inherit}}
+/* ===== شروط التسجيل ===== */
+.tmx{margin:4px 0 2px;padding:14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card));transition:border-color .25s,box-shadow .25s}.tmx:has(input:checked){border-color:#3fb67f;box-shadow:0 0 0 3px rgba(63,182,127,.15)}
+.tmx-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tmx-h b{display:block;font-size:1rem}.tmx-h small{color:var(--muted);font-size:.8rem}
+.tmx-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#1b1608;background:linear-gradient(135deg,#f0cf6e,#d4a73a);box-shadow:0 8px 18px -8px rgba(212,167,58,.7)}
+.tmx-l{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}.tmx-l li{display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--muted)}.tmx-l li svg{flex:none;padding:3px;box-sizing:content-box;width:14px;height:14px;border-radius:50%;color:#3fb67f;background:rgba(63,182,127,.16)}
+.tmx-c{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.05);border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));font-size:.92rem;line-height:1.7;transition:.2s}.tmx-c:hover{background:rgba(255,255,255,.08)}.tmx-c input{position:absolute;opacity:0;pointer-events:none}
+.tmx-bx{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;border:2px solid var(--muted);color:transparent;transition:.2s}.tmx-c input:checked~.tmx-bx{color:#fff;border-color:#3fb67f;background:linear-gradient(135deg,#3fb67f,#2a9565);transform:scale(1.08)}.tmx-c input:focus-visible~.tmx-bx{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.tmx-c .lnk{color:var(--accent-text,var(--accent));font-weight:800;text-decoration:underline;text-underline-offset:4px;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+html[data-theme=light] .tmx{background:linear-gradient(160deg,#fff3f6,#fff);border-color:#f3c9d6}html[data-theme=light] .tmx-c{background:#fff;border-color:#e8a9bb}html[data-theme=light] .tmx-ic{color:#fff;background:linear-gradient(135deg,#e5497a,#c92c5f);box-shadow:0 8px 18px -8px rgba(201,44,95,.6)}html[data-theme=light] .tmx-c .lnk{color:#c92c5f}
+html[data-theme=light][data-area=student] .tmx-ic{background:linear-gradient(135deg,#b02e4a,#7a1730)}
 </style>
 </head>
 <body>
@@ -3702,13 +3712,15 @@ function renderRegister() {
       <label class="fl">كلمة السر (أرقام فقط، 6 على الأقل)<input name="pass" type="password" inputmode="numeric" dir="ltr" autocomplete="new-password" maxlength="12"></label>
       <label class="fl">تأكيد كلمة السر<input name="pass2" type="password" inputmode="numeric" dir="ltr" autocomplete="new-password" maxlength="12"></label>
     </div>
-    <label class="terms"><input type="checkbox" name="terms"><span>أوافق على <button type="button" class="lnk" id="tl">الشروط والأحكام</button> وألتزم بعدم مشاركة المحتوى</span></label>
+    <div class="tmx"><div class="tmx-h"><span class="tmx-ic">${fsv('<path d="M12 3 4 6v6c0 5 3.400 8 8 9 4.600-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>', 22)}</span><div><b>حماية المحتوى والحساب</b><small>اطّلع على الالتزامات قبل إنشاء حسابك</small></div></div>
+      <ul class="tmx-l"><li>${fsv('<path d="m5 12 4 4 10-10"/>', 14)}الحساب شخصي ولا يُشارك مع أي شخص</li><li>${fsv('<path d="m5 12 4 4 10-10"/>', 14)}ممنوع تسجيل الحصص أو مشاركة الفيديوهات والملفات</li><li>${fsv('<path d="m5 12 4 4 10-10"/>', 14)}المخالفة قد تؤدي لإيقاف الحساب نهائيًا</li></ul>
+      <label class="tmx-c"><input type="checkbox" name="terms"><i class="tmx-bx">${fsv('<path d="m5 12 4 4 10-10"/>', 16)}</i><span>أوافق على <button type="button" class="lnk" id="tl">الشروط والأحكام</button> وألتزم بعدم مشاركة المحتوى</span></label></div>
     <button class="btn btn-fill btn-go w100" id="sb">إنشاء الحساب</button>
   </form>
   <p class="alt">لديك حساب؟ <a href="#/login">سجّل الدخول</a></p></div>`, "register");
   const form = $("#f"); bindStageGrade(form);
   const getPhoto = bindPicker(form, "", "");
-  $("#tl").addEventListener("click", () => openModal(termsHTML()));
+  $("#tl").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openModal(termsHTML()); });
   $$('input[name="pass"],input[name="pass2"],input[name="phone"]', form).forEach(i => i.addEventListener("input", () => { i.value = toLatin(i.value).replace(/\D/g, ""); }));
   form.addEventListener("submit", async e => {
     e.preventDefault(); showErr("");
