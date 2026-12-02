@@ -1355,7 +1355,7 @@ html[data-theme=light] .hl-fx b{background-image:linear-gradient(100deg,#7a520a 
 .payc>div{display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;gap:8px;padding:18px;border:2px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s,box-shadow .15s}
 .payc input:checked+div{border-color:var(--accent);box-shadow:0 0 0 4px rgba(212,167,58,.15);background:linear-gradient(135deg,rgba(212,167,58,.14),var(--card))}
 .payc input:focus-visible+div{outline:2px solid var(--accent-text)}
-.payi{font-size:1.8rem}
+.payi{font-size:1.8rem;display:block}.payimg{width:22px;height:22px;object-fit:contain;border-radius:6px;vertical-align:middle;background:#fff}.payi .payimg{width:92px;height:92px;margin:0 auto 4px;border-radius:22px;padding:4px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
 .payc b{font:700 1.05rem var(--fd)}
 .payn{order:0;width:100%;text-align:center;font:700 1.5rem var(--fm);letter-spacing:.06em;color:var(--accent-text)}
 .payc .btn{margin-inline-start:0}
@@ -4445,7 +4445,7 @@ function paintComments() {
 
 /* ---------- بياناتي ---------- */
 /* ---------- الدفع (الطالب) ---------- */
-const PAY = { vodafone: { name: "فودافون كاش", number: "01005664564", icon: "📱", link: "http://vf.eg/vfcash?id=mt&qrId=ojDCHl", qr: "qr-vodafone.jpg", cls: "vf" }, instapay: { name: "إنستا باي (InstaPay)", number: "01558186187", icon: "🏦", link: "https://ipn.eg/S/redaelkhshen/instapay/6Jcs4X", qr: "qr-instapay.jpg", cls: "ip" } };
+const PAY = { vodafone: { name: "فودافون كاش", number: "01005664564", icon: '<img class="payimg" src="pay-vodafone.png" alt="فودافون كاش">', link: "http://vf.eg/vfcash?id=mt&qrId=ojDCHl", qr: "qr-vodafone.jpg", cls: "vf" }, instapay: { name: "إنستا باي (InstaPay)", number: "01558186187", icon: '<img class="payimg" src="pay-instapay.png" alt="إنستا باي">', link: "https://ipn.eg/S/redaelkhshen/instapay/6Jcs4X", qr: "qr-instapay.jpg", cls: "ip" } };
 const PAY_WA = "201558186187";
 const PY = { unsub: null, list: [], method: "vodafone", plan: "" };
 function stopPaySubs() { if (PY.unsub) PY.unsub(); PY.unsub = null; PY.list = []; }
