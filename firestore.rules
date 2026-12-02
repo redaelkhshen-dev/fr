@@ -201,6 +201,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     // البث المباشر: بيانات الحصة يقرؤها الطلاب، أما الرابط فمحفوظ منفصلًا ولا يُقرأ إلا أثناء حالة "live"
+    // التحديثات (ما الجديد): يقرؤها الطلاب النشطون ويكتبها المدرس فقط
+    match /updates/{id} {
+      allow read: if isAdmin() || isActiveStudent();
+      allow write: if isAdmin();
+    }
     match /lives/{id} {
       allow read: if isAdmin() || isActiveStudent();
       allow write: if isAdmin();

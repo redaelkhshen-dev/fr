@@ -2910,6 +2910,23 @@ html[data-theme=light][data-area=student] .tmx-ic{background:linear-gradient(135
 @keyframes pryB{50%{opacity:.45}}@keyframes pryP{from{opacity:0;transform:translateY(-6px)}}
 html[data-theme=light] .pry-b{background:#fff3f6;border-color:#f3c9d6}html[data-theme=light] .pry-ic{color:#fff;background:linear-gradient(135deg,#e5497a,#c92c5f)}html[data-theme=light] .pry-pop{background:#fff;border-color:#f3c9d6}html[data-theme=light] .pry-r.pnx{color:#fff;background:linear-gradient(135deg,#e5497a,#c92c5f)}
 html[data-theme=light][data-area=student] .pry-ic,html[data-theme=light][data-area=student] .pry-r.pnx{background:linear-gradient(135deg,#b02e4a,#7a1730)}
+/* ===== التحديثات ===== */
+.upd-ov{z-index:300;padding:16px;animation:updF .25s both}.upd-ov.out{opacity:0;transition:.2s}
+.upd-card{position:relative;overflow:hidden;width:min(440px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;align-items:center;padding:28px 22px 22px;border-radius:30px;border:2px solid color-mix(in srgb,var(--accent) 70%,transparent);background:radial-gradient(260px 160px at 50% 0,color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%),var(--card,#14110a);box-shadow:0 40px 90px -20px rgba(0,0,0,.8);animation:updP .5s cubic-bezier(.2,1.2,.4,1) both}
+.upd-ic{display:grid;place-items:center;width:84px;height:84px;margin-bottom:12px;border-radius:50%;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card,#14110a));font-size:2.4rem;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 10%,transparent);animation:updB 2.4s ease-in-out infinite}
+.upd-card h2{margin:0 0 6px;font:800 1.45rem var(--fd);text-align:center}.upd-pv{margin-bottom:6px;padding:3px 12px;border-radius:99px;font-size:.74rem;font-weight:700;background:rgba(224,84,106,.18);color:#ff8aa0}
+.upd-l{list-style:none;width:100%;margin:12px 0 16px;padding:0 2px;display:grid;gap:12px;overflow:auto;overscroll-behavior:contain}.upd-l li{display:flex;align-items:flex-start;gap:12px;line-height:1.75;font-size:1rem;animation:updU .5s calc(.25s + var(--i)*.08s) both}.upd-l li svg{flex:none;margin-top:3px;color:var(--accent-text,#d4a73a)}
+.upd-go{width:100%;justify-content:center;gap:8px;padding:14px;border-radius:99px;font-size:1.05rem}
+.upd-sp{position:absolute;border-radius:50%;background:var(--accent);opacity:.5;animation:updS 3s ease-in-out infinite}.upd-sp.s1{width:8px;height:8px;top:34px;right:46px}.upd-sp.s2{width:6px;height:6px;top:70px;left:50px;animation-delay:.7s}.upd-sp.s3{width:10px;height:10px;top:24px;left:90px;animation-delay:1.4s}
+@keyframes updF{from{opacity:0}}@keyframes updP{from{opacity:0;transform:translateY(30px) scale(.9)}}@keyframes updB{50%{transform:scale(1.06)}}@keyframes updU{from{opacity:0;transform:translateX(16px)}}@keyframes updS{50%{transform:translateY(-8px) scale(1.4);opacity:.9}}
+.upd-ad{display:grid;gap:12px}.upd-a{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--card);border-inline-start:4px solid var(--line)}.upd-a.on{border-inline-start-color:#3fb67f}
+.upd-ai{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:1.6rem;background:var(--soft,rgba(255,255,255,.06))}.upd-at{flex:1;min-width:220px}.upd-at h3{margin:0 0 6px}.upd-at .m{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.upd-at ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:.86rem}.upd-at .more{list-style:none;margin-inline-start:-18px}
+.upd-ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.upd-sw{position:relative;display:inline-block;width:48px;height:28px;cursor:pointer}.upd-sw input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:1}.upd-sw i{position:absolute;inset:0;border-radius:99px;background:rgba(128,128,128,.4);transition:.25s}.upd-sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.25s}.upd-sw input:checked+i{background:#3fb67f}.upd-sw input:checked+i::after{inset-inline-start:23px}
+.upd-ics{display:flex;gap:8px;flex-wrap:wrap}.upd-ics label{cursor:pointer}.upd-ics input{position:absolute;opacity:0}.upd-ics span{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:1.4rem;border:2px solid var(--line);transition:.2s}.upd-ics input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);transform:scale(1.08)}
+.upd-ck{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700}.upd-ck input{width:20px;height:20px;accent-color:#3fb67f}
+html[data-theme=light] .upd-card{background:radial-gradient(260px 160px at 50% 0,rgba(229,73,122,.12),transparent 70%),#fff}html[data-theme=light][data-area=student] .upd-card{border-color:#8f1d36}
+@media(prefers-reduced-motion:reduce){.upd-ic,.upd-sp,.upd-l li{animation:none}}
 </style>
 </head>
 <body>
@@ -3054,7 +3071,7 @@ let db; try { db = initializeFirestore(fbApp, { localCache: persistentLocalCache
 const storage = getStorage(fbApp);
 
 /* ---------- الحالة ---------- */
-const S = { vcount: {}, ready: false, user: null, student: null, busy: false, flash: "", videos: [], files: [], homework: [], hwsubs: [], exams: [], lives: [], notices: [], cards: [], cardDecks: [], courses: [], attempts: [], examKeys: {}, hwKeys: {}, certs: [], students: [], pw: {}, comments: [], ratings: [], payments: [], unsubs: [], unsubSelf: null, page: "" };
+const S = { vcount: {}, ready: false, user: null, student: null, busy: false, flash: "", videos: [], files: [], homework: [], hwsubs: [], exams: [], lives: [], updates: [], notices: [], cards: [], cardDecks: [], courses: [], attempts: [], examKeys: {}, hwKeys: {}, certs: [], students: [], pw: {}, comments: [], ratings: [], payments: [], unsubs: [], unsubSelf: null, page: "" };
 const H = { tab: "videos", q: "", focus: "", closed: new Set() };
 const A = { fq: "", fty: "", vq: "", cvid: "", cq: "", cstage: "", cgrade: "", tab: "overview", q: "", fstage: "", fstatus: "" };
 
@@ -3278,7 +3295,7 @@ async function countView(id) {
     await b.commit(); done(); S.vcount[id] = (S.vcount[id] || 0) + 1; onData();
   } catch (er) { console.warn("view count", er.code || er); }
 }
-const startContent = () => { if (S.contentOn) return; S.contentOn = true; trackVisit(); subViews(); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "comments"), where("uid", "==", S.student.id)), q => { S.myComments = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("myComments", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "certs"), where("uid", "==", S.student.id)), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("certs", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "attempts"), where("uid", "==", S.student.id)), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("attempts", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "hwsubs"), where("uid", "==", S.student.id)), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("hwsubs", e.code))); };
+const startContent = () => { if (S.contentOn) return; S.contentOn = true; trackVisit(); subViews(); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("updates", "updates"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "comments"), where("uid", "==", S.student.id)), q => { S.myComments = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("myComments", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "certs"), where("uid", "==", S.student.id)), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("certs", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "attempts"), where("uid", "==", S.student.id)), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("attempts", e.code))); if (S.student?.id) S.unsubs.push(onSnapshot(query(collection(db, "hwsubs"), where("uid", "==", S.student.id)), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, e => console.warn("hwsubs", e.code))); };
 function checkNew() {
   const pn = S.students.filter(x => x.status === "pending").length;
   if (S.pn === undefined ? pn > 0 : pn > S.pn) toast(`🔔 ${pn} طلب تسجيل بانتظار مراجعتك`, "ok");
@@ -3296,7 +3313,7 @@ function onData() { if (_odT) return; _odT = setTimeout(() => { _odT = 0; onData
 function onDataNow() {
   if (!isAdminUser() && S.student) { paintBell(); maybeNotify(); }
   if (isAdminUser()) { if ($("#abody")) fillTab(); paintHwModal(); migrateKeys(); }
-  else if (S.page === "home") fillHome();
+  else if (S.page === "home") { fillHome(); maybeUpdatePop(); }
   else if (S.page === "watch" && !S.watchOk) render();
   else if (S.page === "activity") paintActivity();
   else if (S.page === "cards") paintCards();
@@ -3346,7 +3363,7 @@ async function attachStudent(u) {
 onAuthStateChanged(auth, async u => {
   clearSubs(); S.user = u; S.student = null;
   if (!u) { S.ready = true; render(); return; }
-  if (u.email === ADMIN_EMAIL) { subViews(); sub("students", "students"); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); S.unsubs.push(onSnapshot(collection(db, "certs"), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "attempts"), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwKeys"), q => { S.hwKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "videoKeys"), q => { S.videoKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().ytId])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "examKeys"), q => { S.examKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwsubs"), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); sub("comments", "comments"); sub("payments", "payments"); S.unsubs.push(onSnapshot(collection(db, "studentPw"), q => { S.pw = Object.fromEntries(q.docs.map(d => [d.id, d.data().pw])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "ratings"), s => { S.ratings = s.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.ready = true; render(); return; }
+  if (u.email === ADMIN_EMAIL) { subViews(); sub("students", "students"); sub("videos", "videos"); sub("files", "files"); sub("homework", "homework"); sub("exams", "exams"); sub("lives", "lives"); sub("updates", "updates"); sub("notices", "notices"); sub("cards", "cards"); sub("cardDecks", "cardDecks"); sub("courses", "courses"); S.unsubs.push(onSnapshot(collection(db, "certs"), q => { S.certs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "attempts"), q => { S.attempts = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwKeys"), q => { S.hwKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "videoKeys"), q => { S.videoKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().ytId])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "examKeys"), q => { S.examKeys = Object.fromEntries(q.docs.map(d => [d.id, d.data().keys])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "hwsubs"), q => { S.hwsubs = q.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); sub("comments", "comments"); sub("payments", "payments"); S.unsubs.push(onSnapshot(collection(db, "studentPw"), q => { S.pw = Object.fromEntries(q.docs.map(d => [d.id, d.data().pw])); onData(); }, () => {})); S.unsubs.push(onSnapshot(collection(db, "ratings"), s => { S.ratings = s.docs.map(d => ({ id: d.id, ...d.data() })); onData(); }, () => {})); S.ready = true; render(); return; }
   if (S.busy) return;
   await attachStudent(u);
 });
@@ -5093,6 +5110,7 @@ const AD_IC = {
   files: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
   homework: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h4"/>',
   exams: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
+  updates: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   lives: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
   grades: '<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',
   remind: '<path d="M21 3 3 10.5l6.5 2.5L12 20z"/><path d="m9.5 13 5-5"/>',
@@ -5104,7 +5122,7 @@ const AD_IC = {
   security: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
   payments: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/>'
 };
-const AD_GROUPS = [["الرئيسية", [["overview", "نظرة عامة"], ["students", "الطلاب"], ["subs", "اشتراكات"], ["revenue", "الإيرادات"]]], ["المحتوى", [["courses", "الكورسات"], ["cards", "بطاقات الكلمات"], ["videos", "الفيديوهات"], ["files", "الملفات"], ["homework", "الواجبات"], ["exams", "الاختبارات"]]], ["التواصل", [["lives", "البث المباشر"], ["notices", "الإشعارات"], ["comments", "التعليقات"]]], ["التقييم", [["grades", "رصد الدرجات"], ["contests", "المسابقات"], ["remind", "تذكير الطلاب"], ["insights", "إحصائيات التدريس"], ["certs", "الشهادات"]]], ["المالية", [["payments", "المدفوعات"]]], ["الإعدادات", [["security", "الأمان وكلمة السر"]]]];
+const AD_GROUPS = [["الرئيسية", [["overview", "نظرة عامة"], ["students", "الطلاب"], ["subs", "اشتراكات"], ["revenue", "الإيرادات"]]], ["المحتوى", [["courses", "الكورسات"], ["cards", "بطاقات الكلمات"], ["videos", "الفيديوهات"], ["files", "الملفات"], ["homework", "الواجبات"], ["exams", "الاختبارات"]]], ["التواصل", [["lives", "البث المباشر"], ["updates", "التحديثات"], ["notices", "الإشعارات"], ["comments", "التعليقات"]]], ["التقييم", [["grades", "رصد الدرجات"], ["contests", "المسابقات"], ["remind", "تذكير الطلاب"], ["insights", "إحصائيات التدريس"], ["certs", "الشهادات"]]], ["المالية", [["payments", "المدفوعات"]]], ["الإعدادات", [["security", "الأمان وكلمة السر"]]]];
 function renderAdmin() {
   S.page = "admin";
   const nav = AD_GROUPS.map(([g, items], gi) => `${gi ? '<div class="sep"></div>' : ""}<div class="asg">${g}</div>${items.map(([k, t]) => `<button class="atab" data-t="${k}" title="${t}"><i class="ai"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AD_IC[k]}</svg></i><span class="al">${t}</span><span class="ab"></span></button>`).join("")}`).join("");
@@ -5899,6 +5917,75 @@ function liveModal(l) {
       if (l) await updateDoc(r, data); else { await setDoc(r, { ...data, status: "scheduled", createdAt: serverTimestamp() }); await autoNotice({ ic: "📡", title: "حصة بث مباشر قادمة: " + title, body: data.startAt ? "الموعد: " + lvWhen(data) : "سيتم الإعلان عند بدء البث", href: "#/t/live" }, data); }
       await setDoc(doc(db, "liveKeys", r.id), { url: raw }); m.remove(); toast("تم حفظ البث", "ok");
     } catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
+  });
+}
+
+/* ---------- التحديثات (الأدمن + نافذة الطالب) ---------- */
+const UPD_IC = ["🎉", "🚀", "✨", "📢", "🆕", "🎁", "🔔", "📚"];
+const updTick = '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" opacity=".18"/><path d="m7.500 12.500 3 3 6-7"/>';
+const updList = () => (S.updates || []).slice().sort((a, b) => (b.createdAt?.seconds || 9e12) - (a.createdAt?.seconds || 9e12));
+function updCardHTML(u, preview) {
+  const items = (u.items || []).filter(Boolean);
+  return `<div class="overlay upd-ov" id="updov"><div class="upd-card" role="dialog" aria-modal="true" aria-labelledby="updt"><span class="upd-sp s1"></span><span class="upd-sp s2"></span><span class="upd-sp s3"></span>
+    <div class="upd-ic"><span>${esc(u.icon || "🎉")}</span></div><h2 id="updt">${esc(u.title || "ما الجديد في هذا التحديث")}</h2>${preview ? '<span class="upd-pv">معاينة — كما سيراها الطالب</span>' : ""}
+    <ul class="upd-l">${items.map((t, i) => `<li style="--i:${i}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${updTick}</svg><span>${esc(t)}</span></li>`).join("")}</ul>
+    <button class="btn btn-fill upd-go" id="updok">${esc(u.btn || "تمام")} ${fsv('<path d="m5 12 4 4 10-10"/>', 18)}</button></div></div>`;
+}
+function showUpdate(u, preview) {
+  $("#updov")?.remove(); const w = document.createElement("div"); w.innerHTML = updCardHTML(u, preview); const o = w.firstElementChild; $("#modal-root").append(o);
+  const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 220); if (!preview) updMark(u); };
+  $("#updok", o).onclick = close; o.addEventListener("mousedown", e => { if (e.target === o) close(); }); $("#updok", o).focus();
+}
+const updKey = () => "rf_upd_" + (S.student?.id || "x"), updSig = u => `${u.id}:${u.rev || 0}`;
+function updMark(u) { S._updSeen = updSig(u); try { localStorage.setItem(updKey(), updSig(u)); } catch {} }
+function maybeUpdatePop() {
+  if (S._updBusy || !S.student || S.student.status && S.student.status !== "active") return;
+  const u = updList().find(x => x.active && fits(x, S.student) && (x.items || []).some(Boolean)); if (!u) return;
+  let seen = S._updSeen; try { seen = localStorage.getItem(updKey()) || seen; } catch {}
+  if (seen === updSig(u) || $("#updov") || $(".overlay")) return;
+  S._updBusy = true; setTimeout(() => { S._updBusy = false; if (S.page === "home" && !$(".overlay")) showUpdate(u, false); }, 700);
+}
+TABS.updates = {
+  skel: () => `<div class="toolbar"><h2 style="flex:1">التحديثات</h2><button class="btn btn-fill" data-a="uadd">+ إضافة تحديث</button></div>
+    <p class="sub" style="margin-bottom:14px">أضف «ما الجديد» ليظهر للطالب في نافذة منبثقة عند فتح صفحته، مرة واحدة فقط لكل تحديث. تقدر تخفيه أو تُظهره في أي وقت، أو تعيد إظهاره لمن شاهده.</p><div class="upd-ad" id="upl"></div>`,
+  init: b => { b.onclick = updAction; },
+  fill: b => {
+    const L = updList(); $("#upl", b).innerHTML = L.length ? L.map(u => { const n = (u.items || []).filter(Boolean).length;
+      return `<article class="upd-a ${u.active ? "on" : ""}"><span class="upd-ai">${esc(u.icon || "🎉")}</span><div class="upd-at"><h3>${esc(u.title)}</h3><div class="m"><span class="badge ${u.active ? "good" : ""}">${u.active ? "ظاهر للطلاب" : "مخفي"}</span><span class="badge">${n} نقطة</span><span class="badge">${stageLabel(u.stage)}</span><span class="badge">${gradeLabel(u)}</span></div>
+        <ul>${(u.items || []).filter(Boolean).slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}${n > 2 ? `<li class="more">+${n - 2} أخرى…</li>` : ""}</ul></div>
+        <div class="upd-ac"><label class="upd-sw" title="${u.active ? "إخفاء" : "إظهار"}"><input type="checkbox" data-a="utg" data-id="${esc(u.id)}" ${u.active ? "checked" : ""}><i></i></label>
+        <button class="btn btn-line btn-sm" data-a="upv" data-id="${esc(u.id)}">معاينة</button><button class="btn btn-line btn-sm" data-a="urs" data-id="${esc(u.id)}" title="يظهر مرة أخرى لكل الطلاب">إعادة إظهار</button><button class="btn btn-line btn-sm" data-a="ued" data-id="${esc(u.id)}">تعديل</button><button class="btn btn-bad btn-sm" data-a="udl" data-id="${esc(u.id)}">حذف</button></div></article>`; }).join("")
+      : `<div class="empty">مفيش تحديثات لسه — اضغط «+ إضافة تحديث» وابدأ.</div>`;
+  }
+};
+async function updAction(e) {
+  const t = e.target.closest("[data-a]"); if (!t) return; const a = t.dataset.a, id = t.dataset.id, u = (S.updates || []).find(x => x.id === id);
+  try {
+    if (a === "uadd") return updModal();
+    if (!u) return;
+    if (a === "ued") return updModal(u);
+    if (a === "upv") return showUpdate(u, true);
+    if (a === "utg") { await updateDoc(doc(db, "updates", id), { active: t.checked }); toast(t.checked ? "التحديث ظاهر للطلاب الآن" : "تم إخفاء التحديث", "ok"); }
+    if (a === "urs") { if (!confirm("إعادة إظهار التحديث لكل الطلاب (حتى من شاهده قبل كده)؟")) return; await updateDoc(doc(db, "updates", id), { rev: (u.rev || 0) + 1, active: true }); toast("هيظهر للطلاب في أول فتح للصفحة", "ok"); }
+    if (a === "udl") { if (!confirm(`حذف التحديث "${u.title}"؟`)) return; await deleteDoc(doc(db, "updates", id)); toast("تم الحذف", "ok"); }
+  } catch (er) { toast("فشلت العملية: " + (er.code || er.message), "err"); }
+}
+function updModal(u) {
+  const m = openModal(`<h2>${u ? "تعديل تحديث" : "إضافة تحديث"}</h2><div class="alert" id="err" hidden></div>
+    <form id="uf" novalidate><label class="fl">العنوان<input name="title" maxlength="80" value="${esc(u?.title || "ما الجديد في هذا التحديث")}"></label>
+    <div class="fl">الأيقونة<div class="upd-ics">${UPD_IC.map((x, i) => `<label><input type="radio" name="icon" value="${x}" ${(u?.icon || UPD_IC[0]) === x ? "checked" : ""}><span>${x}</span></label>`).join("")}</div></div>
+    <label class="fl">نقاط التحديث (كل سطر = نقطة)<textarea name="items" rows="7" placeholder="جديد: اختبارات بنظام صح وخطأ&#10;جديد: عدّاد مواعيد الصلاة&#10;تحسين: سرعة فتح الفيديوهات">${esc((u?.items || []).join("\n"))}</textarea></label>
+    <label class="fl">نص الزر<input name="btn" maxlength="30" value="${esc(u?.btn || "تمام")}"></label>${targetFields(u)}
+    <label class="upd-ck"><input type="checkbox" name="active" ${!u || u.active ? "checked" : ""}> <span>ظاهر للطلاب الآن</span></label>
+    <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" id="pvb">معاينة</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`);
+  const form = $("#uf", m); bindTarget(form, u);
+  const read = () => { const f = new FormData(form); return { title: (f.get("title") || "").trim(), icon: f.get("icon") || "🎉", items: (f.get("items") || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 20), btn: (f.get("btn") || "").trim() || "تمام", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", active: !!f.get("active") }; };
+  $("#pvb", m).onclick = () => { const d = read(); if (!d.items.length) return showErr("اكتب نقطة واحدة على الأقل"); showErr(""); showUpdate(d, true); };
+  form.addEventListener("submit", async e => {
+    e.preventDefault(); showErr(""); const d = read(); if (!d.title) return showErr("اكتب العنوان"); if (!d.items.length) return showErr("اكتب نقطة واحدة على الأقل");
+    $("#sb", m).disabled = true;
+    try { if (u) await updateDoc(doc(db, "updates", u.id), d); else await setDoc(doc(collection(db, "updates")), { ...d, rev: 1, createdAt: serverTimestamp() }); m.remove(); toast("تم حفظ التحديث", "ok"); }
+    catch (er) { showErr("فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; }
   });
 }
 
