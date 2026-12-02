@@ -2882,8 +2882,9 @@ html[data-theme=light] .ix2-kp,html[data-theme=light] .ix2-cd{background:#fff;bo
 @media(max-width:700px){.ix2-kps{grid-template-columns:repeat(2,1fr)}.ix2-hd{flex-wrap:wrap}.ix2-ch{margin-inline-start:46px}.ix2-vs{grid-template-columns:1fr}.ix2-wk div{grid-template-columns:54px 1fr 30px}.ix2-cd{padding:14px}}
 @media(prefers-reduced-motion:reduce){.ix2-kp,.ix2-it,.ix2-fn span,.ix2-hs i,.ix2-wk i{animation:none}}
 /* ===== نص الترحيب المتحرك ===== */
-.lead-an span{display:inline-block;opacity:0;transform:translateY(14px);background:linear-gradient(100deg,var(--muted,#bbb) 0%,var(--muted,#bbb) 40%,var(--accent-text,#d4a73a) 50%,var(--muted,#bbb) 60%,var(--muted,#bbb) 100%);background-size:260% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:leadIn .6s calc(.15s + var(--i)*.12s) cubic-bezier(.2,.9,.3,1.2) forwards,leadSh 4.5s calc(1.2s + var(--i)*.12s) ease-in-out infinite}
-@keyframes leadIn{to{opacity:1;transform:none}}@keyframes leadSh{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+.lead-an{font-weight:600}.lead-an span{display:inline-block;opacity:0;transform:translateY(14px);background:linear-gradient(100deg,var(--muted,#bbb) 0%,var(--muted,#bbb) 30%,#ffe9a8 45%,var(--accent-text,#d4a73a) 52%,var(--muted,#bbb) 70%,var(--muted,#bbb) 100%);background-size:300% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:leadIn .6s calc(.15s + var(--i)*.12s) cubic-bezier(.2,.9,.3,1.2) forwards,leadSh 3s calc(.9s + var(--i)*.1s) ease-in-out infinite}
+html[data-theme=light] .lead-an span{background-image:linear-gradient(100deg,var(--muted,#777) 0%,var(--muted,#777) 30%,#e5497a 45%,#8f1d36 52%,var(--muted,#777) 70%,var(--muted,#777) 100%)}
+@keyframes leadIn{to{opacity:1;transform:none}}@keyframes leadSh{0%{background-position:130% 0}60%,100%{background-position:-30% 0}}
 @media(prefers-reduced-motion:reduce){.lead-an span{animation:none;opacity:1;transform:none;background:none;-webkit-text-fill-color:currentColor;color:inherit}}
 </style>
 </head>
