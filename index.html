@@ -2928,6 +2928,7 @@ html[data-theme=light][data-area=student] .pry-ic,html[data-theme=light][data-ar
 html[data-theme=light] .upd-card{background:radial-gradient(260px 160px at 50% 0,rgba(229,73,122,.12),transparent 70%),#fff}html[data-theme=light][data-area=student] .upd-card{border-color:#8f1d36}
 @media(prefers-reduced-motion:reduce){.upd-ic,.upd-sp,.upd-l li{animation:none}}
 .vdx-c.vhid{opacity:.7}.vdx-c.vhid .vdx-th img{filter:grayscale(1) brightness(.6)}.vdx-hd{position:absolute;top:10px;inset-inline-end:10px;z-index:2;padding:4px 10px;border-radius:99px;font-size:.74rem;font-weight:800;color:#fff;background:rgba(224,84,106,.92)}.vdx-ac{display:flex;align-items:center;gap:6px}
+.acard.fhid{opacity:.72}.acard.fhid .fl-top{filter:grayscale(.7)}.fhd{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:800;color:#fff;background:rgba(224,84,106,.92)}.fl-act .upd-sw{margin-inline-start:auto}
 </style>
 </head>
 <body>
@@ -5308,9 +5309,9 @@ const TABS = {
       $("#fst", b).innerHTML = [["doc", "all", all.length, "إجمالي الملفات"], ["clip", "bad", cnt("pdf"), "ملفات PDF"], ["layers", "warn", cnt("doc") + cnt("ppt") + cnt("xls"), "ملفات Office"], ["pin", "good", fmtSize(tot) || "0 KB", "المساحة المستخدمة"]].map(([i, t, n, l]) => `<div class="sst ${t}"><span class="ssi">${ico(i === "doc" ? FI.doc : SI[i], 24)}</span><div><b>${n}</b><small>${l}</small></div></div>`).join("");
       const types = [["pdf", "PDF"], ["doc", "Word"], ["ppt", "PowerPoint"], ["xls", "Excel"], ["zip", "ZIP"], ["img", "صور"]].filter(([t]) => cnt(t));
       $("#fty", b).innerHTML = types.map(([t, l]) => `<button type="button" class="tyb ${A.fty === t ? "on" : ""}" data-ty="${t}"><span>${l} (${cnt(t)})</span></button>`).join("");
-      $("#fl", b).innerHTML = S.files.filter(passFilter).filter(f => (!A.fty || extTone(f.ext) === A.fty) && (!q || (f.title || "").toLowerCase().includes(q))).map(f => `<div class="acard flc2 ${extTone(f.ext)}"><div class="fl-top">${fext(f.ext)}<div class="t"><h3>${esc(f.title)}</h3><div class="xchips">${f.size ? fchip("dl", esc(fmtSize(f.size))) : ""}${f.createdAt?.toDate ? fchip("cal", esc(fmtDate(f.createdAt))) : ""}</div></div></div>
+      $("#fl", b).innerHTML = S.files.filter(passFilter).filter(f => (!A.fty || extTone(f.ext) === A.fty) && (!q || (f.title || "").toLowerCase().includes(q))).map(f => `<div class="acard flc2 ${extTone(f.ext)} ${f.hidden ? "fhid" : ""}"><div class="fl-top">${fext(f.ext)}<div class="t"><h3>${esc(f.title)}</h3><div class="xchips">${f.size ? fchip("dl", esc(fmtSize(f.size))) : ""}${f.createdAt?.toDate ? fchip("cal", esc(fmtDate(f.createdAt))) : ""}${f.hidden ? '<span class="fhd">🙈 مخفي عن الطلاب</span>' : ""}</div></div></div>
         <div class="m"><span class="cch2">${stageLabel(f.stage)}</span><span class="cch2">${sysLabel(f.system)}</span><span class="cch2 g">${gradeLabel(f)}</span></div>
-        <div class="fl-act"><a class="btn btn-line btn-sm ibtn" href="${esc(f.url)}" target="_blank" rel="noopener">${ico(FI.eye, 16)} فتح</a><span class="ia" style="width:auto">${ib("", "fedit", f.id, "edit", "تعديل الملف")}${ib("r", "fdel", f.id, "trash", "حذف الملف")}</span></div></div>`).join("") || `<div class="empty">${ico(FI.doc, 34)}<br>لا توجد ملفات مطابقة</div>`;
+        <div class="fl-act"><a class="btn btn-line btn-sm ibtn" href="${esc(f.url)}" target="_blank" rel="noopener">${ico(FI.eye, 16)} فتح</a><label class="upd-sw" title="${f.hidden ? "إظهار الملف للطلاب" : "إخفاء الملف عن الطلاب"}"><input type="checkbox" data-a="fhide" data-id="${esc(f.id)}" ${f.hidden ? "" : "checked"}><i></i></label><span class="ia" style="width:auto">${ib("", "fedit", f.id, "edit", "تعديل الملف")}${ib("r", "fdel", f.id, "trash", "حذف الملف")}</span></div></div>`).join("") || `<div class="empty">${ico(FI.doc, 34)}<br>لا توجد ملفات مطابقة</div>`;
     }
   }
 };
@@ -6984,6 +6985,7 @@ async function contentAction(e) {
     if (a === "vdel") { const v = S.videos.find(v => v.id === id); if (v && confirm(`حذف الفيديو "${v.title}"؟`)) { for (const a of v.attachments || []) if (a.storagePath) { try { await deleteObject(ref(storage, a.storagePath)); } catch {} } await deleteDoc(doc(db, "videos", id)); try { await deleteDoc(doc(db, "videoKeys", id)); } catch {} toast("تم الحذف", "ok"); } return; }
     if (a === "fadd") return fileModal();
     if (a === "fedit") return fileModal(S.files.find(f => f.id === id));
+    if (a === "fhide") { const hide = !btn.checked; await updateDoc(doc(db, "files", id), { hidden: hide }); toast(hide ? "تم إخفاء الملف عن الطلاب" : "الملف ظاهر للطلاب الآن", "ok"); return; }
     if (a === "fdel") {
       const f = S.files.find(f => f.id === id); if (!f || !confirm(`حذف الملف "${f.title}"؟`)) return;
       if (f.storagePath) { try { await deleteObject(ref(storage, f.storagePath)); } catch {} }
