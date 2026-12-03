@@ -5300,7 +5300,7 @@ const TABS = {
       const $g = $("#vl", b); $g.className = "vdx-grid " + (w === "list" ? "list" : "");
       $g.innerHTML = list.map((v, i) => { const c = v.courseId && S.courses.find(c => c.id === v.courseId), st = vstat(v.id), na = (v.attachments || []).length;
         return `<article class="vdx-c ${v.hidden ? "vhid" : ""}" style="--i:${Math.min(i, 12)}"><div class="vdx-th"><img loading="lazy" src="${thumbOf(v)}" alt=""><a class="vdx-pl" href="https://youtu.be/${esc(ytOf(v))}" target="_blank" rel="noopener" title="معاينة على يوتيوب" aria-label="معاينة"><span>${ico(SI.play, 26)}</span></a>${c ? `<span class="vdx-rb">${ico(SI.layers, 13)} ${esc(c.title)}</span>` : ""}${v.hidden ? '<span class="vdx-hd">🙈 مخفي عن الطلاب</span>' : ""}<span class="vdx-vw2">${vwEye(14)} ${vFmt(vNum(v.id))}</span>${na ? `<span class="vdx-at">${ico(SI.clip, 13)} ${na}</span>` : ""}</div>
-        <div class="vdx-bd"><h3>${esc(v.title)}</h3>${v.description ? `<p class="vdx-ds">${esc(v.description)}</p>` : ""}<div class="vdx-tg"><span>${stageLabel(v.stage)}</span><span>${sysLabel(v.system)}</span><span class="g">${gradeLabel(v)}</span></div></div>
+        <div class="vdx-bd"><h3>${esc(v.title)}</h3>${v.description ? `<p class="vdx-ds">${esc(v.description)}</p>` : ""}<div class="vdx-tg"><span>${esc(stagesLbl(v))}</span><span>${sysLabel(v.system)}</span>${v.grades?.length ? "" : `<span class="g">${gradeLabel(v)}</span>`}</div></div>
         <div class="vdx-ft"><span class="vdx-s" title="التقييم">${ico(SI.star, 15)}<b>${st.avg}</b></span><span class="vdx-s" title="التعليقات">${ico(SI.msg, 15)}<b>${st.c}</b></span><span class="vdx-ac"><label class="upd-sw" title="${v.hidden ? "إظهار الفيديو للطلاب" : "إخفاء الفيديو عن الطلاب"}"><input type="checkbox" data-a="vhide" data-id="${esc(v.id)}" ${v.hidden ? "" : "checked"}><i></i></label>${ib("", "vedit", v.id, "edit", "تعديل الفيديو")}${ib("r", "vdel", v.id, "trash", "حذف الفيديو")}</span></div></article>`; }).join("") || `<div class="vdx-empty">${ico(SI.play, 40)}<h3>لا توجد فيديوهات مطابقة</h3><p>غيّر البحث أو الفلتر، أو أضف فيديو جديد.</p></div>`;
     }
   },
@@ -7022,13 +7022,13 @@ function videoModal(v, preset) {
   const drawAtt = () => { $("#atl", m).innerHTML = att.map((a, i) => `<div class="atr"><span class="ficon sm">${esc((a.ext || "link").toUpperCase().slice(0, 4))}</span><input class="atn-in" data-an="${i}" value="${esc(a.name)}" maxlength="80" placeholder="اسم الملف الذي يراه الطالب" aria-label="اسم الملف"><small>${esc(fmtSize(a.size))}</small><button type="button" class="btn btn-bad btn-sm" data-rm="${i}">حذف</button></div>`).join(""); $$("[data-an]", m).forEach(x => x.oninput = () => { att[+x.dataset.an].name = x.value; }); $$("[data-rm]", m).forEach(x => x.onclick = () => { const a = att.splice(+x.dataset.rm, 1)[0]; if (a.storagePath) removed.push(a.storagePath); drawAtt(); }); };
   drawAtt();
   $('input[name="atf"]', m).addEventListener("change", e => { $("#atp", m).innerHTML = [...e.target.files].map((f, i) => `<div class="atr"><span class="ficon sm">${esc((f.name.split(".").pop() || "file").toUpperCase().slice(0, 4))}</span><input class="atn-in" data-pn="${i}" value="${esc(f.name.replace(/\.[^.]+$/, ""))}" maxlength="80" placeholder="اسم الملف الذي يراه الطالب" aria-label="اسم الملف"><small>${esc(fmtSize(f.size))}</small></div>`).join(""); });
-  bindTarget($("#vf", m), v || preset);
+  bindTarget($("#vf", m), v || preset); bindMulti($("#vf", m), v);
   $('select[name="courseId"]', $("#vf", m)).addEventListener("change", e => { const c = S.courses.find(x => x.id === e.target.value); if (!c) return; const f = $("#vf", m), st = $('select[name="stage"]', f), sy = $('select[name="system"]', f), gr = $('select[name="grade"]', f); st.value = c.stage || "all"; st.dispatchEvent(new Event("change")); sy.value = c.system || "all"; gr.value = c.grade || "all"; });
   $("#vf", m).addEventListener("submit", async e => {
     e.preventDefault(); showErr(""); const f = new FormData(e.target), title = (f.get("title") || "").trim(), id = ytId(f.get("url"));
     if (!title) return showErr("اكتب عنوان الفيديو");
     if (!id) return showErr("رابط يوتيوب غير صحيح");
-    const data = { title, courseId: f.get("courseId") || "", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", description: (f.get("description") || "").trim() };
+    const data = { title, courseId: f.get("courseId") || "", stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", description: (f.get("description") || "").trim() }, me = readMulti(f, data); if (me) return showErr(me);
     const pn = $$("[data-pn]", m).map(x => x.value.trim()), pairs = [...e.target.atf.files].map((x, i) => ({ x, n: pn[i] })).filter(o => o.x.size > 0), files = pairs.map(o => o.x), fnames = pairs.map(o => o.n), lraw = (f.get("atu") || "").split(/\n+/).map(l => l.trim()).filter(Boolean), links = lraw.map(l => (l.includes("|") ? l.slice(l.indexOf("|") + 1) : l).trim()), lnames = lraw.map(l => l.includes("|") ? l.slice(0, l.indexOf("|")).trim() : "");
     att.forEach(a => { a.name = (a.name || "").trim() || "ملف شرح"; });
     if (files.some(x => x.size > 50 * 1048576)) return showErr("الحد الأقصى لحجم كل ملف 50 ميجا");
@@ -7052,14 +7052,7 @@ function videoModal(v, preset) {
     catch (er) { showErr((er.code || "").startsWith("storage/") ? "تعذر رفع الملفات على Firebase Storage. تأكد من تفعيله وقواعده أو استخدم روابط." : "فشل الحفظ: " + (er.code || er.message)); $("#sb", m).disabled = false; $("#pg", m).hidden = true; }
   });
 }
-function fileModal(fl) {
-  const m = openModal(`<h2>${fl ? "تعديل ملف" : "إضافة ملف"}</h2><div class="alert" id="err" hidden></div>
-    <form id="ff" novalidate><label class="fl">عنوان الملف<input name="title" maxlength="120" value="${esc(fl?.title)}"></label>${targetFields(fl)}
-    <label class="fl">${fl ? "استبدال الملف (اختياري)" : "ارفع ملف Word أو PDF"}<input type="file" name="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="padding:10px 0"></label>
-    <label class="fl">أو ضع رابط مباشر (Google Drive مثلًا)<input name="url" dir="ltr" placeholder="https://drive.google.com/file/d/..." value="${fl && !fl.storagePath ? esc(fl.url) : ""}"></label>
-    <div class="prog" id="pg" hidden><i></i></div>
-    <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`);
-  const ff = $("#ff", m); bindTarget(ff, fl);
+function bindMulti(ff, fl) {
   { const st = $('select[name="stage"]', ff), gr = $('select[name="grade"]', ff), sy = $('select[name="system"]', ff), row = st.closest(".row3"), cur = new Set(fl?.stages || []), curG = new Set(fl?.grades || []);
     st.insertAdjacentHTML("beforeend", '<option value="multi">مراحل / صفوف محددة…</option>');
     row.insertAdjacentHTML("afterend", `<div class="fl fmx" id="fmx" hidden><span>اختر المراحل اللي يظهر فيها الملف</span><div class="fmx-c">${Object.entries(STAGES).map(([k, l]) => `<label><input type="checkbox" name="stg" value="${k}" ${cur.has(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}</div><div id="fmg"></div></div>`);
@@ -7069,14 +7062,28 @@ function fileModal(fl) {
     st.addEventListener("change", sync); $$('input[name="stg"]', ff).forEach(x => x.addEventListener("change", drawG));
     if (cur.size > 1 || curG.size || (cur.size === 1 && fl?.stage === "all")) { st.value = "multi"; sync(); sy.value = fl?.system || "all"; }
   }
+}
+function readMulti(f, data) {
+  data.stages = []; data.grades = [];
+  if (data.stage === "multi") { const sg = f.getAll("stg"), gd = f.getAll("grd").filter(k => sg.includes(k.split("|")[0])); if (sg.length < 1) return "اختر مرحلة واحدة على الأقل"; Object.assign(data, sg.length === 1 && !gd.length ? { stage: sg[0], stages: [], grades: [] } : { stage: "all", stages: sg, grade: "all", grades: gd }); }
+  return "";
+}
+function fileModal(fl) {
+  const m = openModal(`<h2>${fl ? "تعديل ملف" : "إضافة ملف"}</h2><div class="alert" id="err" hidden></div>
+    <form id="ff" novalidate><label class="fl">عنوان الملف<input name="title" maxlength="120" value="${esc(fl?.title)}"></label>${targetFields(fl)}
+    <label class="fl">${fl ? "استبدال الملف (اختياري)" : "ارفع ملف Word أو PDF"}<input type="file" name="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="padding:10px 0"></label>
+    <label class="fl">أو ضع رابط مباشر (Google Drive مثلًا)<input name="url" dir="ltr" placeholder="https://drive.google.com/file/d/..." value="${fl && !fl.storagePath ? esc(fl.url) : ""}"></label>
+    <div class="prog" id="pg" hidden><i></i></div>
+    <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`);
+  const ff = $("#ff", m); bindTarget(ff, fl);
+  bindMulti(ff, fl);
   ff.addEventListener("submit", async e => {
     e.preventDefault(); showErr(""); const f = new FormData(e.target), title = (f.get("title") || "").trim(), file = f.get("file"), link = (f.get("url") || "").trim();
     if (!title) return showErr("اكتب عنوان الملف");
     const has = file && file.size > 0;
     if (!fl && !has && !link) return showErr("ارفع ملفًا أو ضع رابطًا");
     if (has && file.size > 50 * 1048576) return showErr("الحد الأقصى لحجم الملف 50 ميجا");
-    const data = { title, stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", stages: [], grades: [] };
-    if (data.stage === "multi") { const sg = f.getAll("stg"), gd = f.getAll("grd").filter(k => sg.includes(k.split("|")[0])); if (sg.length < 1) return showErr("اختر مرحلة واحدة على الأقل"); Object.assign(data, sg.length === 1 && !gd.length ? { stage: sg[0], stages: [], grades: [] } : { stage: "all", stages: sg, grade: "all", grades: gd }); }
+    const data = { title, stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all" }, me = readMulti(f, data); if (me) return showErr(me);
     $("#sb", m).disabled = true;
     try {
       if (has) {
