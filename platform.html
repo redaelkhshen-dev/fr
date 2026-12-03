@@ -2929,6 +2929,7 @@ html[data-theme=light] .upd-card{background:radial-gradient(260px 160px at 50% 0
 @media(prefers-reduced-motion:reduce){.upd-ic,.upd-sp,.upd-l li{animation:none}}
 .vdx-c.vhid{opacity:.7}.vdx-c.vhid .vdx-th img{filter:grayscale(1) brightness(.6)}.vdx-hd{position:absolute;top:10px;inset-inline-end:10px;z-index:2;padding:4px 10px;border-radius:99px;font-size:.74rem;font-weight:800;color:#fff;background:rgba(224,84,106,.92)}.vdx-ac{display:flex;align-items:center;gap:6px}
 .acard.fhid{opacity:.72}.acard.fhid .fl-top{filter:grayscale(.7)}.fhd{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:800;color:#fff;background:rgba(224,84,106,.92)}.fl-act .upd-sw{margin-inline-start:auto}
+.fmx{margin:6px 0}.fmx-c{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fmx-c label{cursor:pointer}.fmx-c input{position:absolute;opacity:0}.fmx-c span{display:inline-block;padding:9px 18px;border-radius:99px;border:2px solid var(--line);font-weight:700;transition:.2s}.fmx-c input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-text,var(--text))}
 </style>
 </head>
 <body>
@@ -2970,7 +2971,7 @@ const GRADES = {
 const SYS_BY_STAGE = { secondary: ["gov", "lang", "intl", "natl"], prep: ["gov", "lang", "intl", "natl"], primary: ["gov", "lang", "intl", "natl"] };
 const gnum = g => { g = g || ""; const m = [["الأول", 1], ["الاول", 1], ["الثاني", 2], ["الثالث", 3], ["الرابع", 4], ["الخامس", 5], ["السادس", 6]].find(([k]) => g.includes(k)); return m ? m[1] : 0; };
 // هل المحتوى x مخصص للطالب st؟ (المرحلة + النظام + الصف)
-const fits = (x, st) => (x.stage === "all" || x.stage === st.stage) && (x.system === "all" || x.system === st.system) && (!x.grade || x.grade === "all" || gnum(x.grade) === gnum(st.grade)) && !(x.excluded && st.id && x.excluded.includes(st.id));
+const fits = (x, st) => (x.stages?.length ? x.stages.includes(st.stage) : (x.stage === "all" || x.stage === st.stage)) && (x.system === "all" || x.system === st.system) && (!x.grade || x.grade === "all" || gnum(x.grade) === gnum(st.grade)) && !(x.excluded && st.id && x.excluded.includes(st.id));
 const CITIES = ["القاهرة","الجيزة","الإسكندرية","الدقهلية","البحيرة","الشرقية","الغربية","المنوفية","القليوبية","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء","أخرى"];
 /* أيقونات شخصيات (SVG) — تُحفظ كرمز قصير "av:xx" */
 const AVSPEC = {
@@ -3272,6 +3273,7 @@ async function migrateKeys() {
   if (n) toast(`🔒 تم تأمين ${n} فيديو (إخفاء الرابط الحقيقي)`, "ok"); if (noth) toast(`تعذر تأمين ${noth} فيديو لعدم تحميل صورته المصغرة — جرّب تعديل الفيديو وحفظه`, "err");
 }
 const driveLink = u => { const m = (u || "").match(/drive\.google\.com\/file\/d\/([\w-]+)/) || (u || "").match(/drive\.google\.com\/open\?id=([\w-]+)/); return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : u; };
+const stagesLbl = x => x.stages?.length ? x.stages.map(k => STAGES[k]).filter(Boolean).join(" + ") : stageLabel(x.stage);
 const stageLabel = v => v === "all" ? "كل المراحل" : STAGES[v] || "—";
 const sysLabel = v => v === "all" ? "كل الأنظمة" : SYSTEMS[v] || "—";
 
@@ -3927,7 +3929,7 @@ function paintBell() {
   $$(".lvn .ldot").forEach(d => d.hidden = !liveNow().length);
 }
 async function autoNotice(o, t) {
-  try { await addDoc(collection(db, "notices"), { title: o.title, body: o.body || "", ic: o.ic || "🔔", href: o.href || "#/", kind: "auto", stage: t.stage || "all", system: t.system || "all", grade: t.grade || "all", showFrom: o.showFrom || "", createdAt: serverTimestamp() }); } catch (e) { console.warn("notice", e.code); }
+  try { await addDoc(collection(db, "notices"), { title: o.title, body: o.body || "", ic: o.ic || "🔔", href: o.href || "#/", kind: "auto", stage: t.stage || "all", ...(t.stages?.length ? { stages: t.stages } : {}), system: t.system || "all", grade: t.grade || "all", showFrom: o.showFrom || "", createdAt: serverTimestamp() }); } catch (e) { console.warn("notice", e.code); }
 }
 const agoN = t => { if (!t) return ""; const d = (Date.now() - t) / 1000; if (d < 60) return "الآن"; if (d < 3600) return `منذ ${Math.floor(d / 60)} د`; if (d < 86400) return `منذ ${Math.floor(d / 3600)} ساعة`; if (d < 604800) return `منذ ${Math.floor(d / 86400)} يوم`; return new Date(t).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); };
 function openBell() {
@@ -5310,7 +5312,7 @@ const TABS = {
       const types = [["pdf", "PDF"], ["doc", "Word"], ["ppt", "PowerPoint"], ["xls", "Excel"], ["zip", "ZIP"], ["img", "صور"]].filter(([t]) => cnt(t));
       $("#fty", b).innerHTML = types.map(([t, l]) => `<button type="button" class="tyb ${A.fty === t ? "on" : ""}" data-ty="${t}"><span>${l} (${cnt(t)})</span></button>`).join("");
       $("#fl", b).innerHTML = S.files.filter(passFilter).filter(f => (!A.fty || extTone(f.ext) === A.fty) && (!q || (f.title || "").toLowerCase().includes(q))).map(f => `<div class="acard flc2 ${extTone(f.ext)} ${f.hidden ? "fhid" : ""}"><div class="fl-top">${fext(f.ext)}<div class="t"><h3>${esc(f.title)}</h3><div class="xchips">${f.size ? fchip("dl", esc(fmtSize(f.size))) : ""}${f.createdAt?.toDate ? fchip("cal", esc(fmtDate(f.createdAt))) : ""}${f.hidden ? '<span class="fhd">🙈 مخفي عن الطلاب</span>' : ""}</div></div></div>
-        <div class="m"><span class="cch2">${stageLabel(f.stage)}</span><span class="cch2">${sysLabel(f.system)}</span><span class="cch2 g">${gradeLabel(f)}</span></div>
+        <div class="m"><span class="cch2">${esc(stagesLbl(f))}</span><span class="cch2">${sysLabel(f.system)}</span><span class="cch2 g">${gradeLabel(f)}</span></div>
         <div class="fl-act"><a class="btn btn-line btn-sm ibtn" href="${esc(f.url)}" target="_blank" rel="noopener">${ico(FI.eye, 16)} فتح</a><label class="upd-sw" title="${f.hidden ? "إظهار الملف للطلاب" : "إخفاء الملف عن الطلاب"}"><input type="checkbox" data-a="fhide" data-id="${esc(f.id)}" ${f.hidden ? "" : "checked"}><i></i></label><span class="ia" style="width:auto">${ib("", "fedit", f.id, "edit", "تعديل الملف")}${ib("r", "fdel", f.id, "trash", "حذف الملف")}</span></div></div>`).join("") || `<div class="empty">${ico(FI.doc, 34)}<br>لا توجد ملفات مطابقة</div>`;
     }
   }
@@ -6781,7 +6783,7 @@ async function commentAction(e) {
   } catch (er) { toast("فشلت العملية: " + (er.code || er.message), "err"); }
 }
 const gradeLabel = x => x.grade && x.grade !== "all" ? x.grade : "كل الصفوف";
-const passFilter = x => (!A.cstage || x.stage === A.cstage || x.stage === "all") && (!A.csys || (x.system || "all") === A.csys || (x.system || "all") === "all") && (!A.cgrade || (x.grade || "all") === A.cgrade || (x.grade || "all") === "all");
+const passFilter = x => (!A.cstage || (x.stages?.length ? x.stages.includes(A.cstage) : (x.stage === A.cstage || x.stage === "all"))) && (!A.csys || (x.system || "all") === A.csys || (x.system || "all") === "all") && (!A.cgrade || (x.grade || "all") === A.cgrade || (x.grade || "all") === "all");
 const filterBar = () => `<div class="toolbar cf"><select id="cfs"><option value="">كل المراحل</option>${Object.entries(STAGES).map(([k, v]) => `<option value="${k}" ${A.cstage === k ? "selected" : ""}>${v}</option>`).join("")}</select><select id="cfy"><option value="">كل الأنظمة</option>${Object.entries(SYSTEMS).map(([k, v]) => `<option value="${k}" ${A.csys === k ? "selected" : ""}>${v} فقط</option>`).join("")}</select><select id="cfg"><option value="">كل الصفوف</option>${(GRADES[A.cstage] || []).map(g => `<option ${A.cgrade === g ? "selected" : ""}>${g}</option>`).join("")}</select></div>`;
 function bindFilter(b) {
   $("#cfs", b).onchange = e => { A.cstage = e.target.value; A.cgrade = ""; setTab(A.tab); };
@@ -7056,14 +7058,21 @@ function fileModal(fl) {
     <label class="fl">أو ضع رابط مباشر (Google Drive مثلًا)<input name="url" dir="ltr" placeholder="https://drive.google.com/file/d/..." value="${fl && !fl.storagePath ? esc(fl.url) : ""}"></label>
     <div class="prog" id="pg" hidden><i></i></div>
     <div class="mact"><button class="btn btn-fill" id="sb">حفظ</button><button type="button" class="btn btn-line" data-close>إلغاء</button></div></form>`);
-  bindTarget($("#ff", m), fl);
-  $("#ff", m).addEventListener("submit", async e => {
+  const ff = $("#ff", m); bindTarget(ff, fl);
+  { const st = $('select[name="stage"]', ff), gr = $('select[name="grade"]', ff), sy = $('select[name="system"]', ff), row = st.closest(".row3"), cur = new Set(fl?.stages || []);
+    st.insertAdjacentHTML("beforeend", '<option value="multi">مراحل محددة…</option>');
+    row.insertAdjacentHTML("afterend", `<div class="fl fmx" id="fmx" hidden><span>اختر المراحل اللي يظهر فيها الملف</span><div class="fmx-c">${Object.entries(STAGES).map(([k, l]) => `<label><input type="checkbox" name="stg" value="${k}" ${cur.has(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>`);
+    const box = $("#fmx", ff), sync = () => { const mu = st.value === "multi"; box.hidden = !mu; if (mu) { sy.innerHTML = optHTML(sysOptsFor("all"), sy.value || "all"); gr.innerHTML = optHTML([["all", "كل الصفوف"]], "all"); gr.disabled = true; } else gr.disabled = false; };
+    st.addEventListener("change", sync); if (cur.size > 1 || (cur.size === 1 && fl?.stage === "all")) { st.value = "multi"; sync(); sy.value = fl?.system || "all"; }
+  }
+  ff.addEventListener("submit", async e => {
     e.preventDefault(); showErr(""); const f = new FormData(e.target), title = (f.get("title") || "").trim(), file = f.get("file"), link = (f.get("url") || "").trim();
     if (!title) return showErr("اكتب عنوان الملف");
     const has = file && file.size > 0;
     if (!fl && !has && !link) return showErr("ارفع ملفًا أو ضع رابطًا");
     if (has && file.size > 50 * 1048576) return showErr("الحد الأقصى لحجم الملف 50 ميجا");
-    const data = { title, stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all" };
+    const data = { title, stage: f.get("stage"), system: f.get("system"), grade: f.get("grade") || "all", stages: [] };
+    if (data.stage === "multi") { const sg = f.getAll("stg"); if (sg.length < 1) return showErr("اختر مرحلة واحدة على الأقل"); Object.assign(data, sg.length === 1 ? { stage: sg[0], stages: [] } : { stage: "all", stages: sg, grade: "all" }); }
     $("#sb", m).disabled = true;
     try {
       if (has) {
