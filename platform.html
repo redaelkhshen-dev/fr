@@ -2931,8 +2931,10 @@ html[data-theme=light] .upd-card{background:radial-gradient(260px 160px at 50% 0
 .acard.fhid{opacity:.72}.acard.fhid .fl-top{filter:grayscale(.7)}.fhd{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:800;color:#fff;background:rgba(224,84,106,.92)}.fl-act .upd-sw{margin-inline-start:auto}
 .fmx{margin:6px 0}.fmx-c{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fmx-c label{cursor:pointer}.fmx-c input{position:absolute;opacity:0}.fmx-c span{display:inline-block;padding:9px 18px;border-radius:99px;border:2px solid var(--line);font-weight:700;transition:.2s}.fmx-c input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-text,var(--text))}
 .fmx-g{margin-top:10px}.fmx-g>b{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}.fmx-g .fmx-c span{padding:7px 14px;font-size:.88rem}
-.brdlnk{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:99px;border:1px solid rgba(212,167,58,.45);background:linear-gradient(135deg,rgba(212,167,58,.18),transparent);color:var(--accent-text,#d4a73a);font-weight:700;white-space:nowrap;transition:.2s}.brdlnk:hover{background:linear-gradient(135deg,#f0cf6e,#d4a73a);color:#1b1405;transform:translateY(-1px)}.brdlnk svg{flex:none}
+.brdlnk{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;margin-inline-start:-10px;border-radius:50%;border:1px solid rgba(212,167,58,.45);background:linear-gradient(135deg,rgba(212,167,58,.18),transparent);color:var(--accent-text,#d4a73a);transition:.2s}.brdlnk:hover{background:linear-gradient(135deg,#f0cf6e,#d4a73a);color:#1b1405;transform:translateY(-1px)}.brdlnk svg{flex:none}
 html[data-theme=light] .brdlnk{border-color:#f3a6bf;color:#c92c5f;background:#fff3f6}html[data-theme=light] .brdlnk:hover{background:linear-gradient(135deg,#e5497a,#c92c5f);color:#fff}
+@media(max-width:1100px){.brdlnk{display:none}}
+.hdr-r .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3506,7 +3508,7 @@ const socRow = () => [["wa", LINKS.wa, "واتس اب"], ["fb", LINKS.fb, "في�
 function bindPubNav() { $$("[data-s]").forEach(b => b.onclick = () => { location.hash = "#/"; setTimeout(() => document.getElementById("s-" + b.dataset.s)?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); }); }
 function pubHeader() {
   return `<header class="hdr"><div class="wrap hdr-in">${brand()}
-    <nav class="pnav" aria-label="التنقل"><button data-s="home">الرئيسية</button><button data-s="about">عن المنصة</button><button data-s="why">المميزات</button><button data-s="levels">المراحل</button><button data-s="contact">تواصل</button><a href="#/plans">الباقات</a><a href="#/install">تثبيت التطبيق</a><a class="brdlnk" href="board.html" target="_blank" rel="noopener" title="سبورة مسيو رضا الخشن" aria-label="سبورة مسيو رضا الخشن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21l4-5 4 5M12 16v0"/><path d="m7 11 3-3 3 2 4-4"/></svg><span>السبورة</span></a></nav>
+    <nav class="pnav" aria-label="التنقل"><button data-s="home">الرئيسية</button><button data-s="about">عن المنصة</button><button data-s="why">المميزات</button><button data-s="levels">المراحل</button><button data-s="contact">تواصل</button><a href="#/plans">الباقات</a><a href="#/install">تثبيت التطبيق</a><a class="brdlnk" href="board.html" target="_blank" rel="noopener" title="سبورة مسيو رضا الخشن" aria-label="سبورة مسيو رضا الخشن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21l4-5 4 5M12 16v0"/><path d="m7 11 3-3 3 2 4-4"/></svg></a></nav>
     <div class="hdr-r">${themeBtn()}<a class="btn btn-line btn-sm" href="#/login">تسجيل الدخول</a><a class="btn btn-fill btn-sm" href="#/register">إنشاء حساب ${ARROW}</a></div></div></header>`;
 }
 function authShell(inner, mode) {
