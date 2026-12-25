@@ -33,7 +33,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .dock::-webkit-scrollbar{display:none}
 .tl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:7px 6px 5px;border-radius:13px;font-size:.72rem;font-weight:700;color:var(--fg);transition:.15s;position:relative;white-space:nowrap}
 .tl:hover{background:rgba(212,167,58,.14)}.tl.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1405;box-shadow:0 8px 18px -8px rgba(212,167,58,.8)}
-.tl.rec svg{color:var(--red)}.tl.rec.on{background:var(--red);color:#fff}.tl.rec.on svg{color:#fff}
+.tl[data-t=clr]:hover svg{color:#ff8aa0}.tl.rec svg{color:var(--red)}.tl.rec.on{background:var(--red);color:#fff}.tl.rec.on svg{color:#fff}
 .sep{width:1px;background:var(--line);margin:6px 4px;flex:none}
 /* لوحة الخصائص */
 .props{position:fixed;inset-inline-start:10px;top:84px;width:62px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 6px;z-index:15}
@@ -339,12 +339,14 @@ sbar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.
 function placeSbar(){const o=selObj();if(!o||drag||cur){sbar.style.display='none';return}const b=bounds(o),p=w2s((b.x0+b.x1)/2,b.y0);sbar.style.display='flex';
   const w=sbar.offsetWidth||130;sbar.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';sbar.style.top=Math.max(70,p.y-56)+'px'}
 /* ===== الدوك والخصائص ===== */
-const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['rec','تسجيل','rec']];
+const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['rec','تسجيل','rec']];
 $('#dock').innerHTML=TOOLS.map(t=>t==='|'?'<span class="sep"></span>':`<button class="tl ${t[0]==='rec'?'rec':''}" data-t="${t[0]}" id="t_${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='shp'){if(st.tool==='shp')return togglePop('pShape',b);setTool('shp');return togglePop('pShape',b)}
-  if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='rec')return recBtn(b);
+  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='rec')return recBtn(b);
   setTool(t)});
+function clearAll(){hidePops();closeText();const keep=P().objs.filter(o=>o.lock);if(P().objs.length===keep.length){toast('الصفحة فاضية');return}
+  if(!confirm('مسح كل المحتوى في هذه الصفحة؟ (يمكنك التراجع بعدها)'))return;st.sel=null;commit(keep);toast('تم مسح الصفحة — للتراجع اضغط ↩')}
 function setTool(t){closeText();st.tool=t;if(t!=='sel')st.sel=null;cv.style.cursor=t==='hand'?'grab':t==='txt'?'text':t==='er'?'none':t==='las'?'none':'crosshair';updUI();need()}
 $('#cols').innerHTML=PAL.map(c=>`<button class="cl" data-c="${c}" style="background:${c}"></button>`).join('')+'<span class="cl cu"><input type="color" id="cc" value="#111111"></span>';
 $('#cols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setColor(b.dataset.c)});
