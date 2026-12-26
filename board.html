@@ -635,7 +635,7 @@ function finishRec(){rc.on=false;cancelAnimationFrame(rc.raf);cancelAnimationFra
  c.addEventListener('pointermove',e=>{if(!d)return;c.style.insetInlineEnd='auto';c.style.bottom='auto';c.style.left=Math.max(0,Math.min(innerWidth-c.offsetWidth,e.clientX-d.dx))+'px';c.style.top=Math.max(0,Math.min(innerHeight-c.offsetHeight,e.clientY-d.dy))+'px'});
  c.addEventListener('pointerup',()=>d=null)}
 /* ===== اختصارات ===== */
-addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;const k=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():/^Digit\d$/.test(e.code)?e.code.slice(5):e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
   if(ctrl&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(ctrl&&k==='y'){e.preventDefault();redo();return}
   if(ctrl&&k==='a'){e.preventDefault();selAll();return}
   if(ctrl&&k==='c'){if(copySel())toast('تم النسخ');return}
