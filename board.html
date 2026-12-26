@@ -320,6 +320,8 @@ cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);const sp=pos(e);pointers.set(e.pointerId,{...sp,type:e.pointerType});lastMouse=sp;hidePops();
   if(pointers.size===2){cancelCur();const [a,b]=[...pointers.values()];gest={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,v:{...st.view}};return}
   if(pointers.size>2)return;
+  if(st.tool==='hand'&&e.button===0&&!space){const w0=s2w(sp.x,sp.y),o0=[...P().objs].reverse().find(o=>!o.lock&&hit(o,w0.x,w0.y,6/st.view.s));
+    if(o0){st.sel=null;drag={k:'move',o:o0,mx:w0.x,my:w0.y,moved:false};baseEx=new Set([o0.id]);dirty=true;cv.style.cursor='grabbing';need();return}}
   if(e.button===1||space||st.tool==='hand'||e.button===2){drag={k:'pan',sx:sp.x,sy:sp.y,v:{...st.view}};cv.style.cursor='grabbing';return}
   const w=s2w(sp.x,sp.y);
   switch(st.tool){
