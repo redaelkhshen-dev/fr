@@ -318,7 +318,10 @@ function copySel(){const a=selObjs().filter(o=>!o.lock);if(!a.length)return fals
 function pasteClip(){if(!clip.length)return;clip.n=(clip.n||0)+1;const off=26*clip.n/st.view.s;
   const nw=clip.map(o=>{const n=tf(cloneO(o),0,0,1,off,off);n.id=nid();if(n.t==='stk')n._born=performance.now();return n});
   commit([...P().objs,...nw]);if(st.tool!=='sel')setTool('sel');setMs(new Set(nw.map(o=>o.id)));need()}
-function delSel(){const a=selObjs().filter(o=>!o.lock);if(!a.length)return false;const ids=new Set(a.map(o=>o.id));(st.sel=null,st.ms=null);commit(P().objs.filter(o=>!ids.has(o.id)));return true}
+let mouseXY=null;addEventListener('pointermove',e=>{mouseXY=e.target===cv?{x:e.clientX,y:e.clientY}:null},{passive:true});
+function delSel(){let a=selObjs().filter(o=>!o.lock);
+  if(!a.length&&mouseXY){const w=s2w(mouseXY.x,mouseXY.y),o=[...P().objs].reverse().find(o=>!o.lock&&hit(o,w.x,w.y,8/st.view.s));if(o)a=[o]}
+  if(!a.length)return false;const ids=new Set(a.map(o=>o.id));(st.sel=null,st.ms=null);commit(P().objs.filter(o=>!ids.has(o.id)));return true}
 function selAll(){const ids=P().objs.filter(o=>!o.lock).map(o=>o.id);if(!ids.length){toast('الصفحة فاضية');return}if(st.tool!=='sel')setTool('sel');setMs(new Set(ids));need()}
 const selObj=()=>st.sel&&P().objs.find(o=>o.id===st.sel)||null;
 /* ===== تحويلات ===== */
