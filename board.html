@@ -80,6 +80,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #cam{position:fixed;width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);z-index:18;bottom:96px;inset-inline-end:16px;background:#000;transform:scaleX(-1);touch-action:none;cursor:grab;box-shadow:0 10px 30px rgba(0,0,0,.6)}#cam[hidden]{display:none}
 /* مودال */
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50;padding:14px;backdrop-filter:blur(4px)}.mod.show{display:grid}
+.kbd{display:inline-block;min-width:26px;padding:3px 8px;margin:0 2px;border-radius:7px;border:1px solid rgba(212,167,58,.5);border-bottom-width:2px;background:rgba(255,255,255,.07);font:700 .78rem/1.2 var(--fb);text-align:center;direction:ltr}.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:.92rem}.mc h4.kh{margin:14px 0 2px;color:var(--gold2);font-size:.85rem}.kwide{width:min(620px,100%)!important}
 .mc{width:min(520px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:20px;animation:pp .2s both}.mc h2{margin:0 0 12px;font-size:1.2rem}
 .mc video{width:100%;border-radius:12px;background:#000;max-height:46vh}
 .hint{color:var(--muted);font-size:.8rem;margin:6px 0}
@@ -116,7 +117,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div class="g fsg hide-m" title="نوع الخط"><button class="ib ffb" id="ffB" title="نوع الخط">Cairo</button><button class="ib" id="bdB" title="عريض (Bold)"><b>B</b></button><button class="ib" id="itB" title="مائل (Italic)"><i>I</i></button></div>
   <div class="g fsg hide-m" title="حجم الخط"><button class="ib" id="fsM" title="تصغير الخط">A<sup>−</sup></button><input type="number" id="fsV" min="8" max="200" value="28"><button class="ib" id="fsP" title="تكبير الخط">A<sup>+</sup></button></div>
   <div class="g"><button class="ib" id="zOut">−</button><span class="zm" id="zl">100%</span><button class="ib" id="zIn">+</button><button class="ib hide-m" id="zFit" title="ملاءمة"></button></div>
-  <div class="g"><button class="ib lbl" id="bBg" title="خلفية السبورة"></button><button class="ib hide-m" id="bFs" title="ملء الشاشة"></button><button class="ib hide-m" id="bNew" title="سبورة جديدة"></button></div>
+  <div class="g"><button class="ib lbl" id="bBg" title="خلفية السبورة"></button><button class="ib lbl hide-m" id="bKeys" title="اختصارات الكيبورد (؟)"></button><button class="ib hide-m" id="bFs" title="ملء الشاشة"></button><button class="ib hide-m" id="bNew" title="سبورة جديدة"></button></div>
 </header>
 
 <div class="recbar glass" id="recbar"><span class="dot"></span><b id="rt">00:00</b><span class="meter"><i id="mt"></i></span><button class="ib" id="rPause" title="إيقاف مؤقت"></button><button class="btn red" id="rStop" style="padding:8px 16px">إنهاء</button></div>
@@ -145,7 +146,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* ===== أيقونات ===== */
-const I={
+const I={kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
  sel:'<path d="m4 4 7 17 2.5-7.5L21 11z"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
  er:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
@@ -487,6 +488,13 @@ $('#pAdd').onclick=()=>{P().view={...st.view};const np=addPage();np.view={x:-40,
 $('#pDel').onclick=()=>{if(st.pages.length<2){P().objs=[];P().undo=[];P().redo=[];dirty=true;need();return}if(!confirm('حذف هذه الصفحة؟'))return;st.pages.splice(st.pi,1);st.pi=Math.min(st.pi,st.pages.length-1);st.view={...P().view};dirty=true;need();saveSoon()};
 $('#zIn').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,st.view.s*1.25);$('#zOut').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,st.view.s/1.25);
 $('#zl').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1);$('#zFit').onclick=fitView;
+function showKeys(){const K=(a)=>a.map(x=>`<span class="kbd">${x}</span>`).join('+');
+  const G=[['التحديد والتعديل',[[['Ctrl','A'],'تحديد الكل'],[['Shift','Click'],'إضافة/إزالة عنصر من التحديد'],[['Ctrl','C'],'نسخ'],[['Ctrl','X'],'قص'],[['Ctrl','V'],'لصق (عناصر أو نص أو صورة)'],[['Ctrl','D'],'تكرار'],[['Delete'],'حذف المحدد'],[['Esc'],'إلغاء التحديد / إغلاق القوائم']]],
+   ['التراجع والحفظ',[[['Ctrl','Z'],'تراجع'],[['Ctrl','Y'],'إعادة (أو Ctrl+Shift+Z)'],[['Ctrl','S'],'حفظ / تصدير']]],
+   ['الأدوات',[[['V'],'تحديد'],[['P'],'قلم'],[['H'],'ماركر'],[['E'],'ممحاة'],[['S'],'أشكال'],[['T'],'نص'],[['L'],'ليزر']]],
+   ['العرض والتنقل',[[['+'],'تكبير'],[['-'],'تصغير'],[['Ctrl','0'],'ملاءمة العرض'],[['Space','سحب'],'تحريك السبورة'],[['←'],'الصفحة التالية'],[['→'],'الصفحة السابقة'],[['?'],'عرض هذه القائمة']]]];
+  openMod('<h2>⌨ اختصارات الكيبورد</h2>'+G.map(g=>`<h4 class="kh">${g[0]}</h4>`+g[1].map(r=>`<div class="krow"><span>${r[1]}</span><span style="direction:ltr;white-space:nowrap">${K(r[0])}</span></div>`).join('')).join('')+'<div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn fill" onclick="closeMod()">إغلاق</button></div>');$('#mc').classList.add('kwide')}
+$('#bKeys').innerHTML=ic('kb')+'<span>الاختصارات</span>';$('#bKeys').onclick=showKeys;
 $('#bFs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 $('#bNew').onclick=()=>{if(!confirm('بدء سبورة جديدة؟ سيتم مسح كل الصفحات الحالية.'))return;st.pages=[newPage()];st.pi=0;st.view={x:-40,y:-60,s:1};st.imgs={};for(const k in imgCache)delete imgCache[k];$('#welcome').style.display='';dirty=true;need();saveSoon()};
 function fitView(){const p=P();let b=null;for(const o of p.objs){const q=bounds(o);b=b?{x0:Math.min(b.x0,q.x0),y0:Math.min(b.y0,q.y0),x1:Math.max(b.x1,q.x1),y1:Math.max(b.y1,q.y1)}:{...q}}
@@ -577,7 +585,7 @@ async function doExport(){P().view={...st.view};const pages=ex.fmt==='pdf'||ex.s
   toast('تم الحفظ ✓')}
 /* ===== المودال ===== */
 function openMod(h){$('#mc').innerHTML=h;$('#mod').classList.add('show')}
-function closeMod(){$('#mod').classList.remove('show');const v=$('#mc video');if(v){v.pause();URL.revokeObjectURL(v.src)}$('#mc').innerHTML=''}
+function closeMod(){$('#mc').classList.remove('kwide');$('#mod').classList.remove('show');const v=$('#mc video');if(v){v.pause();URL.revokeObjectURL(v.src)}$('#mc').innerHTML=''}
 $('#mod').addEventListener('pointerdown',e=>{if(e.target.id==='mod')closeMod()});
 /* ===== التسجيل ===== */
 const rc={on:false,mic:true,cam:false,q:720,rec:null,chunks:[],t0:0,acc:0,paused:false,stream:null,ms:null,cs:null,rcv:null,raf:0,aud:null};
@@ -636,6 +644,7 @@ addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==
   if(k==='delete'||k==='backspace'){delSel();return}
   const m={v:'sel',p:'pen',h:'hl',e:'er',t:'txt',l:'las',s:'shp'}[k];if(m&&!ctrl){setTool(m);return}
   if(k==='+'||k==='=')zoomAt(innerWidth/2,innerHeight/2,st.view.s*1.2);if(k==='-')zoomAt(innerWidth/2,innerHeight/2,st.view.s/1.2);
+  if(e.key==='?'||e.key==='؟'){showKeys();return}
   if(k==='arrowright')goPage(st.pi-1);if(k==='arrowleft')goPage(st.pi+1);if(k==='escape'){hidePops();closeMod();(st.sel=null,st.ms=null);need()}});
 addEventListener('keyup',e=>{if(e.key===' '){space=false;cv.style.cursor=''}});
 addEventListener('resize',()=>{dpr=Math.max(1,Math.min(2,devicePixelRatio||1));resize()});
