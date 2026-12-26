@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0a07">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;700&family=Almarai:wght@400;700&family=Amiri:wght@400;700&family=Reem+Kufi:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Lemonada:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0a07;--panel:rgba(22,19,12,.94);--line:rgba(212,167,58,.28);--gold:#d4a73a;--gold2:#f0cf6e;--fg:#f4efe2;--muted:#a99f86;--red:#e0546a;--green:#3fb67f;--r:16px;--fb:"Cairo","Tajawal",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -27,6 +27,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ib:hover{background:rgba(212,167,58,.14)}.ib:active{transform:scale(.94)}.ib[disabled]{opacity:.35;pointer-events:none}.ib.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1405}
 .ib.lbl{display:flex;grid-auto-flow:column;gap:6px;font-weight:700;font-size:.86rem}
 .pg{font-weight:800;font-size:.86rem;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.ffb{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem!important}.fsg .ib.on{background:rgba(212,167,58,.28);color:var(--gold2)}#pFont{width:230px;max-height:60vh;overflow:auto}#pFont .fo{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 10px;border-radius:10px;font-size:1.05rem;border:1px solid transparent;color:var(--fg);background:none;cursor:pointer}#pFont .fo:hover{background:rgba(212,167,58,.12)}#pFont .fo.on{border-color:var(--gold);background:rgba(212,167,58,.2)}#pFont .fo small{font-size:.7rem;color:var(--muted);font-family:var(--fb)}
 .fsg .ib{width:auto;min-width:34px;padding:0 8px;font-weight:800;font-size:1rem}.fsg sup{font-size:.7rem;margin-inline-start:1px}.fsg input{width:46px;height:30px;text-align:center;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);font:700 .85rem var(--fb);-moz-appearance:textfield}.fsg input::-webkit-inner-spin-button{display:none}.fsg input:focus{outline:1px solid var(--gold)}
 .zm{font-size:.78rem;min-width:46px;font-weight:700;color:var(--muted)}
 /* الدوك السفلي */
@@ -110,6 +111,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div class="brand"><img src="teacher.jpg" alt=""><div><b>سبورة مسيو رضا الخشن</b><small>M. Reda Elkhshen</small></div></div>
   <div class="g"><button class="ib" id="bUndo" title="تراجع (Ctrl+Z)"></button><button class="ib" id="bRedo" title="إعادة (Ctrl+Y)"></button></div>
   <div class="g"><button class="ib" id="pPrev" title="الصفحة السابقة"></button><span class="pg" id="pgl">1 / 1</span><button class="ib" id="pNext" title="الصفحة التالية"></button><button class="ib" id="pAdd" title="صفحة جديدة"></button><button class="ib hide-m" id="pDel" title="حذف الصفحة"></button></div>
+  <div class="g fsg hide-m" title="نوع الخط"><button class="ib ffb" id="ffB" title="نوع الخط">Cairo</button><button class="ib" id="bdB" title="عريض (Bold)"><b>B</b></button><button class="ib" id="itB" title="مائل (Italic)"><i>I</i></button></div>
   <div class="g fsg hide-m" title="حجم الخط"><button class="ib" id="fsM" title="تصغير الخط">A<sup>−</sup></button><input type="number" id="fsV" min="8" max="200" value="28"><button class="ib" id="fsP" title="تكبير الخط">A<sup>+</sup></button></div>
   <div class="g"><button class="ib" id="zOut">−</button><span class="zm" id="zl">100%</span><button class="ib" id="zIn">+</button><button class="ib hide-m" id="zFit" title="ملاءمة"></button></div>
   <div class="g"><button class="ib lbl" id="bBg" title="خلفية السبورة"></button><button class="ib hide-m" id="bFs" title="ملء الشاشة"></button><button class="ib hide-m" id="bNew" title="سبورة جديدة"></button></div>
@@ -129,6 +131,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <button class="rst rst-top glass" data-show="top" title="إظهار القائمة العليا"></button><button class="rst rst-dock glass" data-show="dock" title="إظهار القائمة السفلية"></button><button class="rst rst-props glass" data-show="props" title="إظهار الألوان"></button>
 
 <div class="pop glass" id="pShape"></div>
+<div class="pop glass" id="pFont"></div>
 <div class="pop glass" id="pBg"></div>
 <div class="pop glass" id="pFile"></div>
 <div class="pop glass" id="pRec"></div>
@@ -171,7 +174,7 @@ let dpr=Math.max(1,Math.min(2,devicePixelRatio||1));
 const BGS={white:{n:'أبيض',c:'#ffffff'},cream:{n:'كريمي',c:'#fbf6e8'},black:{n:'أسود',c:'#14161b',d:1},green:{n:'سبورة خضراء',c:'#1f4d3a',d:1},blue:{n:'أزرق ليلي',c:'#14233f',d:1},grid:{n:'مربعات',c:'#ffffff',grid:1},lines:{n:'سطور',c:'#ffffff',lines:1},dots:{n:'نقاط',c:'#ffffff',dots:1},gridd:{n:'مربعات داكن',c:'#1f4d3a',grid:1,d:1}};
 const PAL=['#111111','#ffffff','#e0303f','#f08a1c','#f5c518','#2fa866','#1f78d1','#7b4fd6','#e25aa6','#8a6a3f'];
 const SIZES=[2,4,8,14];
-const st={tool:'pen',shape:'line',color:'#111111',size:4,fill:false,pi:0,view:{x:0,y:0,s:1},sel:null,stamp:'ok',fs:28,pages:[],imgs:{}};
+const st={tool:'pen',shape:'line',color:'#111111',size:4,fill:false,pi:0,view:{x:0,y:0,s:1},sel:null,stamp:'ok',fs:28,ff:'Cairo',bd:true,it:false,pages:[],imgs:{}};
 let uid=1;const nid=()=>'o'+(uid++)+Math.random().toString(36).slice(2,5);
 const newPage=(bg)=>({bg:bg||'white',objs:[],undo:[],redo:[],view:{x:-40,y:-60,s:1}});
 st.pages.push(newPage());
@@ -199,10 +202,13 @@ const imgCache={};
 function getImg(id){let e=imgCache[id];if(e)return e.img.complete&&e.img.naturalWidth?e.img:null;
   const m=st.imgs[id];if(!m)return null;const img=new Image();img.onload=()=>{dirty=true;need()};img.src=m.url;imgCache[id]={img};return null}
 const hasAr=s=>/[\u0600-\u06FF]/.test(s);
-function layout(o){if(o._l&&o._l.k===o.s+'|'+o.z)return o._l;
-  const m=document.createElement('canvas').getContext('2d');m.font=`700 ${o.z}px Cairo,Tajawal,sans-serif`;
+const FONTS=[['Cairo','كايرو'],['Tajawal','تجوال'],['Almarai','المراعي'],['Amiri','أميري (نسخ)'],['Noto Naskh Arabic','نسخ'],['Reem Kufi','ريم كوفي'],['Aref Ruqaa','عارف رقعة'],['Lemonada','ليمونادا (مرح)'],['Comic Neue','Comic (مرح)'],['Arial','Arial'],['Times New Roman','Times'],['Courier New','Courier']];
+const fontStr=(o,z)=>`${o.i?'italic ':''}${o.b===false?400:700} ${z??o.z}px "${o.f||'Cairo'}",Cairo,Tajawal,sans-serif`;
+const lkey=o=>o.s+'|'+o.z+'|'+(o.f||'')+(o.b===false)+(o.i?1:0);
+function layout(o){if(o._l&&o._l.k===lkey(o))return o._l;
+  const m=document.createElement('canvas').getContext('2d');m.font=fontStr(o);
   const lines=o.s.split('\n'),rtl=hasAr(o.s),lh=o.z*1.4;let w=0;lines.forEach(l=>{w=Math.max(w,m.measureText(l).width)});
-  return o._l={k:o.s+'|'+o.z,lines,rtl,lh,w:Math.max(w,10),h:lines.length*lh}}
+  return o._l={k:lkey(o),lines,rtl,lh,w:Math.max(w,10),h:lines.length*lh}}
 const STK={ok:{v:1},no:{v:1},bravo:{w:'برافو',a:'#e0a100',b:'#b87800'},great:{w:'هايل',a:'#22a85a',b:'#13783c'},
  super:{w:'ممتاز',a:'#2f7de1',b:'#1b57ad'},again:{w:'حاول تاني',a:'#e5603a',b:'#b23c1a'},
  clap:{e:'👏'},star:{e:'⭐'},up:{e:'👍'},party:{e:'🎉'},fire:{e:'🔥'},h100:{e:'💯'},smile:{e:'😊'},heart:{e:'❤️'},trophy:{e:'🏆'},medal:{e:'🥇'},think:{e:'🤔'},wow:{e:'🤩'}};
@@ -259,7 +265,7 @@ function drawObj(c,o,sc){
      else if(o.t==='tri'){c.moveTo(x+w/2,y);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath()}
      else{const cx=x+w/2,cy=y+h/2;for(let i=0;i<10;i++){const r=i%2?.45:1,a=-Math.PI/2+i*Math.PI/5,px=cx+Math.cos(a)*r*w/2,py=cy+Math.sin(a)*r*h/2;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
      if(o.f){c.globalAlpha=.25;c.fill();c.globalAlpha=1}c.stroke();break}
-   case 'txt':{const L=layout(o);c.font=`700 ${o.z}px Cairo,Tajawal,sans-serif`;c.textBaseline='top';c.direction=L.rtl?'rtl':'ltr';c.textAlign=L.rtl?'right':'left';
+   case 'txt':{const L=layout(o);c.font=fontStr(o);c.textBaseline='top';c.direction=L.rtl?'rtl':'ltr';c.textAlign=L.rtl?'right':'left';
      L.lines.forEach((l,i)=>c.fillText(l,L.rtl?o.x+L.w:o.x,o.y+i*L.lh));break}
    case 'stk':{drawStk(c,o);break}
    case 'img':{const im=getImg(o.iid);if(im)c.drawImage(im,o.x,o.y,o.w,o.h);else{c.fillStyle='rgba(128,128,128,.2)';c.fillRect(o.x,o.y,o.w,o.h)}break}
@@ -385,7 +391,17 @@ function setFs(v){v=Math.round(Math.max(8,Math.min(200,+v||st.fs)));st.fs=v;
   if(te.style.display==='block'){te.dataset.z=v;te.style.fontSize=v*st.view.s+'px'}
   else{const o=selObj();if(o&&o.t==='txt'&&Math.round(o.z)!==v){const n={...o,z:v};delete n._b;delete n._l;commit(P().objs.map(q=>q.id===o.id?n:q))}}
   syncFs()}
-function syncFs(){const o=selObj(),i=$('#fsV');if(document.activeElement===i)return;i.value=te.style.display==='block'?Math.round(+te.dataset.z):(o&&o.t==='txt')?Math.round(o.z):st.fs}
+function syncFs(){const a=txtAttr();$('#ffB').textContent=FONTS.find(f=>f[0]===a.f)?.[1].replace(/ \(.*\)/,'')||a.f;$('#ffB').style.fontFamily=`'${a.f}',Cairo,sans-serif`;$('#bdB').classList.toggle('on',a.b);$('#itB').classList.toggle('on',a.i);const o=selObj(),i=$('#fsV');if(document.activeElement===i)return;i.value=te.style.display==='block'?Math.round(+te.dataset.z):(o&&o.t==='txt')?Math.round(o.z):st.fs}
+function txtAttr(){const o=selObj();if(te.style.display==='block')return{f:te.dataset.f,b:te.dataset.b!=='0',i:te.dataset.i==='1'};if(o&&o.t==='txt')return{f:o.f||'Cairo',b:o.b!==false,i:!!o.i};return{f:st.ff,b:st.bd,i:st.it}}
+function setTxt(pt){if('f'in pt)st.ff=pt.f;if('b'in pt)st.bd=pt.b;if('i'in pt)st.it=pt.i;
+  if(pt.f)document.fonts&&document.fonts.load(`700 20px "${pt.f}"`).then(()=>{P().objs.forEach(o=>{delete o._l;delete o._b});dirty=true;need()}).catch(()=>{});
+  if(te.style.display==='block'){if('f'in pt)te.dataset.f=pt.f;if('b'in pt)te.dataset.b=pt.b?'1':'0';if('i'in pt)te.dataset.i=pt.i?'1':'0';applyTe()}
+  else{const o=selObj();if(o&&o.t==='txt'){const n={...o};if('f'in pt)n.f=pt.f;if('b'in pt)n.b=pt.b;if('i'in pt)n.i=pt.i;delete n._b;delete n._l;commit(P().objs.map(q=>q.id===o.id?n:q))}}
+  syncFs()}
+function applyTe(){te.style.fontFamily=`"${te.dataset.f}",Cairo,Tajawal,sans-serif`;te.style.fontWeight=te.dataset.b==='0'?400:700;te.style.fontStyle=te.dataset.i==='1'?'italic':'normal'}
+$('#ffB').onclick=e=>togglePop('pFont',e.currentTarget);
+$('#bdB').onclick=()=>setTxt({b:!txtAttr().b});$('#itB').onclick=()=>setTxt({i:!txtAttr().i});
+$$('#ffB,#bdB,#itB').forEach(b=>b.addEventListener('mousedown',e=>e.preventDefault()));
 const fsStep=v=>v<60?4:v<120?8:12;
 const fsCur=()=>{const o=selObj();return te.style.display==='block'?+te.dataset.z:(o&&o.t==='txt')?o.z:st.fs};
 $('#fsM').onclick=()=>{const c=Math.round(fsCur());setFs(c-fsStep(c-1))};$('#fsP').onclick=()=>{const c=Math.round(fsCur());setFs(c+fsStep(c))};
@@ -397,9 +413,9 @@ cv.addEventListener('dblclick',e=>{if(st.tool!=='sel')return;const sp=pos(e),w=s
 const te=$('#te');let teObj=null,tePos=null;
 function openText(w,o){closeText();teObj=o||null;tePos=o?{x:o.x,y:o.y}:{x:w.x,y:w.y};const z=o?o.z:st.fs;
   const sp=w2s(tePos.x,tePos.y);te.style.cssText=`display:block;left:${sp.x}px;top:${sp.y}px;font-size:${z*st.view.s}px;color:${o?o.c:st.color};font-weight:700`;
-  te.textContent=o?o.s:'';te.dataset.z=z;te.dataset.c=o?o.c:st.color;if(o){baseEx=new Set([o.id]);dirty=true;need()}setTimeout(()=>{te.focus();const r=document.createRange();r.selectNodeContents(te);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)},0)}
+  te.dataset.f=o?(o.f||'Cairo'):st.ff;te.dataset.b=(o?o.b!==false:st.bd)?'1':'0';te.dataset.i=(o?!!o.i:st.it)?'1':'0';applyTe();te.textContent=o?o.s:'';te.dataset.z=z;te.dataset.c=o?o.c:st.color;if(o){baseEx=new Set([o.id]);dirty=true;need()}setTimeout(()=>{te.focus();const r=document.createRange();r.selectNodeContents(te);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)},0)}
 function closeText(){if(te.style.display!=='block')return;const s=te.innerText.replace(/\n+$/,'');te.style.display='none';const z=+te.dataset.z,c=te.dataset.c,o=teObj;teObj=null;baseEx=null;
-  if(s.trim()){const n={t:'txt',id:o?o.id:nid(),x:tePos.x,y:tePos.y,s,z,c};commit(o?P().objs.map(q=>q.id===o.id?n:q):[...P().objs,n])}
+  if(s.trim()){const n={t:'txt',id:o?o.id:nid(),x:tePos.x,y:tePos.y,s,z,c,f:te.dataset.f,b:te.dataset.b!=='0',i:te.dataset.i==='1'};commit(o?P().objs.map(q=>q.id===o.id?n:q):[...P().objs,n])}
   else if(o){commit(P().objs.filter(q=>q.id!==o.id))}dirty=true;need()}
 te.addEventListener('blur',closeText);te.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')te.blur()});
 /* ===== شريط المحدد ===== */
@@ -467,11 +483,14 @@ function hidePops(){$$('.pop').forEach(p=>p.classList.remove('show'))}
 function togglePop(id,anchor){const p=$('#'+id),was=p.classList.contains('show');hidePops();if(was)return;buildPop(id);p.classList.add('show');
   const r=anchor.getBoundingClientRect();const w=p.offsetWidth,h=p.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));
   const y=anchor.closest('.dock')?r.top-h-10:r.bottom+8;p.style.left=x+'px';p.style.top=Math.max(8,y)+'px'}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,.dock,#bBg'))hidePops()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,.dock,#bBg,#ffB'))hidePops()});
 function buildPop(id){
   if(id==='pShape'){const S=[['line','خط'],['arrow','سهم'],['dbl','سهم مزدوج'],['rect','مستطيل'],['ell','دائرة'],['tri','مثلث'],['star','نجمة']];
     $('#pShape').innerHTML='<h4>الأشكال</h4><div class="grid">'+S.map(s=>`<button class="gb ${st.shape===s[0]?'on':''}" data-sh="${s[0]}">${ic(s[0])}${s[1]}</button>`).join('')+'</div><h4 style="margin-top:10px">ملصقات وإيموشن</h4><div class="stkg">'+Object.keys(STK).map(k=>`<button class="sk ${st.tool==='stk'&&st.stamp===k?'on':''}" data-sk="${k}" title="${STK[k].w||''}">${stkPrev(k)}</button>`).join('')+'</div><div class="hint">اضغط على السبورة لوضع الملصق · الحجم من شريط السُمك · حرّكه بأداة التحديد</div>';
     $('#pShape').onclick=e=>{const b=e.target.closest('[data-sh]');if(b){st.shape=b.dataset.sh;setTool('shp');hidePops();return}const k=e.target.closest('[data-sk]');if(k){st.stamp=k.dataset.sk;setTool('stk');hidePops()}}}
+  if(id==='pFont'){const cur=txtAttr().f;$('#pFont').innerHTML='<h4>نوع الخط</h4>'+FONTS.map(f=>`<button class="fo ${cur===f[0]?'on':''}" data-ff="${f[0]}" style="font-family:'${f[0]}',Cairo,sans-serif"><span>${f[0]==='Cairo'||/[a-z]/i.test(f[1])?'Bonjour مرحبا':'مرحبا Bonjour'}</span><small>${f[1]}</small></button>`).join('');
+    $('#pFont').onmousedown=e=>e.preventDefault();
+    $('#pFont').onclick=e=>{const b=e.target.closest('[data-ff]');if(b){setTxt({f:b.dataset.ff});hidePops()}}}
   if(id==='pBg'){$('#pBg').innerHTML='<h4>خلفية الصفحة</h4><div class="grid">'+Object.entries(BGS).map(([k,v])=>`<button class="gb ${P().bg===k?'on':''}" data-bg="${k}"><i class="bgp" style="background:${v.c}${v.grid||v.lines?`;background-image:${v.lines?'linear-gradient(transparent 22px,rgba(90,110,170,.45) 23px)':'linear-gradient(rgba(90,110,170,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(90,110,170,.4) 1px,transparent 1px)'};background-size:${v.lines?'100% 24px':'12px 12px'}`:v.dots?';background-image:radial-gradient(rgba(90,110,170,.7) 1.4px,transparent 1.5px);background-size:12px 12px':''}"></i>${v.n}</button>`).join('')+'</div>';
     $('#pBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;const k=b.dataset.bg;P().bg=k;
       if(BGS[k].d&&st.color==='#111111')st.color='#ffffff';else if(!BGS[k].d&&st.color==='#ffffff')st.color='#111111';
@@ -509,7 +528,8 @@ addEventListener('paste',e=>{if(te.style.display==='block')return;const fs=[...(
 function pageRegion(p){let b=null;for(const o of p.objs){const q=bounds(o);b=b?{x0:Math.min(b.x0,q.x0),y0:Math.min(b.y0,q.y0),x1:Math.max(b.x1,q.x1),y1:Math.max(b.y1,q.y1)}:{...q}}
   const lock=p.objs.some(o=>o.lock);if(!b){const v=p===P()?st.view:p.view;return{x0:v.x,y0:v.y,x1:v.x+innerWidth/v.s,y1:v.y+innerHeight/v.s}}
   const pad=lock?0:40;return{x0:b.x0-pad,y0:b.y0-pad,x1:b.x1+pad,y1:b.y1+pad}}
-async function ensureImgs(p){await Promise.all(p.objs.filter(o=>o.t==='img').map(o=>new Promise(r=>{const e=imgCache[o.iid];if(e&&e.img.complete&&e.img.naturalWidth)return r();const m=st.imgs[o.iid];if(!m)return r();const img=new Image();img.onload=img.onerror=()=>{imgCache[o.iid]={img};r()};img.src=m.url})))}
+async function ensureImgs(p){try{await Promise.all([...new Set(p.objs.filter(o=>o.t==='txt').map(o=>o.f||'Cairo'))].flatMap(f=>[document.fonts.load(`700 20px "${f}"`),document.fonts.load(`400 20px "${f}"`),document.fonts.load(`italic 700 20px "${f}"`)]));p.objs.forEach(o=>{delete o._l;delete o._b})}catch(e){}
+  await Promise.all(p.objs.filter(o=>o.t==='img').map(o=>new Promise(r=>{const e=imgCache[o.iid];if(e&&e.img.complete&&e.img.naturalWidth)return r();const m=st.imgs[o.iid];if(!m)return r();const img=new Image();img.onload=img.onerror=()=>{imgCache[o.iid]={img};r()};img.src=m.url})))}
 async function renderPage(p,scale){await ensureImgs(p);const R=pageRegion(p),w=R.x1-R.x0,h=R.y1-R.y0;let k=scale;const mx=8192,ma=36e6;k=Math.min(k,mx/w,mx/h,Math.sqrt(ma/(w*h)));
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.setTransform(k,0,0,k,-R.x0*k,-R.y0*k);
   bgDraw(x,p.bg,R.x0,R.y0,R.x1,R.y1,k);for(const o of p.objs)drawObj(x,o,k);return c}
