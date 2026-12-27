@@ -2967,6 +2967,9 @@ const EMAIL_DOMAIN = "students.reda-fr.app";
 /* ================================================================================== */
 
 const MNI = { cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.500A3 3 0 0 0 7 10.500M17 6h3v1.500a3 3 0 0 1-3 3M12 14v4M8.500 20h7"/>', v: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.500 5 2.500-5 2.500z"/>', f: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>', g: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9v6"/>' };
+// فتح/تحميل ملفات مخزّنة كـ data: (مثل صفحات السبورة المرسلة) — المتصفح يمنع فتحها مباشرة فنحوّلها لرابط مؤقت
+const openData = async (href, dl, name) => { try { const b = await (await fetch(href)).blob(), u = URL.createObjectURL(b); if (dl) { const a = document.createElement("a"); a.href = u; a.download = name || ("file." + ((b.type.split("/")[1] || "bin").replace("jpeg", "jpg"))); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); } else window.open(u, "_blank"); } catch {} };
+document.addEventListener("click", e => { const a = e.target.closest?.('a[href^="data:"]'); if (!a) return; e.preventDefault(); openData(a.getAttribute("href"), a.hasAttribute("download"), a.getAttribute("download")); });
 const STAGES = { primary: "الابتدائية", prep: "الإعدادية", secondary: "الثانوية" };
 const SYSTEMS = { gov: "حكومي", lang: "لغات", intl: "لغات إنترناشونال", natl: "لغات ناشيونال" };
 const GRADES = {
@@ -4196,7 +4199,7 @@ const fileCard = x => { const t = extTone(x.ext), v = fileView(x);
     <div class="xchips">${x.size ? fchip("dl", `<bdi dir="ltr">${esc(fmtSize(x.size))}</bdi>`) : ""}${x.createdAt?.toDate ? fchip("cal", esc(fmtDate(x.createdAt))) : ""}</div>
     <div class="fcd-act">${v ? `<button type="button" class="btn btn-line ibtn" data-fv="${esc(x.id)}">${ico(FI.eye, 17)} عرض الملف</button>` : ""}<a class="btn btn-fill ibtn" href="${esc(x.url)}" target="_blank" rel="noopener" download>${ico(FI.dl, 17)} تحميل</a></div></div>`; };
 function openFileViewer(x) {
-  const v = fileView(x); if (!v) return window.open(x.url, "_blank", "noopener");
+  const v = fileView(x); if (!v) return /^data:/.test(x.url || "") ? openData(x.url) : window.open(x.url, "_blank", "noopener");
   const body = v.k === "img" ? `<img class="fv-img" src="${esc(v.src)}" alt="${esc(x.title)}">` : v.k === "aud" ? `<div class="fv-aud"><span>${ico(FI.doc, 40)}</span><audio controls preload="metadata" src="${esc(v.src)}"></audio></div>` : `<iframe class="fv-fr" src="${esc(v.src)}" title="${esc(x.title)}" allow="autoplay" referrerpolicy="no-referrer"></iframe>`;
   openModal(`<div class="fv"><div class="fv-h">${fext(x.ext)}<div><h3>${esc(x.title)}</h3><small>${FKIND[extTone(x.ext)]}${x.size ? ` · <bdi dir="ltr">${esc(fmtSize(x.size))}</bdi>` : ""}</small></div><button type="button" class="fv-x" data-close aria-label="إغلاق">✕</button></div>
     <div class="fv-b">${body}</div>

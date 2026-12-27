@@ -80,6 +80,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #cam{position:fixed;width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);z-index:18;bottom:96px;inset-inline-end:16px;background:#000;transform:scaleX(-1);touch-action:none;cursor:grab;box-shadow:0 10px 30px rgba(0,0,0,.6)}#cam[hidden]{display:none}
 /* مودال */
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50;padding:14px;backdrop-filter:blur(4px)}.mod.show{display:grid}
+.fl2{display:block;margin:10px 0 4px;font-size:.82rem;color:var(--muted)}.fl2 input,.fl2 select{display:block;width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);font:600 .9rem var(--fb)}.fl2 select option{color:#111}.sd3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}@media(max-width:560px){.sd3{grid-template-columns:1fr}}
 .kbd{display:inline-block;min-width:26px;padding:3px 8px;margin:0 2px;border-radius:7px;border:1px solid rgba(212,167,58,.5);border-bottom-width:2px;background:rgba(255,255,255,.07);font:700 .78rem/1.2 var(--fb);text-align:center;direction:ltr}.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:.92rem}.mc h4.kh{margin:14px 0 2px;color:var(--gold2);font-size:.85rem}.kwide{width:min(620px,100%)!important}
 .mc{width:min(520px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:20px;animation:pp .2s both}.mc h2{margin:0 0 12px;font-size:1.2rem}
 .mc video{width:100%;border-radius:12px;background:#000;max-height:46vh}
@@ -146,7 +147,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* ===== أيقونات ===== */
-const I={kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+const I={send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
  sel:'<path d="m4 4 7 17 2.5-7.5L21 11z"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
  er:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
@@ -448,11 +449,11 @@ sbar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.
 function placeSbar(){const o=selObj();if(!o||drag||cur){sbar.style.display='none';return}const b=bounds(o),p=w2s((b.x0+b.x1)/2,b.y0);sbar.style.display='flex';
   const w=sbar.offsetWidth||130;sbar.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';sbar.style.top=Math.max(70,p.y-56)+'px'}
 /* ===== الدوك والخصائص ===== */
-const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['rec','تسجيل','rec']];
+const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['send','للطلاب','send'],['rec','تسجيل','rec']];
 $('#dock').innerHTML=TOOLS.map(t=>t==='|'?'<span class="sep"></span>':`<button class="tl ${t[0]==='rec'?'rec':''}" data-t="${t[0]}" id="t_${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='shp'){if(st.tool==='shp'||st.tool==='stk')return togglePop('pShape',b);setTool('shp');return togglePop('pShape',b)}
-  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='rec')return recBtn(b);
+  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='send')return openSend();if(t==='rec')return recBtn(b);
   setTool(t)});
 const HI={top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',props:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
@@ -567,25 +568,65 @@ async function renderPage(p,scale){await ensureImgs(p);const R=pageRegion(p),w=R
   bgDraw(x,p.bg,R.x0,R.y0,R.x1,R.y1,k);for(const o of p.objs)drawObj(x,o,k);return c}
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`};
 function dlBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-const ex={fmt:'png',scope:'cur',q:2};
+function withFooter(c,n,N){const F=Math.round(Math.max(30,Math.min(c.width,c.height)*.055)),px=c.getContext('2d').getImageData(3,3,1,1).data,dark=(px[0]*.3+px[1]*.59+px[2]*.11)<110,o=document.createElement('canvas');o.width=c.width;o.height=c.height+F;const x=o.getContext('2d');
+  x.fillStyle=dark?'#1b1710':'#f3efe6';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);x.fillStyle='#d4a73a';x.fillRect(0,c.height,o.width,Math.max(2,F*.06));
+  x.fillStyle=dark?'#e9d9a6':'#5a4a1c';x.font=`700 ${F*.42}px Cairo,Tajawal,sans-serif`;x.textBaseline='middle';const y=c.height+F/2+F*.03,m=F*.6;
+  x.textAlign='right';x.direction='rtl';x.fillText('مسيو رضا الخشن',o.width-m,y);x.textAlign='left';x.direction='ltr';x.fillText(n+' / '+N,m,y);return o}
+const ex={fmt:'png',scope:'cur',q:2,foot:true};
 function openExport(){hidePops();const multi=st.pages.length>1;
   openMod(`<h2>حفظ الشرح</h2><div class="hint">الصيغة</div><div class="row" id="xf">${[['png','PNG — أعلى جودة'],['jpg','JPG — أصغر حجمًا'],['pdf','PDF — كل الصفحات']].map(a=>`<button class="chip ${ex.fmt===a[0]?'on':''}" data-f="${a[0]}">${a[1]}</button>`).join('')}</div>
    <div class="hint">الصفحات</div><div class="row" id="xs">${[['cur','الصفحة الحالية'],['all','كل الصفحات ('+st.pages.length+')']].map(a=>`<button class="chip ${ex.scope===a[0]?'on':''}" data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
    <div class="hint">الدقة</div><div class="row" id="xq">${[[1,'عادية'],[2,'عالية'],[3,'فائقة']].map(a=>`<button class="chip ${ex.q===a[0]?'on':''}" data-q="${a[0]}">${a[1]}</button>`).join('')}</div>
+   <div id="xfw"><div class="hint">تذييل الصفحات (PDF)</div><div class="row"><button class="chip" id="xft"></button></div></div>
    <div class="hint" id="xh"></div><div class="row" style="margin-top:14px"><button class="btn fill" id="xgo">${ic('dl')} حفظ</button><button class="btn" id="xcl">إلغاء</button></div>`);
-  const upd=()=>{$$('#xf .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===ex.fmt));$$('#xs .chip').forEach(b=>b.classList.toggle('on',b.dataset.s===ex.scope));$$('#xq .chip').forEach(b=>b.classList.toggle('on',+b.dataset.q===ex.q));
+  const upd=()=>{$('#xfw').style.display=ex.fmt==='pdf'?'':'none';$('#xft').textContent=(ex.foot?'✓ ':'')+'ترقيم الصفحات + اسم المدرس على كل صفحة';$('#xft').classList.toggle('on',ex.foot);$$('#xf .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===ex.fmt));$$('#xs .chip').forEach(b=>b.classList.toggle('on',b.dataset.s===ex.scope));$$('#xq .chip').forEach(b=>b.classList.toggle('on',+b.dataset.q===ex.q));
     $('#xh').textContent=ex.fmt==='pdf'?'يُحفظ ملف PDF واحد بكل الصفحات (يحتاج اتصال بالإنترنت لأول مرة).':ex.scope==='all'&&multi?'سيتم تنزيل ملف صورة لكل صفحة.':'يتم حفظ منطقة الكتابة بالكامل بدقة عالية.'};upd();
   $('#xf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){ex.fmt=b.dataset.f;if(ex.fmt==='pdf')ex.scope='all';upd()}};
   $('#xs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ex.scope=b.dataset.s;upd()}};$('#xq').onclick=e=>{const b=e.target.closest('[data-q]');if(b){ex.q=+b.dataset.q;upd()}};
+  $('#xft').onclick=()=>{ex.foot=!ex.foot;upd()};
   $('#xcl').onclick=closeMod;$('#xgo').onclick=async()=>{const btn=$('#xgo');btn.disabled=true;btn.textContent='جاري التجهيز…';try{await doExport()}catch(er){console.error(er);toast('فشل الحفظ: '+(er.message||er))}closeMod()}}
 async function doExport(){P().view={...st.view};const pages=ex.fmt==='pdf'||ex.scope==='all'?st.pages:[P()],nm='سبورة-مسيو-رضا_'+stamp();
   if(ex.fmt==='pdf'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');let pdf=null;
-    for(let i=0;i<pages.length;i++){const c=await renderPage(pages[i],Math.min(ex.q,2)),w=c.width,h=c.height,o=w>=h?'l':'p',d=c.toDataURL('image/jpeg',.92);
+    for(let i=0;i<pages.length;i++){let c=await renderPage(pages[i],Math.min(ex.q,2));if(ex.foot)c=withFooter(c,i+1,pages.length);const w=c.width,h=c.height,o=w>=h?'l':'p',d=c.toDataURL('image/jpeg',.92);
       if(!pdf)pdf=new jspdf.jsPDF({orientation:o,unit:'px',format:[w,h],hotfixes:['px_scaling'],compress:true});else pdf.addPage([w,h],o);pdf.addImage(d,'JPEG',0,0,w,h)}
     pdf.save(nm+'.pdf');toast('تم حفظ PDF');return}
   for(let i=0;i<pages.length;i++){const c=await renderPage(pages[i],ex.q),mime=ex.fmt==='jpg'?'image/jpeg':'image/png',b=await new Promise(r=>c.toBlob(r,mime,.95));
     dlBlob(b,nm+(pages.length>1?'_p'+(i+1):'')+'.'+(ex.fmt==='jpg'?'jpg':'png'));if(i<pages.length-1)await new Promise(r=>setTimeout(r,350))}
   toast('تم الحفظ ✓')}
+
+/* ===== إرسال للطلاب (يرفع الصفحة كملف في المنصة) ===== */
+const FBC={apiKey: "AIzaSyARDBs4wzZFdnwBEd5ie43IMyJK2d6jxig", authDomain: "myweb-126e7.firebaseapp.com", projectId: "myweb-126e7", storageBucket: "myweb-126e7.firebasestorage.app", messagingSenderId: "819972863931", appId: "1:819972863931:web:2aa61a2b1a4c50ad9c769e"};
+const STG={primary:'الابتدائية',prep:'الإعدادية',secondary:'الثانوية'},SYSN={gov:'حكومي',lang:'لغات',intl:'لغات إنترناشونال',natl:'لغات ناشيونال'},
+ GRD={primary:['الصف الأول الابتدائي','الصف الثاني الابتدائي','الصف الثالث الابتدائي','الصف الرابع الابتدائي','الصف الخامس الابتدائي','الصف السادس الابتدائي'],prep:['الصف الأول الإعدادي','الصف الثاني الإعدادي','الصف الثالث الإعدادي'],secondary:['الصف الأول الثانوي','الصف الثاني الثانوي','الصف الثالث الثانوي']};
+let fbp=null;
+function fbLoad(){return fbp||(fbp=(async()=>{const u='https://www.gstatic.com/firebasejs/10.12.2/',[A,Au,F]=await Promise.all([import(u+'firebase-app.js'),import(u+'firebase-auth.js'),import(u+'firebase-firestore.js')]);
+  const app=A.getApps().length?A.getApp():A.initializeApp(FBC);let auth;try{auth=Au.initializeAuth(app,{persistence:[Au.browserLocalPersistence]})}catch(e){auth=Au.getAuth(app)}
+  await auth.authStateReady();return{auth,db:F.getFirestore(app),F}})().catch(e=>{fbp=null;throw e}))}
+const opt=(l,c)=>l.map(([k,v])=>`<option value="${k}" ${k===c?'selected':''}>${v}</option>`).join('');
+const sendS={scope:'cur'};
+function openSend(){hidePops();const multi=st.pages.length>1;
+  openMod(`<h2>إرسال للطلاب</h2><div class="hint">تُرفع الصفحة كصورة في «ملفات الشرح» بالمنصة للفئة التي تحددها.</div>
+   <label class="fl2">العنوان<input id="sdT" maxlength="100" value="شرح ${new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}"></label>
+   <div class="sd3"><label class="fl2">المرحلة<select id="sdSt"></select></label><label class="fl2">النظام<select id="sdSy"></select></label><label class="fl2">الصف<select id="sdGr"></select></label></div>
+   <div class="hint">الصفحات</div><div class="row" id="sdS">${[['cur','الصفحة الحالية'],['all','كل الصفحات ('+st.pages.length+')']].map(a=>`<button class="chip ${sendS.scope===a[0]?'on':''}" data-s="${a[0]}" ${a[0]==='all'&&!multi?'disabled':''}>${a[1]}</button>`).join('')}</div>
+   <div class="hint" id="sdH"></div><div class="row" style="margin-top:14px"><button class="btn fill" id="sdGo">${ic('send')} إرسال</button><button class="btn" id="sdX">إلغاء</button></div>`);
+  const stS=$('#sdSt'),syS=$('#sdSy'),grS=$('#sdGr');stS.innerHTML=opt([['all','كل المراحل'],...Object.entries(STG)],'all');syS.innerHTML=opt([['all','كل الأنظمة'],...Object.entries(SYSN)],'all');
+  const fillG=()=>{grS.innerHTML=opt([['all',stS.value==='all'?'كل الصفوف':'كل صفوف المرحلة'],...(GRD[stS.value]||[]).map(g=>[g,g])],'all')};fillG();stS.onchange=fillG;
+  $('#sdS').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&!b.disabled){sendS.scope=b.dataset.s;$$('#sdS .chip').forEach(x=>x.classList.toggle('on',x===b))}};
+  $('#sdX').onclick=closeMod;
+  $('#sdGo').onclick=async()=>{const btn=$('#sdGo'),h=$('#sdH'),title=$('#sdT').value.trim();if(!title){h.textContent='اكتب عنوانًا';return}
+    btn.disabled=true;const say=t=>{h.style.color='';h.textContent=t};
+    try{say('جاري الاتصال بالمنصة…');const{auth,db,F}=await fbLoad(),u=auth.currentUser;
+      if(!u||u.email!=='admin@reda-fr.app'){h.style.color='#ff8a7a';h.innerHTML='لازم تكون داخل بحساب الأدمن. افتح <a href="./" target="_blank" style="color:var(--gold2)">المنصة</a> وسجّل دخول الأدمن ثم ارجع هنا وجرب تاني.';btn.disabled=false;return}
+      P().view={...st.view};const pages=sendS.scope==='all'?st.pages:[P()],tg={stage:stS.value,system:syS.value,grade:grS.value||'all'};
+      for(let i=0;i<pages.length;i++){say(`جاري تجهيز الصفحة ${i+1} من ${pages.length}…`);let sc=1.6,q=.85,c=await renderPage(pages[i],sc),d=c.toDataURL('image/jpeg',q);
+        for(let g=0;d.length>880000&&g<14;g++){if(q>.5)q-=.07;else{sc*=.85;c=await renderPage(pages[i],sc);q=.8}d=c.toDataURL('image/jpeg',q)}
+        if(d.length>880000)throw new Error('الصفحة كبيرة جدًا، قسّمها لأكتر من صفحة');
+        say(`جاري رفع الصفحة ${i+1} من ${pages.length}…`);
+        await F.addDoc(F.collection(db,'files'),{title:pages.length>1?`${title} — صفحة ${i+1}`:title,...tg,url:d,storagePath:'',ext:'jpg',size:Math.round(d.length*.75),createdAt:F.serverTimestamp(),fromBoard:true})}
+      try{await F.addDoc(F.collection(db,'notices'),{title:'ملف جديد: '+title,body:'تمت إضافة ملف جديد لمرحلتك',ic:'📄',href:'#/t/files',kind:'auto',...tg,showFrom:'',createdAt:F.serverTimestamp()})}catch(e){}
+      closeMod();toast('تم الإرسال للطلاب ✓ (تلاقيه في ملفات المنصة)',3600)}
+    catch(er){console.error(er);btn.disabled=false;h.style.color='#ff8a7a';h.textContent=er.code==='permission-denied'?'مفيش صلاحية: سجّل دخول الأدمن من المنصة.':'تعذر الإرسال: '+(er.message||er)}}}
 /* ===== المودال ===== */
 function openMod(h){$('#mc').innerHTML=h;$('#mod').classList.add('show')}
 function closeMod(){$('#mc').classList.remove('kwide');$('#mod').classList.remove('show');const v=$('#mc video');if(v){v.pause();URL.revokeObjectURL(v.src)}$('#mc').innerHTML=''}
