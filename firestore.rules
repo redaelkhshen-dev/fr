@@ -73,6 +73,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // السبورة المباشرة: المدرس يكتب، الطلاب النشطون يقرأون، ولو سمح المدرس يرسلون عملياتهم لـ inbox
+    match /boards/{rid} {
+      allow read: if isAdmin() || isActiveStudent();
+      allow write: if isAdmin();
+      match /{col}/{opId} {
+        allow read: if isAdmin() || (isActiveStudent() && col != 'inbox');
+        allow write: if isAdmin();
+      }
+      match /inbox/{opId} {
+        allow create: if isActiveStudent()
+          && request.resource.data.u == request.auth.uid
+          && get(/databases/$(database)/documents/boards/$(rid)).data.get('allowDraw', false) == true
+          && get(/databases/$(database)/documents/boards/$(rid)).data.get('active', false) == true;
+      }
+    }
     match /files/{id} {
       allow read: if isAdmin() || isActiveStudent();
       allow write: if isAdmin();

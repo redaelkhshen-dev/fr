@@ -90,6 +90,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:99px;font-weight:700;font-size:.9rem;display:none;max-width:90vw;text-align:center}
 #toast.show{display:block;animation:pp .2s both}
 #drop{position:fixed;inset:0;display:none;place-items:center;z-index:45;background:rgba(212,167,58,.18);border:4px dashed var(--gold);font-size:1.6rem;font-weight:800;pointer-events:none}#drop.show{display:grid}
+#t_live.on svg{color:#ff5b5b;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.35}}
+#vbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;max-width:calc(100vw - 20px)}
+body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer #welcome{display:none!important}body.viewer.ro .props{display:none!important}
+#vbar b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}.lvd{width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:lvr 1.6s infinite;flex:none}@keyframes lvr{70%{box-shadow:0 0 0 9px rgba(255,77,77,0)}}
+#vbar .chip{padding:5px 11px;font-size:.78rem}#vSt{font-size:.74rem;color:var(--muted);white-space:nowrap}
+#vmsg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,8,4,.86);padding:20px;text-align:center}#vmsg.show{display:grid}#vmsg .mc{max-width:420px}
 #welcome{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center;color:rgba(128,128,128,.45)}
 #welcome h1{margin:0;font-size:clamp(1.6rem,4vw,3rem);font-weight:800}#welcome p{margin:6px 0 0}
 @media(max-width:760px){
@@ -103,6 +109,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><span id="vSt"></span></div>
+<div id="vmsg"><div class="mc glass" id="vmc"></div></div>
 <div id="welcome"><div><h1>سبورة مسيو رضا الخشن</h1><p>ابدأ بالكتابة، أو افتح ملف PDF / صورة من زر «ملف»</p></div></div>
 <video id="cam" hidden muted playsinline></video>
 <div id="te" contenteditable="true" dir="auto" spellcheck="false"></div>
@@ -147,7 +155,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* ===== أيقونات ===== */
-const I={send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+const I={live:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
  sel:'<path d="m4 4 7 17 2.5-7.5L21 11z"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
  er:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
@@ -179,7 +187,7 @@ const BGS={white:{n:'أبيض',c:'#ffffff'},cream:{n:'كريمي',c:'#fbf6e8'},b
 const PAL=['#111111','#ffffff','#e0303f','#f08a1c','#f5c518','#2fa866','#1f78d1','#7b4fd6','#e25aa6','#8a6a3f'];
 const SIZES=[2,4,8,14];
 const st={tool:'pen',shape:'line',color:'#111111',size:4,fill:false,pi:0,view:{x:0,y:0,s:1},sel:null,ms:null,stamp:'ok',fs:28,ff:'Cairo',bd:true,it:false,pages:[],imgs:{}};
-let uid=1;const nid=()=>'o'+(uid++)+Math.random().toString(36).slice(2,5);
+let uid=1;const nid=()=>'o'+(uid++)+Math.random().toString(36).slice(2,8);
 const newPage=(bg)=>({bg:bg||'white',objs:[],undo:[],redo:[],view:{x:-40,y:-60,s:1}});
 st.pages.push(newPage());
 const P=()=>st.pages[st.pi];
@@ -335,7 +343,7 @@ function frame(){raf=0;
     for(let i=1;i<laser.length;i++){const a=laser[i-1],b=laser[i],f=1-(now-b.t)/900;ctx.strokeStyle=`rgba(255,40,60,${Math.max(0,f)})`;ctx.lineWidth=(10*f+2)/sc;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
     const l=laser[laser.length-1];ctx.fillStyle='rgba(255,60,80,.95)';ctx.shadowColor='#f00';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(l.x,l.y,7/sc,0,7);ctx.fill();ctx.restore();need()}}
   if(st.tool==='er'&&pointers.size&&eraseSet){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='rgba(128,128,128,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(lastMouse.x,lastMouse.y,eraserR(),0,7);ctx.stroke();ctx.restore()}
-  updUI();placeSbar();syncFs();
+  updUI();placeSbar();syncFs();liveView();
 }
 /* ===== الصفحات والتراجع ===== */
 function commit(objs){const p=P();p.undo.push(p.objs);if(p.undo.length>120)p.undo.shift();p.redo=[];p.objs=objs;dirty=true;need();saveSoon();updUI()}
@@ -480,11 +488,11 @@ sbar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.
 function placeSbar(){const o=selObj();if(!o||drag||cur){sbar.style.display='none';return}const b=bounds(o),p=w2s((b.x0+b.x1)/2,b.y0);sbar.style.display='flex';
   const w=sbar.offsetWidth||130;sbar.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';sbar.style.top=Math.max(70,p.y-56)+'px'}
 /* ===== الدوك والخصائص ===== */
-const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['send','للطلاب','send'],['rec','تسجيل','rec']];
+const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['send','للطلاب','send'],['live','مباشر','live'],['rec','تسجيل','rec']];
 $('#dock').innerHTML=TOOLS.map(t=>t==='|'?'<span class="sep"></span>':`<button class="tl ${t[0]==='rec'?'rec':''}" data-t="${t[0]}" id="t_${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='shp'){if(st.tool==='shp'||st.tool==='stk')return togglePop('pShape',b);setTool('shp');return togglePop('pShape',b)}
-  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='send')return openSend();if(t==='rec')return recBtn(b);
+  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='send')return openSend();if(t==='live')return openLive();if(t==='rec')return recBtn(b);
   setTool(t)});
 const HI={top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',props:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
@@ -584,7 +592,7 @@ let dc=0;addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').cla
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').classList.remove('show');handleFiles([...e.dataTransfer.files])});
 addEventListener('copy',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;if(copySel()){e.clipboardData.setData('text/plain','__rb__');e.preventDefault()}});
 addEventListener('cut',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;if(copySel()){e.clipboardData.setData('text/plain','__rb__');e.preventDefault();delSel()}});
-addEventListener('paste',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;const cd=e.clipboardData,fs=[...(cd?.files||[])],tx=(cd?.getData('text/plain')||'').trim();
+addEventListener('paste',e=>{if(RURL&&e.clipboardData&&[...(e.clipboardData.files||[])].length)return;if(te.style.display==='block'||e.target.tagName==='INPUT')return;const cd=e.clipboardData,fs=[...(cd?.files||[])],tx=(cd?.getData('text/plain')||'').trim();
   if(tx==='__rb__'||(!fs.length&&!tx&&clip.length)){e.preventDefault();pasteClip();return}
   if(fs.length){handleFiles(fs);return}
   if(tx){e.preventDefault();const c=s2w(innerWidth/2-60,innerHeight/2-20),n={t:'txt',id:nid(),x:c.x,y:c.y,s:tx.slice(0,2000),z:st.fs,c:st.color,f:st.ff,b:st.bd,i:st.it};commit([...P().objs,n]);if(st.tool!=='sel')setTool('sel');setMs(new Set([n.id]));need()}});
@@ -658,6 +666,107 @@ function openSend(){hidePops();const multi=st.pages.length>1;
       try{await F.addDoc(F.collection(db,'notices'),{title:'ملف جديد: '+title,body:'تمت إضافة ملف جديد لمرحلتك',ic:'📄',href:'#/t/files',kind:'auto',...tg,showFrom:'',createdAt:F.serverTimestamp()})}catch(e){}
       closeMod();toast('تم الإرسال للطلاب ✓ (تلاقيه في ملفات المنصة)',3600)}
     catch(er){console.error(er);btn.disabled=false;h.style.color='#ff8a7a';h.textContent=er.code==='permission-denied'?'مفيش صلاحية: سجّل دخول الأدمن من المنصة.':'تعذر الإرسال: '+(er.message||er)}}}
+
+/* ===== سبورة مشتركة مباشرة ===== */
+const RURL=(new URLSearchParams(location.search).get('room')||'').replace(/[^\w-]/g,'')||null;
+const live={on:false,role:null,id:null,n:0,epoch:1,last:null,uid:null,db:null,F:null,unsubs:[],allow:false,follow:true,t:0,rt:0,chain:Promise.resolve(),reset:false,replay:true,rm:'',room:null,applied:''};
+const pidOf=p=>p.pid||(p.pid=nid());
+const tracked=o=>o.t!=='img'&&!o.lock;
+function cleanObj(o){const c=JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));delete c.lock;if(c.t==='s'&&c.p)c.p=c.p.map(v=>Math.round(v*10)/10);return c}
+function liveSnap(){const S={pids:[],bg:{},objs:{}};for(const p of st.pages){const id=pidOf(p);S.pids.push(id);S.bg[id]=p.bg;const m=new Map();for(const o of p.objs){if(!tracked(o))continue;if(live.role==='s'&&!o.by)o.by=live.uid;m.set(o.id,o)}S.objs[id]=m}return S}
+const subseq=(a,b)=>{let i=0;for(const x of b)if(a[i]===x)i++;return i===a.length};
+function liveDiff(A,B){const ops=[];if(!subseq(A.pids,B.pids))return null;
+  B.pids.forEach((id,i)=>{if(!(id in A.bg)&&live.role==='t')ops.push({t:'np',pg:id,after:B.pids[i-1]||null,bg:B.bg[id]})});
+  for(const id of B.pids){if(live.role==='t'&&id in A.bg&&A.bg[id]!==B.bg[id])ops.push({t:'bg',pg:id,bg:B.bg[id]});
+    const a=A.objs[id]||new Map(),b=B.objs[id],dl=[];a.forEach((o,k)=>{if(!b.has(k))dl.push(k)});if(dl.length)ops.push({t:'del',pg:id,ids:dl});
+    b.forEach((o,k)=>{const q=a.get(k);if(!q)ops.push({t:'add',pg:id,o:cleanObj(o)});else if(q!==o)ops.push({t:'mod',pg:id,o:cleanObj(o)})})}
+  return ops}
+/* تطبيق عملية قادمة من بعيد (مع تحديث لقطات التراجع حتى لا تُمحى بالتراجع) */
+function applyOp(op,track,from){const pg=st.pages.find(p=>p.pid===op.pg),L=live.last;
+  if(op.t==='np'){if(live.reset){st.pages=[];live.reset=false;st.pi=0}if(st.pages.some(p=>p.pid===op.pg))return;const np=newPage(op.bg);np.pid=op.pg;const i=op.after?st.pages.findIndex(p=>p.pid===op.after)+1:0;st.pages.splice(i,0,np);if(st.pages.length>1&&i<=st.pi)st.pi++;
+    if(track&&L){L.pids=st.pages.map(p=>p.pid);L.bg[op.pg]=op.bg;L.objs[op.pg]=new Map()}return}
+  if(!pg)return;
+  if(op.t==='bg'){pg.bg=op.bg;if(track&&L)L.bg[pg.pid]=op.bg;return}
+  const lists=p=>[p.objs,...p.undo,...p.redo];
+  if(op.t==='del'){let ids=new Set(op.ids);if(from){ids=new Set(op.ids.filter(id=>{const o=pg.objs.find(q=>q.id===id);return o&&o.by===from}))}
+    if(!ids.size)return;pg.objs=pg.objs.filter(o=>!ids.has(o.id));pg.undo=pg.undo.map(a=>a.filter(o=>!ids.has(o.id)));pg.redo=pg.redo.map(a=>a.filter(o=>!ids.has(o.id)));
+    if(track&&L&&L.objs[pg.pid])ids.forEach(id=>L.objs[pg.pid].delete(id));if(st.sel&&ids.has(st.sel))st.sel=null;return}
+  if(op.t==='add'||op.t==='mod'){const o=op.o;if(!o||!o.id)return;const ex=pg.objs.find(q=>q.id===o.id);
+    if(from){if(ex&&ex.by!==from)return;o.by=from}
+    if(!from&&live.role==='s'){if(ex&&!ex.lock)return;o.lock=o.by!==live.uid;if(o.t==='stk'&&!live.replay)o._born=performance.now()}
+    const put=a=>a.some(q=>q.id===o.id)?a.map(q=>q.id===o.id?o:q):[...a,o];
+    pg.objs=put(pg.objs);pg.undo=pg.undo.map(put);pg.redo=pg.redo.map(put);
+    if(track&&L&&L.objs[pg.pid]&&!o.lock)L.objs[pg.pid].set(o.id,o)}}
+/* إرسال */
+function liveTick(){if(!live.on)return;clearTimeout(live.t);live.t=setTimeout(()=>{live.chain=live.chain.then(liveDoSync).catch(e=>console.warn('live',e))},90)}
+function chunkOps(ops){const out=[];let cur=[],sz=0;for(const o of ops){const n=JSON.stringify(o).length;if(cur.length&&sz+n>450000){out.push(cur);cur=[];sz=0}cur.push(o);sz+=n}if(cur.length)out.push(cur);return out}
+async function livePush(ops){const{F,db}=live;for(const ch of chunkOps(ops)){if(live.role==='t'){live.n++;await F.setDoc(F.doc(db,'boards',live.id,'e'+live.epoch,String(live.n).padStart(8,'0')),{n:live.n,ops:ch})}else await F.addDoc(F.collection(db,'boards',live.id,'inbox'),{u:live.uid,ms:Date.now(),ops:ch})}}
+async function liveDoSync(){if(!live.on)return;const B=liveSnap(),A=live.last;let ops=liveDiff(A,B);
+  if(ops===null){if(live.role==='t'){await liveResync();return}live.last=B;return}
+  live.last=B;if(ops.length){try{await livePush(ops);setVSt('')}catch(e){console.warn(e);if(live.role==='s'){setVSt('تعذر الإرسال');if(e.code==='permission-denied')toast('المدرس لم يسمح بالكتابة الآن')}else toast('تعذر إرسال آخر تغيير للطلاب')}}
+  if(live.role==='t')liveRoomSoon()}
+async function liveResync(){const{F,db}=live,B=liveSnap();live.epoch++;live.n=0;await livePush(liveDiffFull(B));live.last=B;await F.updateDoc(F.doc(db,'boards',live.id),{epoch:live.epoch,...liveRoomData()});live.rm=JSON.stringify(liveRoomData())}
+const liveDiffFull=B=>liveDiff({pids:[],bg:{},objs:{}},B);
+function liveRoomData(){const v=st.view;return{pi:pidOf(P()),vw:{x:Math.round(v.x*10)/10,y:Math.round(v.y*10)/10,w:Math.round(innerWidth/v.s*10)/10,h:Math.round(innerHeight/v.s*10)/10}}}
+function liveRoomSoon(){if(!live.on||live.role!=='t'||live.rt)return;live.rt=setTimeout(async()=>{live.rt=0;try{const d=liveRoomData(),j=JSON.stringify(d);if(j!==live.rm){live.rm=j;await live.F.updateDoc(live.F.doc(live.db,'boards',live.id),d)}}catch(e){}},320)}
+function liveView(){if(live.on&&live.role==='t')liveRoomSoon()}
+function setVSt(t){const e=$('#vSt');if(e)e.textContent=t}
+/* ===== المدرس ===== */
+async function liveStart(title,allow){const{auth,db,F}=await fbLoad(),u=auth.currentUser;if(!u||u.email!=='admin@reda-fr.app')throw new Error('noadmin');
+  const id=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4));Object.assign(live,{db,F,role:'t',id,n:0,epoch:1,allow,uid:u.uid,rm:'',last:{pids:[],bg:{},objs:{}}});P().view={...st.view};
+  await F.setDoc(F.doc(db,'boards',id),{title,active:true,allowDraw:allow,epoch:1,createdAt:F.serverTimestamp(),...liveRoomData()});live.on=true;
+  const B=liveSnap();await livePush(liveDiffFull(B));live.last=B;
+  live.unsubs.push(F.onSnapshot(F.collection(db,'boards',id,'inbox'),snap=>{const ch=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().ms||0)-(b.data().ms||0));
+    for(const d of ch){const x=d.data();if(live.allow)for(const op of x.ops||[])applyOp(op,false,x.u);F.deleteDoc(d.ref).catch(()=>{})}if(ch.length){dirty=true;need();liveTick()}}));
+  $('#t_live').classList.add('on');return id}
+const liveLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'board.html?room='+live.id;
+async function liveEnd(){const{F,db,id}=live;live.on=false;clearTimeout(live.t);live.unsubs.forEach(u=>u());live.unsubs=[];$('#t_live').classList.remove('on');
+  try{await F.updateDoc(F.doc(db,'boards',id),{active:false});
+    for(const col of [...Array(live.epoch).keys()].map(i=>'e'+(i+1)).concat('inbox')){const sn=await F.getDocs(F.collection(db,'boards',id,col));let b=F.writeBatch(db),c=0;for(const d of sn.docs){b.delete(d.ref);if(++c>=400){await b.commit();b=F.writeBatch(db);c=0}}if(c)await b.commit()}
+    await F.deleteDoc(F.doc(db,'boards',id))}catch(e){console.warn(e)}}
+function openLive(){hidePops();
+  if(live.on&&live.role==='t'){const link=liveLink();
+    openMod(`<h2>🔴 البث المباشر شغّال</h2><div class="hint">ابعت الرابط للطلاب (لازم يكونوا مسجلين دخول في المنصة على نفس المتصفح).</div>
+     <input id="lvL" readonly dir="ltr" value="${link}" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);font:600 .82rem var(--fb)">
+     <div class="row" style="margin-top:10px"><button class="btn fill" id="lvC">نسخ الرابط</button><button class="btn" id="lvW">واتساب</button></div>
+     <div class="hint" style="margin-top:12px">سماح للطلاب بالكتابة والرسم</div><div class="row"><button class="chip ${live.allow?'on':''}" id="lvA">${live.allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'}</button></div>
+     <div class="row" style="margin-top:16px"><button class="btn" id="lvX" style="background:#b3261e;color:#fff;border-color:#b3261e">إنهاء البث</button><button class="btn" id="lvK">إغلاق</button></div>`);
+    $('#lvC').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('تم نسخ الرابط ✓')}catch(e){$('#lvL').select();document.execCommand('copy');toast('تم نسخ الرابط ✓')}};
+    $('#lvW').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('سبورة مباشرة الآن 👨‍🏫\n'+link),'_blank');
+    $('#lvA').onclick=async e=>{live.allow=!live.allow;try{await live.F.updateDoc(live.F.doc(live.db,'boards',live.id),{allowDraw:live.allow})}catch(x){}e.target.classList.toggle('on',live.allow);e.target.textContent=live.allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'};
+    $('#lvK').onclick=closeMod;$('#lvX').onclick=async()=>{if(!confirm('إنهاء البث وحذف بياناته من السيرفر؟ (سبورتك عندك تفضل زي ما هي)'))return;closeMod();await liveEnd();toast('تم إنهاء البث')};return}
+  openMod(`<h2>🔴 سبورة مباشرة</h2><div class="hint">الطلاب يفتحوا رابط ويشوفوا شرحك لايف على موبايلاتهم، ولو سمحت يكتبوا معاك.</div>
+   <label class="fl2">اسم الحصة<input id="lvT" maxlength="80" value="حصة ${new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}"></label>
+   <div class="row" style="margin-top:8px"><button class="chip" id="lvA">الطلاب مشاهدة فقط</button></div>
+   <div class="hint" id="lvH" style="margin-top:8px">الصور وملفات الـPDF اللي بتفتحها مش بتظهر عند الطلاب (الكتابة والرسم والأشكال والملصقات بتظهر).</div>
+   <div class="row" style="margin-top:14px"><button class="btn fill" id="lvG">${ic('live')} ابدأ البث</button><button class="btn" id="lvK">إلغاء</button></div>`);
+  let allow=false;$('#lvA').onclick=e=>{allow=!allow;e.target.classList.toggle('on',allow);e.target.textContent=allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'};$('#lvK').onclick=closeMod;
+  $('#lvG').onclick=async()=>{const b=$('#lvG'),h=$('#lvH');b.disabled=true;h.style.color='';h.textContent='جاري تجهيز البث…';
+    try{await liveStart($('#lvT').value.trim()||'حصة مباشرة',allow);live.allow=allow;closeMod();openLive()}
+    catch(er){b.disabled=false;h.style.color='#ff8a7a';if(er.message==='noadmin')h.innerHTML='لازم تكون داخل بحساب الأدمن. افتح <a href="./" target="_blank" style="color:var(--gold2)">المنصة</a> وسجّل دخول ثم ارجع وجرب تاني.';else h.textContent=er.code==='permission-denied'?'مفيش صلاحية: انشر قواعد Firestore الجديدة (firestore.rules) من الكونسول.':'تعذر البدء: '+(er.message||er)}}}
+/* ===== الطالب ===== */
+function vMsg(h){$('#vmc').innerHTML=h;$('#vmsg').classList.add('show')}
+function buildViewerDock(allow){const T=allow?[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح كتابتي','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['hand','تحريك','hand'],'|',['dl','حفظ','dl']]:[['hand','تحريك','hand'],['dl','حفظ','dl']];
+  $('#dock').innerHTML=T.map(t=>t==='|'?'<span class="sep"></span>':`<button class="tl" data-t="${t[0]}" id="t_${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('')+'<span class="sep"></span><button class="tl" data-hide="dock" title="إخفاء القائمة السفلية">'+SHI+'<span>إخفاء</span></button>';
+  document.body.classList.toggle('ro',!allow);if(!allow||['sel','pen','hl','er','shp','txt'].indexOf(st.tool)<0)setTool(allow?'pen':'hand');else updUI()}
+function applyFollow(){const r=live.room;if(!r||!live.follow)return;const i=st.pages.findIndex(p=>p.pid===r.pi);if(i>=0&&i!==st.pi){P().view={...st.view};st.pi=i;(st.sel=null,st.ms=null);closeText()}
+  const w=r.vw;if(w&&w.w>0&&w.h>0){const s=Math.min(innerWidth/w.w,innerHeight/w.h);st.view={x:w.x-(innerWidth/s-w.w)/2,y:w.y-(innerHeight/s-w.h)/2,s};P().view={...st.view}}dirty=true;need()}
+async function enterViewer(){document.body.classList.add('viewer');live.role='s';$('#welcome').style.display='none';$('#dock').innerHTML='';
+  $('#vFol').onclick=e=>{live.follow=!live.follow;e.target.classList.toggle('on',live.follow);if(live.follow)applyFollow()};
+  vMsg('<h2>جاري الاتصال بالسبورة…</h2>');
+  try{const{auth,db,F}=await fbLoad(),u=auth.currentUser;
+    if(!u){vMsg('<h2>سجّل دخولك الأول</h2><p class="hint">لازم تكون داخل بحسابك في المنصة على نفس المتصفح، وبعدها افتح رابط السبورة تاني.</p><div class="row" style="justify-content:center"><a class="btn fill" href="./">فتح المنصة</a></div>');return}
+    Object.assign(live,{db,F,id:RURL,uid:u.uid,on:true,last:{pids:[],bg:{},objs:{}}});let cur=null;
+    const rr=F.doc(db,'boards',RURL);
+    live.unsubs.push(F.onSnapshot(rr,sn=>{if(!sn.exists()||sn.data().active===false){live.on=false;vMsg('<h2>انتهت الحصة</h2><p class="hint">السبورة المباشرة دي اتقفلت أو الرابط مش صحيح.</p>');return}
+      const r=sn.data();live.room=r;$('#vTitle').textContent=r.title||'سبورة مباشرة';live.allow=!!r.allowDraw;
+      if(cur===null){$('#vmsg').classList.remove('show')}
+      if(buildViewerDock._a!==live.allow){buildViewerDock._a=live.allow;buildViewerDock(live.allow)}
+      if(cur!==r.epoch){live.unsubs.filter(x=>x._ops).forEach(x=>x());live.unsubs=live.unsubs.filter(x=>!x._ops);cur=r.epoch;live.reset=true;live.replay=true;
+        const un=F.onSnapshot(F.query(F.collection(db,'boards',RURL,'e'+cur),F.orderBy('n')),s2=>{s2.docChanges().filter(c=>c.type==='added').forEach(c=>(c.doc.data().ops||[]).forEach(op=>applyOp(op,true)));live.replay=false;applyFollow();dirty=true;need();setVSt('')},er=>setVSt('انقطع الاتصال'));un._ops=1;live.unsubs.push(un)}
+      const key=JSON.stringify([r.pi,r.vw]);if(key!==live.applied){live.applied=key;applyFollow()}},
+      er=>{vMsg(er.code==='permission-denied'?'<h2>مفيش صلاحية</h2><p class="hint">تأكد إن حسابك طالب نشط (اشتراكك ساري) وإنك داخل بنفس الحساب.</p>':'<h2>تعذر الاتصال</h2><p class="hint">'+(er.message||'')+'</p>')}))}
+  catch(er){vMsg('<h2>تعذر الاتصال</h2><p class="hint">'+(er.message||er)+'</p>')}}
 /* ===== المودال ===== */
 function openMod(h){$('#mc').innerHTML=h;$('#mod').classList.add('show')}
 function closeMod(){$('#mc').classList.remove('kwide');$('#mod').classList.remove('show');const v=$('#mc video');if(v){v.pause();URL.revokeObjectURL(v.src)}$('#mc').innerHTML=''}
@@ -726,7 +835,7 @@ addEventListener('resize',()=>{dpr=Math.max(1,Math.min(2,devicePixelRatio||1));r
 /* ===== الحفظ التلقائي (IndexedDB) ===== */
 let db=null,saveT=0;
 const idb=()=>new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open('reda-board',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)});
-function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,1200)}
+function saveSoon(){liveTick();if(RURL)return;clearTimeout(saveT);saveT=setTimeout(save,1200)}
 async function save(){try{P().view={...st.view};const clean=st.pages.map(p=>({bg:p.bg,view:p.view,objs:JSON.parse(JSON.stringify(p.objs,(k,v)=>k[0]==='_'?undefined:v))}));
   const used=new Set();clean.forEach(p=>p.objs.forEach(o=>o.iid&&used.add(o.iid)));const imgs={};used.forEach(id=>{if(st.imgs[id])imgs[id]=st.imgs[id].blob});
   const d=await idb(),tx=d.transaction('s','readwrite');tx.objectStore('s').put({pages:clean,imgs,pi:st.pi,color:st.color,t:Date.now()},'cur')}catch(e){console.warn('save',e)}}
@@ -737,7 +846,7 @@ async function restore(){try{const d=await idb(),r=await new Promise((res,rej)=>
   $('#welcome').style.display='none';toast('تم استرجاع آخر سبورة · لبدء سبورة جديدة استخدم زر 📄 أعلى الشاشة',3600);dirty=true;need()}catch(e){console.warn('restore',e)}}
 /* ===== تشغيل ===== */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-resize();setTool('pen');updUI();restore();
+resize();setTool('pen');updUI();if(RURL)enterViewer();else restore();
 </script>
 </body>
 </html>
