@@ -91,10 +91,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #toast.show{display:block;animation:pp .2s both}
 #drop{position:fixed;inset:0;display:none;place-items:center;z-index:45;background:rgba(212,167,58,.18);border:4px dashed var(--gold);font-size:1.6rem;font-weight:800;pointer-events:none}#drop.show{display:grid}
 #t_live.on svg{color:#ff5b5b;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.35}}
-#vbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;max-width:calc(100vw - 20px)}
+#vbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:22;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:7px 14px;border-radius:20px;max-width:calc(100vw - 20px)}
 body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer #welcome{display:none!important}body.viewer.ro .props{display:none!important}
 #vbar b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}.lvd{width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:lvr 1.6s infinite;flex:none}@keyframes lvr{70%{box-shadow:0 0 0 9px rgba(255,77,77,0)}}
-#vbar .chip{padding:5px 11px;font-size:.78rem}#vSt{font-size:.74rem;color:var(--muted);white-space:nowrap}
+#vbar .chip{padding:5px 11px;font-size:.78rem}#vSt{font-size:.74rem;color:var(--gold2);text-align:center}
 #vmsg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,8,4,.86);padding:20px;text-align:center}#vmsg.show{display:grid}#vmsg .mc{max-width:420px}
 #welcome{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center;color:rgba(128,128,128,.45)}
 #welcome h1{margin:0;font-size:clamp(1.6rem,4vw,3rem);font-weight:800}#welcome p{margin:6px 0 0}
@@ -713,19 +713,24 @@ function liveView(){if(live.on&&live.role==='t')liveRoomSoon()}
 function setVSt(t){const e=$('#vSt');if(e)e.textContent=t}
 
 /* ===== الصوت المباشر (WebRTC، والتشوير عبر Firestore) ===== */
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]; /* لو بعض الطلاب مش بيسمعوا (شبكات موبايل معقدة) أضف هنا سيرفر TURN: {urls:'turn:...',username:'..',credential:'..'} */
+const TURN_EXTRA=[]; /* سيرفر TURN خاص بك (اختياري): {urls:'turn:...',username:'..',credential:'..'} */
+let iceP=null;
+function iceList(){return iceP||(iceP=(async()=>{const l=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},...TURN_EXTRA];
+  try{const user=(Math.floor(Date.now()/1000)+86400)+':reda',key=await crypto.subtle.importKey('raw',new TextEncoder().encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']),sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(user)),h='staticauth.openrelay.metered.ca';
+    l.push({urls:[`turn:${h}:80`,`turn:${h}:443`,`turn:${h}:80?transport=tcp`,`turn:${h}:443?transport=tcp`,`turns:${h}:443?transport=tcp`],username:user,credential:btoa(String.fromCharCode(...new Uint8Array(sig)))})}catch(e){}
+  return l})())}
 const aud={stream:null,pcs:new Map(),unsub:null,seen:new Map(),pc:null,el:null,joined:false};
 const sdpOf=d=>({type:d.type,sdp:d.sdp});
-function audCount(){const n=[...aud.pcs.values()].filter(p=>p.connectionState==='connected').length;const e=$('#lvN');if(e)e.textContent=n+' طالب بيسمعوك'}
+function audCount(){const a=[...aud.pcs.values()],n=a.filter(p=>p.connectionState==='connected').length,m=a.length-n;const e=$('#lvN');if(e)e.textContent=n+' بيسمعوك'+(m?' · '+m+' بيحاولوا يتصلوا':'')}
 async function audStart(){if(aud.stream)return true;
   try{aud.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){return false}
   const{F,db,id}=live;aud.unsub=F.onSnapshot(F.collection(db,'boards',id,'rtc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data(),u=ch.doc.id;if(!d.join||aud.seen.get(u)===d.join)return;aud.seen.set(u,d.join);audPeer(u)}));
   await F.updateDoc(F.doc(db,'boards',id),{audio:true});return true}
 async function audPeer(u){const{F,db,id}=live;try{aud.pcs.get(u)?.close()}catch(e){}
-  const pc=new RTCPeerConnection({iceServers:ICE});aud.pcs.set(u,pc);aud.stream.getAudioTracks().forEach(t=>pc.addTrack(t,aud.stream));
+  const pc=new RTCPeerConnection({iceServers:await iceList()});aud.pcs.set(u,pc);aud.stream.getAudioTracks().forEach(t=>pc.addTrack(t,aud.stream));
   const base=F.doc(db,'boards',id,'rtc',u),pend=[],cl=[];let ready=false;
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(base,'tc'),{c:JSON.stringify(e.candidate)}).catch(()=>{})};
-  pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)&&pc.connectionState!=='disconnected'){cl.forEach(f=>f());try{pc.close()}catch(e){}if(aud.pcs.get(u)===pc)aud.pcs.delete(u)}audCount()};
+  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){cl.forEach(f=>f());try{pc.close()}catch(e){}if(aud.pcs.get(u)===pc)aud.pcs.delete(u)}audCount()};setTimeout(audCount,3000);setTimeout(audCount,9000);
   const off=await pc.createOffer();await pc.setLocalDescription(off);
   pc.getSenders().forEach(sd=>{try{const pr=sd.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=40000;sd.setParameters(pr).catch(()=>{})}catch(e){}});
   await F.updateDoc(base,{offer:sdpOf(off),ms:Date.now()});
@@ -734,13 +739,15 @@ async function audPeer(u){const{F,db,id}=live;try{aud.pcs.get(u)?.close()}catch(
 function audMute(m){aud.stream&&aud.stream.getAudioTracks().forEach(t=>t.enabled=!m)}
 async function audStop(){try{aud.unsub&&aud.unsub()}catch(e){}aud.pcs.forEach(p=>{try{p.close()}catch(e){}});aud.pcs.clear();aud.seen.clear();if(aud.stream){aud.stream.getTracks().forEach(t=>t.stop());aud.stream=null}}
 /* الطالب */
-async function audJoin(){if(aud.pc)return;const{F,db,id,uid}=live,base=F.doc(db,'boards',id,'rtc',uid),pc=new RTCPeerConnection({iceServers:ICE});aud.pc=pc;
+async function audJoin(){if(aud.pc)return;const{F,db,id,uid}=live,base=F.doc(db,'boards',id,'rtc',uid),pc=new RTCPeerConnection({iceServers:await iceList()});aud.pc=pc;
   if(!aud.el){aud.el=document.createElement('audio');aud.el.autoplay=true;aud.el.playsInline=true;document.body.appendChild(aud.el)}
   const pend=[];let ready=false,handled=false;
   pc.ontrack=e=>{aud.el.srcObject=e.streams[0];aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{aud.joined='tap';audUi()})};
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(base,'sc'),{c:JSON.stringify(e.candidate)}).catch(()=>{})};
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'){setVSt('تعذر توصيل الصوت');aud.joined=false;try{pc.close()}catch(e){}aud.pc=null;audUi()}if(pc.connectionState==='connected'){setVSt('');audUi()}};
-  await F.setDoc(base,{join:Date.now()});aud.joined='wait';audUi();
+  const fail=m=>{setVSt(m);aud.joined=false;try{pc.close()}catch(e){}if(aud.pc===pc)aud.pc=null;audUi();const b=$('#vAu');b.textContent='🔄 أعد محاولة الصوت';b.style.display=''};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')fail('الصوت ما اتوصلش — جرّب تبدّل بين الواي فاي والداتا');if(pc.connectionState==='connected'){setVSt('');audUi()}};
+  const to=setTimeout(()=>{if(aud.pc===pc&&pc.connectionState!=='connected')fail('الصوت بياخد وقت — اضغط إعادة المحاولة (أو بدّل الشبكة)')},20000);pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='connected')clearTimeout(to)});
+  try{await F.setDoc(base,{join:Date.now()})}catch(e){fail(e.code==='permission-denied'?'مفيش صلاحية للصوت (لازم المدرس ينشر قواعد Firestore الجديدة)':'تعذر بدء الصوت: '+(e.code||e.message));return}aud.joined='wait';audUi();setVSt('جاري توصيل الصوت…');
   live.unsubs.push(F.onSnapshot(base,async sn=>{const d=sn.data();if(!d||!d.offer||handled)return;handled=true;try{await pc.setRemoteDescription(sdpOf(d.offer));const an=await pc.createAnswer();await pc.setLocalDescription(an);await F.updateDoc(base,{answer:sdpOf(an)});ready=true;for(const c of pend.splice(0))pc.addIceCandidate(c).catch(()=>{})}catch(e){console.warn(e);setVSt('تعذر توصيل الصوت')}}));
   live.unsubs.push(F.onSnapshot(F.collection(base,'tc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;let c;try{c=JSON.parse(ch.doc.data().c)}catch(e){return}ready?pc.addIceCandidate(c).catch(()=>{}):pend.push(c)})))}
 function audUi(){const b=$('#vAu');if(!b)return;const r=live.room;if(!r||!r.audio){b.style.display='none';return}b.style.display='';
@@ -748,7 +755,7 @@ function audUi(){const b=$('#vAu');if(!b)return;const r=live.room;if(!r||!r.audi
   else if(aud.joined==='wait'){b.textContent='جاري توصيل الصوت…';b.classList.remove('on')}
   else if(aud.joined==='tap'){b.textContent='🔊 اضغط لتشغيل الصوت';b.classList.remove('on')}
   else{b.textContent=aud.el&&aud.el.muted?'🔇 الصوت مكتوم':'🔊 الصوت شغال';b.classList.toggle('on',!(aud.el&&aud.el.muted))}}
-$('#vAu').onclick=()=>{if(!aud.pc)return audJoin().catch(e=>{console.warn(e);setVSt('تعذر توصيل الصوت')});if(aud.joined==='tap'){aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{});return}if(aud.el){aud.el.muted=!aud.el.muted;audUi()}};
+$('#vAu').onclick=()=>{if(!aud.pc){aud.joined=false;return audJoin().catch(e=>{console.warn(e);setVSt('تعذر توصيل الصوت: '+(e.code||e.message))})}if(aud.joined==='tap'){aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{});return}if(aud.el){aud.el.muted=!aud.el.muted;audUi()}};
 /* ===== المدرس ===== */
 async function liveStart(title,allow,wantAud){const{auth,db,F}=await fbLoad(),u=auth.currentUser;if(!u||u.email!=='admin@reda-fr.app')throw new Error('noadmin');
   const id=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4));Object.assign(live,{db,F,role:'t',id,n:0,epoch:1,allow,uid:u.uid,rm:'',last:{pids:[],bg:{},objs:{}}});P().view={...st.view};
