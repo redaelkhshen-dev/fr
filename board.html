@@ -104,7 +104,7 @@ body:not(.isadmin) #t_send,body:not(.isadmin) #t_live{display:none}
 #vbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:22;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:7px 14px;border-radius:20px;max-width:calc(100vw - 20px)}
 body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer #welcome{display:none!important}body.viewer.ro .props{display:none!important}
 #vbar b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}.lvd{width:10px;height:10px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 rgba(255,77,77,.7);animation:lvr 1.6s infinite;flex:none}@keyframes lvr{70%{box-shadow:0 0 0 9px rgba(255,77,77,0)}}
-#vbar .chip{padding:5px 11px;font-size:.78rem}#vSt{font-size:.74rem;color:var(--gold2);text-align:center}
+#vShow{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:22;width:44px;height:26px;border-radius:0 0 14px 14px;border:0;color:var(--gold2);font-size:.8rem;cursor:pointer;padding:0}body.viewer.vhid #vbar{display:none}body.viewer.vhid #vShow{display:block}#vbar .chip{padding:5px 11px;font-size:.78rem}#vSt{font-size:.74rem;color:var(--gold2);text-align:center}
 #vmsg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,8,4,.86);padding:20px;text-align:center}#vmsg.show{display:grid}#vmsg .mc{max-width:420px}
 #welcome{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center;color:rgba(128,128,128,.45)}
 #welcome h1{margin:0;font-size:clamp(1.6rem,4vw,3rem);font-weight:800}#welcome p{margin:6px 0 0}
@@ -119,7 +119,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><input type="range" id="vVol" min="0" max="300" value="180" title="مستوى الصوت" style="display:none;width:90px;accent-color:#d4a73a"><span id="vSt"></span></div>
+<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><input type="range" id="vVol" min="0" max="300" value="180" title="مستوى الصوت" style="display:none;width:90px;accent-color:#d4a73a"><span id="vSt"></span><button class="chip" id="vRot" title="تدوير الشاشة">⟳ تدوير</button><button class="chip" id="vHide" title="إخفاء الشريط">▲ إخفاء</button></div><button id="vShow" class="glass" title="إظهار الشريط">▼</button>
 <div id="vmsg"><div class="mc glass" id="vmc"></div></div>
 <div id="welcome"><div><h1>سبورة مسيو رضا الخشن</h1><p>ابدأ بالكتابة، أو افتح ملف PDF / صورة من زر «ملف»</p></div></div>
 <video id="cam" hidden muted playsinline></video>
@@ -842,6 +842,8 @@ function buildViewerDock(allow){const T=allow?[['sel','تحديد','sel'],['pen'
 function applyFollow(){const r=live.room;if(!r||!live.follow)return;const i=st.pages.findIndex(p=>p.pid===r.pi);if(i>=0&&i!==st.pi){P().view={...st.view};st.pi=i;(st.sel=null,st.ms=null);closeText()}
   const w=r.vw;if(w&&w.w>0&&w.h>0){const s=Math.min(innerWidth/w.w,innerHeight/w.h);st.view={x:w.x-(innerWidth/s-w.w)/2,y:w.y-(innerHeight/s-w.h)/2,s};P().view={...st.view}}dirty=true;need()}
 async function enterViewer(){document.body.classList.add('viewer');live.role='s';$('#welcome').style.display='none';$('#dock').innerHTML='';
+  $('#vHide').onclick=()=>document.body.classList.add('vhid');$('#vShow').onclick=()=>document.body.classList.remove('vhid');
+  $('#vRot').onclick=async()=>{try{const so=screen.orientation,land=(so&&so.type||'').startsWith('landscape')||innerWidth>innerHeight;if(!so||!so.lock)throw 0;if(!document.fullscreenElement&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen().catch(()=>{})}await so.lock(land?'portrait':'landscape')}catch(e){toast('الجهاز لا يسمح بالتدوير من هنا — فعّل التدوير التلقائي من إعدادات التليفون ولفّه بإيدك',4500)}};
   $('#vFol').onclick=e=>{live.follow=!live.follow;e.target.classList.toggle('on',live.follow);if(live.follow)applyFollow()};
   vMsg('<h2>جاري الاتصال بالسبورة…</h2>');
   try{const{auth,db,F}=await fbLoad(),u=auth.currentUser;
