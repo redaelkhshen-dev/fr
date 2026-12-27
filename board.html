@@ -109,7 +109,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><span id="vSt"></span></div>
+<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><span id="vSt"></span></div>
 <div id="vmsg"><div class="mc glass" id="vmc"></div></div>
 <div id="welcome"><div><h1>سبورة مسيو رضا الخشن</h1><p>ابدأ بالكتابة، أو افتح ملف PDF / صورة من زر «ملف»</p></div></div>
 <video id="cam" hidden muted playsinline></video>
@@ -711,17 +711,56 @@ function liveRoomData(){const v=st.view;return{pi:pidOf(P()),vw:{x:Math.round(v.
 function liveRoomSoon(){if(!live.on||live.role!=='t'||live.rt)return;live.rt=setTimeout(async()=>{live.rt=0;try{const d=liveRoomData(),j=JSON.stringify(d);if(j!==live.rm){live.rm=j;await live.F.updateDoc(live.F.doc(live.db,'boards',live.id),d)}}catch(e){}},320)}
 function liveView(){if(live.on&&live.role==='t')liveRoomSoon()}
 function setVSt(t){const e=$('#vSt');if(e)e.textContent=t}
+
+/* ===== الصوت المباشر (WebRTC، والتشوير عبر Firestore) ===== */
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]; /* لو بعض الطلاب مش بيسمعوا (شبكات موبايل معقدة) أضف هنا سيرفر TURN: {urls:'turn:...',username:'..',credential:'..'} */
+const aud={stream:null,pcs:new Map(),unsub:null,seen:new Map(),pc:null,el:null,joined:false};
+const sdpOf=d=>({type:d.type,sdp:d.sdp});
+function audCount(){const n=[...aud.pcs.values()].filter(p=>p.connectionState==='connected').length;const e=$('#lvN');if(e)e.textContent=n+' طالب بيسمعوك'}
+async function audStart(){if(aud.stream)return true;
+  try{aud.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){return false}
+  const{F,db,id}=live;aud.unsub=F.onSnapshot(F.collection(db,'boards',id,'rtc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data(),u=ch.doc.id;if(!d.join||aud.seen.get(u)===d.join)return;aud.seen.set(u,d.join);audPeer(u)}));
+  await F.updateDoc(F.doc(db,'boards',id),{audio:true});return true}
+async function audPeer(u){const{F,db,id}=live;try{aud.pcs.get(u)?.close()}catch(e){}
+  const pc=new RTCPeerConnection({iceServers:ICE});aud.pcs.set(u,pc);aud.stream.getAudioTracks().forEach(t=>pc.addTrack(t,aud.stream));
+  const base=F.doc(db,'boards',id,'rtc',u),pend=[],cl=[];let ready=false;
+  pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(base,'tc'),{c:JSON.stringify(e.candidate)}).catch(()=>{})};
+  pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)&&pc.connectionState!=='disconnected'){cl.forEach(f=>f());try{pc.close()}catch(e){}if(aud.pcs.get(u)===pc)aud.pcs.delete(u)}audCount()};
+  const off=await pc.createOffer();await pc.setLocalDescription(off);
+  pc.getSenders().forEach(sd=>{try{const pr=sd.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=40000;sd.setParameters(pr).catch(()=>{})}catch(e){}});
+  await F.updateDoc(base,{offer:sdpOf(off),ms:Date.now()});
+  cl.push(F.onSnapshot(base,async sn=>{const d=sn.data();if(d&&d.answer&&pc.signalingState==='have-local-offer'){try{await pc.setRemoteDescription(sdpOf(d.answer));ready=true;for(const c of pend.splice(0))pc.addIceCandidate(c).catch(()=>{})}catch(e){}}}));
+  cl.push(F.onSnapshot(F.collection(base,'sc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;let c;try{c=JSON.parse(ch.doc.data().c)}catch(e){return}ready?pc.addIceCandidate(c).catch(()=>{}):pend.push(c)})))}
+function audMute(m){aud.stream&&aud.stream.getAudioTracks().forEach(t=>t.enabled=!m)}
+async function audStop(){try{aud.unsub&&aud.unsub()}catch(e){}aud.pcs.forEach(p=>{try{p.close()}catch(e){}});aud.pcs.clear();aud.seen.clear();if(aud.stream){aud.stream.getTracks().forEach(t=>t.stop());aud.stream=null}}
+/* الطالب */
+async function audJoin(){if(aud.pc)return;const{F,db,id,uid}=live,base=F.doc(db,'boards',id,'rtc',uid),pc=new RTCPeerConnection({iceServers:ICE});aud.pc=pc;
+  if(!aud.el){aud.el=document.createElement('audio');aud.el.autoplay=true;aud.el.playsInline=true;document.body.appendChild(aud.el)}
+  const pend=[];let ready=false,handled=false;
+  pc.ontrack=e=>{aud.el.srcObject=e.streams[0];aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{aud.joined='tap';audUi()})};
+  pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(base,'sc'),{c:JSON.stringify(e.candidate)}).catch(()=>{})};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'){setVSt('تعذر توصيل الصوت');aud.joined=false;try{pc.close()}catch(e){}aud.pc=null;audUi()}if(pc.connectionState==='connected'){setVSt('');audUi()}};
+  await F.setDoc(base,{join:Date.now()});aud.joined='wait';audUi();
+  live.unsubs.push(F.onSnapshot(base,async sn=>{const d=sn.data();if(!d||!d.offer||handled)return;handled=true;try{await pc.setRemoteDescription(sdpOf(d.offer));const an=await pc.createAnswer();await pc.setLocalDescription(an);await F.updateDoc(base,{answer:sdpOf(an)});ready=true;for(const c of pend.splice(0))pc.addIceCandidate(c).catch(()=>{})}catch(e){console.warn(e);setVSt('تعذر توصيل الصوت')}}));
+  live.unsubs.push(F.onSnapshot(F.collection(base,'tc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;let c;try{c=JSON.parse(ch.doc.data().c)}catch(e){return}ready?pc.addIceCandidate(c).catch(()=>{}):pend.push(c)})))}
+function audUi(){const b=$('#vAu');if(!b)return;const r=live.room;if(!r||!r.audio){b.style.display='none';return}b.style.display='';
+  if(!aud.pc){b.textContent='🔊 فعّل الصوت';b.classList.remove('on')}
+  else if(aud.joined==='wait'){b.textContent='جاري توصيل الصوت…';b.classList.remove('on')}
+  else if(aud.joined==='tap'){b.textContent='🔊 اضغط لتشغيل الصوت';b.classList.remove('on')}
+  else{b.textContent=aud.el&&aud.el.muted?'🔇 الصوت مكتوم':'🔊 الصوت شغال';b.classList.toggle('on',!(aud.el&&aud.el.muted))}}
+$('#vAu').onclick=()=>{if(!aud.pc)return audJoin().catch(e=>{console.warn(e);setVSt('تعذر توصيل الصوت')});if(aud.joined==='tap'){aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{});return}if(aud.el){aud.el.muted=!aud.el.muted;audUi()}};
 /* ===== المدرس ===== */
-async function liveStart(title,allow){const{auth,db,F}=await fbLoad(),u=auth.currentUser;if(!u||u.email!=='admin@reda-fr.app')throw new Error('noadmin');
+async function liveStart(title,allow,wantAud){const{auth,db,F}=await fbLoad(),u=auth.currentUser;if(!u||u.email!=='admin@reda-fr.app')throw new Error('noadmin');
   const id=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4));Object.assign(live,{db,F,role:'t',id,n:0,epoch:1,allow,uid:u.uid,rm:'',last:{pids:[],bg:{},objs:{}}});P().view={...st.view};
   await F.setDoc(F.doc(db,'boards',id),{title,active:true,allowDraw:allow,epoch:1,createdAt:F.serverTimestamp(),...liveRoomData()});live.on=true;
   const B=liveSnap();await livePush(liveDiffFull(B));live.last=B;
   live.unsubs.push(F.onSnapshot(F.collection(db,'boards',id,'inbox'),snap=>{const ch=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().ms||0)-(b.data().ms||0));
     for(const d of ch){const x=d.data();if(live.allow)for(const op of x.ops||[])applyOp(op,false,x.u);F.deleteDoc(d.ref).catch(()=>{})}if(ch.length){dirty=true;need();liveTick()}}));
-  $('#t_live').classList.add('on');return id}
+  $('#t_live').classList.add('on');live.audErr=false;if(wantAud){if(!(await audStart()))live.audErr=true}return id}
 const liveLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'board.html?room='+live.id;
-async function liveEnd(){const{F,db,id}=live;live.on=false;clearTimeout(live.t);live.unsubs.forEach(u=>u());live.unsubs=[];$('#t_live').classList.remove('on');
+async function liveEnd(){const{F,db,id}=live;live.on=false;await audStop();clearTimeout(live.t);live.unsubs.forEach(u=>u());live.unsubs=[];$('#t_live').classList.remove('on');
   try{await F.updateDoc(F.doc(db,'boards',id),{active:false});
+    try{const rs=await F.getDocs(F.collection(db,'boards',id,'rtc'));for(const r of rs.docs){for(const sub of ['tc','sc']){const q=await F.getDocs(F.collection(r.ref,sub));for(const d of q.docs)await F.deleteDoc(d.ref)}await F.deleteDoc(r.ref)}}catch(e){}
     for(const col of [...Array(live.epoch).keys()].map(i=>'e'+(i+1)).concat('inbox')){const sn=await F.getDocs(F.collection(db,'boards',id,col));let b=F.writeBatch(db),c=0;for(const d of sn.docs){b.delete(d.ref);if(++c>=400){await b.commit();b=F.writeBatch(db);c=0}}if(c)await b.commit()}
     await F.deleteDoc(F.doc(db,'boards',id))}catch(e){console.warn(e)}}
 function openLive(){hidePops();
@@ -729,20 +768,23 @@ function openLive(){hidePops();
     openMod(`<h2>🔴 البث المباشر شغّال</h2><div class="hint">ابعت الرابط للطلاب (لازم يكونوا مسجلين دخول في المنصة على نفس المتصفح).</div>
      <input id="lvL" readonly dir="ltr" value="${link}" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);font:600 .82rem var(--fb)">
      <div class="row" style="margin-top:10px"><button class="btn fill" id="lvC">نسخ الرابط</button><button class="btn" id="lvW">واتساب</button></div>
+     <div class="hint" style="margin-top:12px">الصوت</div><div class="row"><button class="chip ${aud.stream?'on':''}" id="lvM">${aud.stream?(aud.stream.getAudioTracks()[0]?.enabled?'🎤 الميكروفون شغال (اضغط للكتم)':'🔇 الميكروفون مكتوم (اضغط للتشغيل)'):'🎤 شغّل الميكروفون'}</button><span class="hint" id="lvN" style="align-self:center"></span></div>
      <div class="hint" style="margin-top:12px">سماح للطلاب بالكتابة والرسم</div><div class="row"><button class="chip ${live.allow?'on':''}" id="lvA">${live.allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'}</button></div>
      <div class="row" style="margin-top:16px"><button class="btn" id="lvX" style="background:#b3261e;color:#fff;border-color:#b3261e">إنهاء البث</button><button class="btn" id="lvK">إغلاق</button></div>`);
     $('#lvC').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('تم نسخ الرابط ✓')}catch(e){$('#lvL').select();document.execCommand('copy');toast('تم نسخ الرابط ✓')}};
     $('#lvW').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('سبورة مباشرة الآن 👨‍🏫\n'+link),'_blank');
     $('#lvA').onclick=async e=>{live.allow=!live.allow;try{await live.F.updateDoc(live.F.doc(live.db,'boards',live.id),{allowDraw:live.allow})}catch(x){}e.target.classList.toggle('on',live.allow);e.target.textContent=live.allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'};
+    audCount();$('#lvM').onclick=async e=>{const b=e.target;if(!aud.stream){b.textContent='جاري التشغيل…';if(!(await audStart())){b.textContent='🎤 شغّل الميكروفون';toast('تعذر تشغيل الميكروفون: اسمح للموقع بالوصول له');return}}else{const on=aud.stream.getAudioTracks()[0].enabled;audMute(on)}
+      const en=aud.stream.getAudioTracks()[0].enabled;b.classList.toggle('on',en);b.textContent=en?'🎤 الميكروفون شغال (اضغط للكتم)':'🔇 الميكروفون مكتوم (اضغط للتشغيل)'};
     $('#lvK').onclick=closeMod;$('#lvX').onclick=async()=>{if(!confirm('إنهاء البث وحذف بياناته من السيرفر؟ (سبورتك عندك تفضل زي ما هي)'))return;closeMod();await liveEnd();toast('تم إنهاء البث')};return}
   openMod(`<h2>🔴 سبورة مباشرة</h2><div class="hint">الطلاب يفتحوا رابط ويشوفوا شرحك لايف على موبايلاتهم، ولو سمحت يكتبوا معاك.</div>
    <label class="fl2">اسم الحصة<input id="lvT" maxlength="80" value="حصة ${new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}"></label>
-   <div class="row" style="margin-top:8px"><button class="chip" id="lvA">الطلاب مشاهدة فقط</button></div>
+   <div class="row" style="margin-top:8px"><button class="chip on" id="lvAu">🎤 بث صوتي (الميكروفون)</button><button class="chip" id="lvA">الطلاب مشاهدة فقط</button></div>
    <div class="hint" id="lvH" style="margin-top:8px">الصور وملفات الـPDF اللي بتفتحها مش بتظهر عند الطلاب (الكتابة والرسم والأشكال والملصقات بتظهر).</div>
    <div class="row" style="margin-top:14px"><button class="btn fill" id="lvG">${ic('live')} ابدأ البث</button><button class="btn" id="lvK">إلغاء</button></div>`);
-  let allow=false;$('#lvA').onclick=e=>{allow=!allow;e.target.classList.toggle('on',allow);e.target.textContent=allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'};$('#lvK').onclick=closeMod;
+  let allow=false,wantAud=true;$('#lvAu').onclick=e=>{wantAud=!wantAud;e.target.classList.toggle('on',wantAud);e.target.textContent=wantAud?'🎤 بث صوتي (الميكروفون)':'بدون صوت'};$('#lvA').onclick=e=>{allow=!allow;e.target.classList.toggle('on',allow);e.target.textContent=allow?'✓ مسموح للطلاب بالكتابة':'الطلاب مشاهدة فقط'};$('#lvK').onclick=closeMod;
   $('#lvG').onclick=async()=>{const b=$('#lvG'),h=$('#lvH');b.disabled=true;h.style.color='';h.textContent='جاري تجهيز البث…';
-    try{await liveStart($('#lvT').value.trim()||'حصة مباشرة',allow);live.allow=allow;closeMod();openLive()}
+    try{await liveStart($('#lvT').value.trim()||'حصة مباشرة',allow,wantAud);live.allow=allow;closeMod();if(live.audErr)toast('الميكروفون ما اشتغلش (اسمح للموقع بالوصول له) — البث شغال بدون صوت',4200);openLive()}
     catch(er){b.disabled=false;h.style.color='#ff8a7a';if(er.message==='noadmin')h.innerHTML='لازم تكون داخل بحساب الأدمن. افتح <a href="./" target="_blank" style="color:var(--gold2)">المنصة</a> وسجّل دخول ثم ارجع وجرب تاني.';else h.textContent=er.code==='permission-denied'?'مفيش صلاحية: انشر قواعد Firestore الجديدة (firestore.rules) من الكونسول.':'تعذر البدء: '+(er.message||er)}}}
 /* ===== الطالب ===== */
 function vMsg(h){$('#vmc').innerHTML=h;$('#vmsg').classList.add('show')}
@@ -758,8 +800,8 @@ async function enterViewer(){document.body.classList.add('viewer');live.role='s'
     if(!u){vMsg('<h2>سجّل دخولك الأول</h2><p class="hint">لازم تكون داخل بحسابك في المنصة على نفس المتصفح، وبعدها افتح رابط السبورة تاني.</p><div class="row" style="justify-content:center"><a class="btn fill" href="./">فتح المنصة</a></div>');return}
     Object.assign(live,{db,F,id:RURL,uid:u.uid,on:true,last:{pids:[],bg:{},objs:{}}});let cur=null;
     const rr=F.doc(db,'boards',RURL);
-    live.unsubs.push(F.onSnapshot(rr,sn=>{if(!sn.exists()||sn.data().active===false){live.on=false;vMsg('<h2>انتهت الحصة</h2><p class="hint">السبورة المباشرة دي اتقفلت أو الرابط مش صحيح.</p>');return}
-      const r=sn.data();live.room=r;$('#vTitle').textContent=r.title||'سبورة مباشرة';live.allow=!!r.allowDraw;
+    live.unsubs.push(F.onSnapshot(rr,sn=>{if(!sn.exists()||sn.data().active===false){live.on=false;if(aud.pc){try{aud.pc.close()}catch(e){}aud.pc=null}vMsg('<h2>انتهت الحصة</h2><p class="hint">السبورة المباشرة دي اتقفلت أو الرابط مش صحيح.</p>');return}
+      const r=sn.data();live.room=r;audUi();$('#vTitle').textContent=r.title||'سبورة مباشرة';live.allow=!!r.allowDraw;
       if(cur===null){$('#vmsg').classList.remove('show')}
       if(buildViewerDock._a!==live.allow){buildViewerDock._a=live.allow;buildViewerDock(live.allow)}
       if(cur!==r.epoch){live.unsubs.filter(x=>x._ops).forEach(x=>x());live.unsubs=live.unsubs.filter(x=>!x._ops);cur=r.epoch;live.reset=true;live.replay=true;

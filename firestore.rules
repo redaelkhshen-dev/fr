@@ -78,8 +78,19 @@ service cloud.firestore {
       allow read: if isAdmin() || isActiveStudent();
       allow write: if isAdmin();
       match /{col}/{opId} {
-        allow read: if isAdmin() || (isActiveStudent() && col != 'inbox');
+        allow read: if isAdmin() || (isActiveStudent() && col != 'inbox' && col != 'rtc');
         allow write: if isAdmin();
+      }
+      // تشوير الصوت (WebRTC): كل طالب يرى ويكتب في مستنده فقط
+      match /rtc/{u} {
+        allow read: if isAdmin() || (isActiveStudent() && request.auth.uid == u);
+        allow create, update: if isAdmin() || (isActiveStudent() && request.auth.uid == u);
+        allow delete: if isAdmin();
+        match /{side}/{c} {
+          allow read: if isAdmin() || (isActiveStudent() && request.auth.uid == u);
+          allow create: if isAdmin() || (isActiveStudent() && request.auth.uid == u);
+          allow delete: if isAdmin();
+        }
       }
       match /inbox/{opId} {
         allow create: if isActiveStudent()
