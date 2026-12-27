@@ -837,17 +837,18 @@ function openMod(h){$('#mc').innerHTML=h;$('#mod').classList.add('show')}
 function closeMod(){$('#mc').classList.remove('kwide');$('#mod').classList.remove('show');const v=$('#mc video');if(v){v.pause();URL.revokeObjectURL(v.src)}$('#mc').innerHTML=''}
 $('#mod').addEventListener('pointerdown',e=>{if(e.target.id==='mod')closeMod()});
 /* ===== التسجيل ===== */
-const rc={on:false,mic:true,cam:false,q:720,rec:null,chunks:[],t0:0,acc:0,paused:false,stream:null,ms:null,cs:null,rcv:null,raf:0,aud:null};
+const rc={on:false,mic:true,cam:false,q:720,fmt:'webm',rec:null,chunks:[],t0:0,acc:0,paused:false,stream:null,ms:null,cs:null,rcv:null,raf:0,aud:null};
 function recBtn(b){if(rc.on)return;togglePop('pRec',b)}
 function buildRecPop(){$('#pRec').innerHTML=`<h4>تسجيل الشرح (صوت + فيديو)</h4>
   <button class="sw ${rc.mic?'on':''}" id="rcMic"><span>${ic('mic',18)} تسجيل صوتك</span><i></i></button>
   <button class="sw ${rc.cam?'on':''}" id="rcCam"><span>${ic('cam',18)} كاميرا بجانب السبورة</span><i></i></button>
   <div class="hint">الجودة</div><div class="row">${[[720,'HD 720p'],[1080,'Full HD']].map(a=>`<button class="chip ${rc.q===a[0]?'on':''}" data-q="${a[0]}">${a[1]}</button>`).join('')}</div>
+  <div class="hint">الصيغة</div><div class="row">${[['webm','WebM (الأضمن)'],['mp4','MP4 (تجريبي)']].map(a=>`<button class="chip ${rc.fmt===a[0]?'on':''}" data-f="${a[0]}">${a[1]}</button>`).join('')}</div>
   <div class="hint">يسجّل كل ما يحدث على السبورة (كتابة، تحريك، ليزر، تغيير الصفحات) مع صوتك.</div>
   <button class="btn red" id="rcGo" style="width:100%;margin-top:6px">${ic('rec')} ابدأ التسجيل</button>`;
   $('#rcMic').onclick=e=>{rc.mic=!rc.mic;e.currentTarget.classList.toggle('on',rc.mic)};$('#rcCam').onclick=e=>{rc.cam=!rc.cam;e.currentTarget.classList.toggle('on',rc.cam)};
-  $('#pRec').onclick=e=>{const b=e.target.closest('[data-q]');if(b){rc.q=+b.dataset.q;buildRecPop()}};$('#rcGo').onclick=startRec}
-function pickMime(){const c=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
+  $('#pRec').onclick=e=>{const b=e.target.closest('[data-q]');if(b){rc.q=+b.dataset.q;buildRecPop();return}const f=e.target.closest('[data-f]');if(f){rc.fmt=f.dataset.f;buildRecPop()}};$('#rcGo').onclick=startRec}
+function pickMime(){const c=rc.fmt==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm']:['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4'];return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
 async function startRec(){hidePops();
   if(!window.MediaRecorder||!cv.captureStream&&!document.createElement('canvas').captureStream){toast('المتصفح لا يدعم التسجيل — استخدم Chrome أو Edge');return}
   rc.rcv=document.createElement('canvas');const asp=innerWidth/innerHeight,H=rc.q,W=Math.round(H*asp/2)*2;rc.rcv.width=W;rc.rcv.height=H;const rctx=rc.rcv.getContext('2d');rctx.drawImage(cv,0,0,W,H);
@@ -856,7 +857,8 @@ async function startRec(){hidePops();
   if(rc.cam){try{rc.cs=await navigator.mediaDevices.getUserMedia({video:{width:640,height:640,facingMode:'user'}});const v=$('#cam');v.srcObject=rc.cs;v.hidden=false;v.play()}catch(e){toast('لم يُسمح بالكاميرا',3000);rc.cs=null}}
   const mime=pickMime();rc.mime=mime||'video/webm';rc.chunks=[];
   try{rc.rec=new MediaRecorder(vs,{mimeType:mime||undefined,videoBitsPerSecond:rc.q>=1080?8e6:4.5e6,audioBitsPerSecond:128e3})}catch(e){rc.rec=new MediaRecorder(vs)}
-  rc.rec.ondataavailable=e=>{if(e.data&&e.data.size)rc.chunks.push(e.data)};rc.rec.onstop=finishRec;rc.rec.start(1000);
+  rc.rec.ondataavailable=e=>{if(e.data&&e.data.size)rc.chunks.push(e.data)};rc.rec.onstop=finishRec;rc.err=null;rc.rec.onerror=e=>{rc.err=(e.error&&e.error.message)||'خطأ في المسجّل';try{if(rc.rec.state!=='inactive')rc.rec.stop()}catch(x){}};rc.rec.start(1000);
+  clearTimeout(rc.wd);rc.wd=setTimeout(()=>{if(rc.on&&!rc.chunks.length){rc.err='المتصفح لم يبدأ كتابة الفيديو';try{rc.rec.stop()}catch(x){}}},4500);
   rc.on=true;rc.paused=false;rc.t0=performance.now();rc.acc=0;$('#recbar').classList.add('show');$('#recbar').classList.remove('paused');$('#t_rec').classList.add('on');$('#rPause').innerHTML=ic('pause');
   const cam=$('#cam');
   const loop=()=>{if(!rc.on)return;rctx.drawImage(cv,0,0,W,H);
@@ -872,7 +874,8 @@ $('#rPause').onclick=()=>{if(!rc.on)return;if(!rc.paused){rc.rec.pause();rc.acc+
 $('#rStop').onclick=()=>{if(!rc.on)return;rc.on=false;try{rc.rec.stop()}catch(e){}};
 function finishRec(){rc.on=false;cancelAnimationFrame(rc.raf);cancelAnimationFrame(rc.mraf);clearInterval(rc.keep);[rc.ms,rc.cs].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));if(rc.aud)try{rc.aud.close()}catch(e){}rc.aud=null;
   $('#cam').hidden=true;$('#cam').srcObject=null;$('#recbar').classList.remove('show');$('#t_rec').classList.remove('on');$('#mt').style.width='0';
-  const type=rc.mime.split(';')[0],ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(rc.chunks,{type}),url=URL.createObjectURL(blob),mb=(blob.size/1048576).toFixed(1);rc.chunks=[];
+  clearTimeout(rc.wd);const type=(rc.rec&&rc.rec.mimeType||rc.mime).split(';')[0]||'video/webm',ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(rc.chunks,{type}),url=URL.createObjectURL(blob),mb=(blob.size/1048576).toFixed(1);rc.chunks=[];
+  if(blob.size<3000){openMod(`<h2>التسجيل ما اتحفظش</h2><div class="hint">${rc.err?'السبب: '+rc.err+'. ':''}المتصفح طلّع تسجيل فاضي.${rc.fmt==='mp4'?' جرّب صيغة <b>WebM</b> (الأضمن).':' جرّب Chrome أو Edge حديث، وتأكد إن التبويب كان ظاهر أثناء التسجيل.'}</div><div class="row" style="margin-top:12px"><button class="btn fill" id="rcX">حسنًا</button></div>`);$('#rcX').onclick=closeMod;return}
   openMod(`<h2>تم حفظ التسجيل ✓</h2><video src="${url}" controls playsinline></video><div class="hint">الحجم ${mb} ميجا · الصيغة ${ext.toUpperCase()}${ext==='webm'?' (تُفتح في Chrome وVLC، ولو احتجت MP4 استخدم محوّل أو جرّب Chrome حديث)':''}</div>
    <div class="row" style="margin-top:12px"><button class="btn fill" id="rcDl">${ic('dl')} تنزيل الفيديو</button><button class="btn" id="rcX">إغلاق</button></div>`);
   $('#rcDl').onclick=()=>dlBlob(blob,'شرح-مسيو-رضا_'+stamp()+'.'+ext);$('#rcX').onclick=closeMod}
