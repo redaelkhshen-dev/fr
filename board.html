@@ -749,13 +749,13 @@ const aud={stream:null,out:null,ctx:null,pcs:new Map(),unsub:null,seen:new Map()
 const sdpOf=d=>({type:d.type,sdp:d.sdp});
 function audCount(){const a=[...aud.pcs.values()],n=a.filter(p=>p.connectionState==='connected').length,m=a.length-n;const e=$('#lvN');if(e)e.textContent=n+' بيسمعوك'+(m?' · '+m+' بيحاولوا يتصلوا':'')}
 async function audStart(){if(aud.stream)return true;
-  try{aud.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}})}catch(e){return false}
+  try{aud.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false,channelCount:1,sampleRate:48000}})}catch(e){return false}
   /* معالجة الصوت: قص الهمهمة المنخفضة + ضغط ديناميكي + رفع المستوى + ليميتر ضد التشويش */
-  try{const C=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000}),src=C.createMediaStreamSource(aud.stream),hp=C.createBiquadFilter(),pk=C.createBiquadFilter(),cp=C.createDynamicsCompressor(),mg=C.createGain(),lm=C.createDynamicsCompressor(),dst=C.createMediaStreamDestination();
-    hp.type='highpass';hp.frequency.value=95;pk.type='peaking';pk.frequency.value=3200;pk.gain.value=3;pk.Q.value=.9;
-    cp.threshold.value=-26;cp.knee.value=18;cp.ratio.value=3.5;cp.attack.value=.004;cp.release.value=.22;mg.gain.value=1.9;
-    lm.threshold.value=-4;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.08;
-    src.connect(hp);hp.connect(pk);pk.connect(cp);cp.connect(mg);mg.connect(lm);lm.connect(dst);aud.ctx=C;aud.out=dst.stream;if(C.state==='suspended')C.resume()}catch(e){aud.out=aud.stream}
+  try{const C=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000}),src=C.createMediaStreamSource(aud.stream),hp=C.createBiquadFilter(),lp=C.createBiquadFilter(),pk=C.createBiquadFilter(),cp=C.createDynamicsCompressor(),mg=C.createGain(),lm=C.createDynamicsCompressor(),dst=C.createMediaStreamDestination();
+    hp.type='highpass';hp.frequency.value=120;hp.Q.value=.7;lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=.7;pk.type='peaking';pk.frequency.value=3000;pk.gain.value=2;pk.Q.value=.9;
+    cp.threshold.value=-24;cp.knee.value=20;cp.ratio.value=3;cp.attack.value=.01;cp.release.value=.25;mg.gain.value=1.5;
+    lm.threshold.value=-3;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.08;
+    src.connect(hp);hp.connect(lp);lp.connect(pk);pk.connect(cp);cp.connect(mg);mg.connect(lm);lm.connect(dst);aud.ctx=C;aud.out=dst.stream;if(C.state==='suspended')C.resume()}catch(e){aud.out=aud.stream}
   const{F,db,id}=live;aud.unsub=F.onSnapshot(F.collection(db,'boards',id,'rtc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data(),u=ch.doc.id;if(!d.join||aud.seen.get(u)===d.join)return;aud.seen.set(u,d.join);audPeer(u)}));
   await F.updateDoc(F.doc(db,'boards',id),{audio:true});return true}
 async function audPeer(u){const{F,db,id}=live;try{aud.pcs.get(u)?.close()}catch(e){}
@@ -786,10 +786,10 @@ async function audJoin(){if(aud.pc)return;const{F,db,id,uid}=live,base=F.doc(db,
   live.unsubs.push(F.onSnapshot(base,async sn=>{const d=sn.data();if(!d||!d.offer||handled)return;handled=true;try{await pc.setRemoteDescription(sdpOf(d.offer));const an=await pc.createAnswer();await pc.setLocalDescription(an);await F.updateDoc(base,{answer:sdpOf(an)});ready=true;for(const c of pend.splice(0))pc.addIceCandidate(c).catch(()=>{})}catch(e){console.warn(e);setVSt('تعذر توصيل الصوت')}}));
   live.unsubs.push(F.onSnapshot(F.collection(base,'tc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;let c;try{c=JSON.parse(ch.doc.data().c)}catch(e){return}ready?pc.addIceCandidate(c).catch(()=>{}):pend.push(c)})))}
 const VOLK='rb_vol';
-function audVol(){let v=1.8;try{const x=parseFloat(localStorage.getItem(VOLK));if(x>=0&&x<=3)v=x}catch(e){}return v}
+function audVol(){let v=1.2;try{const x=parseFloat(localStorage.getItem(VOLK));if(x>=0&&x<=3)v=x}catch(e){}return v}
 function audCtxRun(){if(aud.sc&&aud.sc.state==='suspended')aud.sc.resume().catch(()=>{})}
 function audBoost(stream){try{if(!aud.sc)aud.sc=new(window.AudioContext||window.webkitAudioContext)();const C=aud.sc;if(aud.node)try{aud.node.disconnect()}catch(e){}
-  const src=C.createMediaStreamSource(stream),g=C.createGain(),cp=C.createDynamicsCompressor();g.gain.value=aud.mut?0:audVol();cp.threshold.value=-8;cp.knee.value=6;cp.ratio.value=12;cp.attack.value=.003;cp.release.value=.1;src.connect(g);g.connect(cp);cp.connect(C.destination);aud.gn=g;aud.node=src;audCtxRun()}catch(e){aud.el.muted=false}}
+  const src=C.createMediaStreamSource(stream),g=C.createGain(),cp=C.createDynamicsCompressor();g.gain.value=aud.mut?0:audVol();cp.threshold.value=-3;cp.knee.value=6;cp.ratio.value=6;cp.attack.value=.005;cp.release.value=.15;src.connect(g);g.connect(cp);cp.connect(C.destination);aud.gn=g;aud.node=src;audCtxRun()}catch(e){aud.el.muted=false}}
 function audUi(){const b=$('#vAu');if(!b)return;const r=live.room;if(!r||!r.audio){b.style.display='none';return}b.style.display='';
   if(!aud.pc){b.textContent='🔊 فعّل الصوت';b.classList.remove('on')}
   else if(aud.joined==='wait'){b.textContent='جاري توصيل الصوت…';b.classList.remove('on')}
