@@ -690,7 +690,7 @@ function openSend(){hidePops();const multi=st.pages.length>1;
 const RURL=(new URLSearchParams(location.search).get('room')||'').replace(/[^\w-]/g,'')||null;
 const live={on:false,role:null,id:null,n:0,epoch:1,last:null,uid:null,db:null,F:null,unsubs:[],allow:false,follow:true,t:0,rt:0,chain:Promise.resolve(),reset:false,replay:true,rm:'',room:null,applied:''};
 const pidOf=p=>p.pid||(p.pid=nid());
-const tracked=o=>o.t!=='img'&&!o.lock;
+const tracked=o=>o.t==='img'?live.role==='t':!o.lock;
 function cleanObj(o){const c=JSON.parse(JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v));delete c.lock;if(c.t==='s'&&c.p)c.p=c.p.map(v=>Math.round(v*10)/10);return c}
 function liveSnap(){const S={pids:[],bg:{},objs:{}};for(const p of st.pages){const id=pidOf(p);S.pids.push(id);S.bg[id]=p.bg;const m=new Map();for(const o of p.objs){if(!tracked(o))continue;if(live.role==='s'&&!o.by)o.by=live.uid;m.set(o.id,o)}S.objs[id]=m}return S}
 const subseq=(a,b)=>{let i=0;for(const x of b)if(a[i]===x)i++;return i===a.length};
@@ -701,7 +701,7 @@ function liveDiff(A,B){const ops=[];if(!subseq(A.pids,B.pids))return null;
     b.forEach((o,k)=>{const q=a.get(k);if(!q)ops.push({t:'add',pg:id,o:cleanObj(o)});else if(q!==o)ops.push({t:'mod',pg:id,o:cleanObj(o)})})}
   return ops}
 /* تطبيق عملية قادمة من بعيد (مع تحديث لقطات التراجع حتى لا تُمحى بالتراجع) */
-function applyOp(op,track,from){const pg=st.pages.find(p=>p.pid===op.pg),L=live.last;
+function applyOp(op,track,from){if(op.t==='img'){if(from||!op.id||!op.url||st.imgs[op.id])return;st.imgs[op.id]={url:op.url};delete imgCache[op.id];dirty=true;need();return}const pg=st.pages.find(p=>p.pid===op.pg),L=live.last;
   if(op.t==='np'){if(live.reset){st.pages=[];live.reset=false;st.pi=0}if(st.pages.some(p=>p.pid===op.pg))return;const np=newPage(op.bg);np.pid=op.pg;const i=op.after?st.pages.findIndex(p=>p.pid===op.after)+1:0;st.pages.splice(i,0,np);if(st.pages.length>1&&i<=st.pi)st.pi++;
     if(track&&L){L.pids=st.pages.map(p=>p.pid);L.bg[op.pg]=op.bg;L.objs[op.pg]=new Map()}return}
   if(!pg)return;
@@ -717,14 +717,21 @@ function applyOp(op,track,from){const pg=st.pages.find(p=>p.pid===op.pg),L=live.
     pg.objs=put(pg.objs);pg.undo=pg.undo.map(put);pg.redo=pg.redo.map(put);
     if(track&&L&&L.objs[pg.pid]&&!o.lock)L.objs[pg.pid].set(o.id,o)}}
 /* إرسال */
+/* صور وصفحات PDF: تُضغط وتُرسل كعملية 'img' قبل أول عنصر يستخدمها */
+async function imgSmall(iid){const m=st.imgs[iid];if(!m)return null;const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=m.url});if(!im)return null;
+  let sc=Math.min(1,1300/Math.max(im.naturalWidth,im.naturalHeight)),q=.8,d='';
+  for(let g=0;g<14;g++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<=420000)break;if(q>.5)q-=.1;else{sc*=.82;q=.75}}
+  return d.length<=900000?d:null}
+async function liveImgOps(B){const ops=[];live.sent=live.sent||new Set();for(const id of B.pids)B.objs[id].forEach(o=>{if(o.t==='img'&&o.iid&&!live.sent.has(o.iid))ops.push(o.iid)});
+  const out=[];for(const iid of ops){live.sent.add(iid);const url=await imgSmall(iid);if(url)out.push({t:'img',id:iid,url})}return out}
 function liveTick(){if(!live.on)return;clearTimeout(live.t);live.t=setTimeout(()=>{live.chain=live.chain.then(liveDoSync).catch(e=>console.warn('live',e))},90)}
 function chunkOps(ops){const out=[];let cur=[],sz=0;for(const o of ops){const n=JSON.stringify(o).length;if(cur.length&&sz+n>450000){out.push(cur);cur=[];sz=0}cur.push(o);sz+=n}if(cur.length)out.push(cur);return out}
 async function livePush(ops){const{F,db}=live;for(const ch of chunkOps(ops)){if(live.role==='t'){live.n++;await F.setDoc(F.doc(db,'boards',live.id,'e'+live.epoch,String(live.n).padStart(8,'0')),{n:live.n,ops:ch})}else await F.addDoc(F.collection(db,'boards',live.id,'inbox'),{u:live.uid,ms:Date.now(),ops:ch})}}
 async function liveDoSync(){if(!live.on)return;const B=liveSnap(),A=live.last;let ops=liveDiff(A,B);
   if(ops===null){if(live.role==='t'){await liveResync();return}live.last=B;return}
-  live.last=B;if(ops.length){try{await livePush(ops);setVSt('')}catch(e){console.warn(e);if(live.role==='s'){setVSt('تعذر الإرسال');if(e.code==='permission-denied')toast('المدرس لم يسمح بالكتابة الآن')}else toast('تعذر إرسال آخر تغيير للطلاب')}}
+  live.last=B;if(live.role==='t'){const io=await liveImgOps(B);if(io.length)ops=[...io,...ops]}if(ops.length){try{await livePush(ops);setVSt('')}catch(e){console.warn(e);if(live.role==='s'){setVSt('تعذر الإرسال');if(e.code==='permission-denied')toast('المدرس لم يسمح بالكتابة الآن')}else toast('تعذر إرسال آخر تغيير للطلاب')}}
   if(live.role==='t')liveRoomSoon()}
-async function liveResync(){const{F,db}=live,B=liveSnap();live.epoch++;live.n=0;await livePush(liveDiffFull(B));live.last=B;await F.updateDoc(F.doc(db,'boards',live.id),{epoch:live.epoch,...liveRoomData()});live.rm=JSON.stringify(liveRoomData())}
+async function liveResync(){const{F,db}=live,B=liveSnap();live.epoch++;live.n=0;live.sent=new Set();await livePush([...await liveImgOps(B),...liveDiffFull(B)]);live.last=B;await F.updateDoc(F.doc(db,'boards',live.id),{epoch:live.epoch,...liveRoomData()});live.rm=JSON.stringify(liveRoomData())}
 const liveDiffFull=B=>liveDiff({pids:[],bg:{},objs:{}},B);
 function liveRoomData(){const v=st.view;return{pi:pidOf(P()),vw:{x:Math.round(v.x*10)/10,y:Math.round(v.y*10)/10,w:Math.round(innerWidth/v.s*10)/10,h:Math.round(innerHeight/v.s*10)/10}}}
 function liveRoomSoon(){if(!live.on||live.role!=='t'||live.rt)return;live.rt=setTimeout(async()=>{live.rt=0;try{const d=liveRoomData(),j=JSON.stringify(d);if(j!==live.rm){live.rm=j;await live.F.updateDoc(live.F.doc(live.db,'boards',live.id),d)}}catch(e){}},320)}
@@ -794,7 +801,7 @@ $('#vVol').oninput=e=>{const v=e.target.value/100;try{localStorage.setItem(VOLK,
 async function liveStart(title,allow,wantAud){const{auth,db,F}=await fbLoad(),u=auth.currentUser;if(!u||u.email!=='admin@reda-fr.app')throw new Error('noadmin');
   const id=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4));Object.assign(live,{db,F,role:'t',id,n:0,epoch:1,allow,uid:u.uid,rm:'',last:{pids:[],bg:{},objs:{}}});P().view={...st.view};
   await F.setDoc(F.doc(db,'boards',id),{title,active:true,allowDraw:allow,epoch:1,createdAt:F.serverTimestamp(),...liveRoomData()});live.on=true;
-  const B=liveSnap();await livePush(liveDiffFull(B));live.last=B;
+  live.sent=new Set();const B=liveSnap();await livePush([...await liveImgOps(B),...liveDiffFull(B)]);live.last=B;
   live.unsubs.push(F.onSnapshot(F.collection(db,'boards',id,'inbox'),snap=>{const ch=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc).sort((a,b)=>(a.data().ms||0)-(b.data().ms||0));
     for(const d of ch){const x=d.data();if(live.allow)for(const op of x.ops||[])applyOp(op,false,x.u);F.deleteDoc(d.ref).catch(()=>{})}if(ch.length){dirty=true;need();liveTick()}}));
   $('#t_live').classList.add('on');live.audErr=false;if(wantAud){if(!(await audStart()))live.audErr=true}return id}
