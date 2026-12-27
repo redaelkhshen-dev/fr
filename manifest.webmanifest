@@ -30,7 +30,7 @@
     }
   ],
   "id": "./",
-  "orientation": "portrait",
+  "orientation": "any",
   "categories": [
     "education"
   ],

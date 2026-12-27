@@ -924,7 +924,7 @@ addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==
   if(e.key==='?'||e.key==='؟'){showKeys();return}
   if(k==='arrowright')goPage(st.pi-1);if(k==='arrowleft')goPage(st.pi+1);if(k==='escape'){hidePops();closeMod();(st.sel=null,st.ms=null);need()}});
 addEventListener('keyup',e=>{if(e.key===' '){space=false;cv.style.cursor=''}});
-addEventListener('resize',()=>{dpr=Math.max(1,Math.min(2,devicePixelRatio||1));resize()});
+addEventListener('resize',()=>{dpr=Math.max(1,Math.min(2,devicePixelRatio||1));resize();if(typeof RURL!=='undefined'&&RURL&&live.role==='s')setTimeout(()=>{resize();applyFollow()},60)});addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
 /* ===== الحفظ التلقائي (IndexedDB) ===== */
 let db=null,saveT=0;
 const idb=()=>new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open('reda-board',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)});
