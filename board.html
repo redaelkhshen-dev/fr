@@ -90,6 +90,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:99px;font-weight:700;font-size:.9rem;display:none;max-width:90vw;text-align:center}
 #toast.show{display:block;animation:pp .2s both}
 #drop{position:fixed;inset:0;display:none;place-items:center;z-index:45;background:rgba(212,167,58,.18);border:4px dashed var(--gold);font-size:1.6rem;font-weight:800;pointer-events:none}#drop.show{display:grid}
+body:not(.isadmin) #t_send,body:not(.isadmin) #t_live{display:none}
 #t_live.on svg{color:#ff5b5b;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.35}}
 #vbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:22;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:7px 14px;border-radius:20px;max-width:calc(100vw - 20px)}
 body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer #welcome{display:none!important}body.viewer.ro .props{display:none!important}
@@ -492,7 +493,7 @@ const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر
 $('#dock').innerHTML=TOOLS.map(t=>t==='|'?'<span class="sep"></span>':`<button class="tl ${t[0]==='rec'?'rec':''}" data-t="${t[0]}" id="t_${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='shp'){if(st.tool==='shp'||st.tool==='stk')return togglePop('pShape',b);setTool('shp');return togglePop('pShape',b)}
-  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if(t==='send')return openSend();if(t==='live')return openLive();if(t==='rec')return recBtn(b);
+  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if((t==='send'||t==='live')&&!document.body.classList.contains('isadmin'))return;if(t==='send')return openSend();if(t==='live')return openLive();if(t==='rec')return recBtn(b);
   setTool(t)});
 const HI={top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',props:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
@@ -910,7 +911,10 @@ async function restore(){try{const d=await idb(),r=await new Promise((res,rej)=>
   $('#welcome').style.display='none';toast('تم استرجاع آخر سبورة · لبدء سبورة جديدة استخدم زر 📄 أعلى الشاشة',3600);dirty=true;need()}catch(e){console.warn('restore',e)}}
 /* ===== تشغيل ===== */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-resize();setTool('pen');updUI();if(RURL)enterViewer();else restore();
+resize();setTool('pen');updUI();if(RURL)enterViewer();else{restore();adminCheck()}
+function setAdm(v){document.body.classList.toggle('isadmin',v);try{v?localStorage.setItem('rb_adm','1'):localStorage.removeItem('rb_adm')}catch(e){}}
+async function adminCheck(){try{if(localStorage.getItem('rb_adm')==='1')document.body.classList.add('isadmin')}catch(e){}
+  try{const{auth}=await fbLoad();setAdm(!!auth.currentUser&&auth.currentUser.email==='admin@reda-fr.app');auth.onAuthStateChanged(u=>setAdm(!!u&&u.email==='admin@reda-fr.app'))}catch(e){}}
 </script>
 </body>
 </html>
