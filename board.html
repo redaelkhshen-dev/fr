@@ -109,7 +109,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><span id="vSt"></span></div>
+<div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><input type="range" id="vVol" min="0" max="300" value="180" title="مستوى الصوت" style="display:none;width:90px;accent-color:#d4a73a"><span id="vSt"></span></div>
 <div id="vmsg"><div class="mc glass" id="vmc"></div></div>
 <div id="welcome"><div><h1>سبورة مسيو رضا الخشن</h1><p>ابدأ بالكتابة، أو افتح ملف PDF / صورة من زر «ملف»</p></div></div>
 <video id="cam" hidden muted playsinline></video>
@@ -719,30 +719,39 @@ function iceList(){return iceP||(iceP=(async()=>{const l=[{urls:'stun:stun.l.goo
   try{const user=(Math.floor(Date.now()/1000)+86400)+':reda',key=await crypto.subtle.importKey('raw',new TextEncoder().encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']),sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(user)),h='staticauth.openrelay.metered.ca';
     l.push({urls:[`turn:${h}:80`,`turn:${h}:443`,`turn:${h}:80?transport=tcp`,`turn:${h}:443?transport=tcp`,`turns:${h}:443?transport=tcp`],username:user,credential:btoa(String.fromCharCode(...new Uint8Array(sig)))})}catch(e){}
   return l})())}
-const aud={stream:null,pcs:new Map(),unsub:null,seen:new Map(),pc:null,el:null,joined:false};
+const aud={stream:null,out:null,ctx:null,pcs:new Map(),unsub:null,seen:new Map(),pc:null,el:null,joined:false};
 const sdpOf=d=>({type:d.type,sdp:d.sdp});
 function audCount(){const a=[...aud.pcs.values()],n=a.filter(p=>p.connectionState==='connected').length,m=a.length-n;const e=$('#lvN');if(e)e.textContent=n+' بيسمعوك'+(m?' · '+m+' بيحاولوا يتصلوا':'')}
 async function audStart(){if(aud.stream)return true;
-  try{aud.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){return false}
+  try{aud.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}})}catch(e){return false}
+  /* معالجة الصوت: قص الهمهمة المنخفضة + ضغط ديناميكي + رفع المستوى + ليميتر ضد التشويش */
+  try{const C=new(window.AudioContext||window.webkitAudioContext)({sampleRate:48000}),src=C.createMediaStreamSource(aud.stream),hp=C.createBiquadFilter(),pk=C.createBiquadFilter(),cp=C.createDynamicsCompressor(),mg=C.createGain(),lm=C.createDynamicsCompressor(),dst=C.createMediaStreamDestination();
+    hp.type='highpass';hp.frequency.value=95;pk.type='peaking';pk.frequency.value=3200;pk.gain.value=3;pk.Q.value=.9;
+    cp.threshold.value=-26;cp.knee.value=18;cp.ratio.value=3.5;cp.attack.value=.004;cp.release.value=.22;mg.gain.value=1.9;
+    lm.threshold.value=-4;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.08;
+    src.connect(hp);hp.connect(pk);pk.connect(cp);cp.connect(mg);mg.connect(lm);lm.connect(dst);aud.ctx=C;aud.out=dst.stream;if(C.state==='suspended')C.resume()}catch(e){aud.out=aud.stream}
   const{F,db,id}=live;aud.unsub=F.onSnapshot(F.collection(db,'boards',id,'rtc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type==='removed')return;const d=ch.doc.data(),u=ch.doc.id;if(!d.join||aud.seen.get(u)===d.join)return;aud.seen.set(u,d.join);audPeer(u)}));
   await F.updateDoc(F.doc(db,'boards',id),{audio:true});return true}
 async function audPeer(u){const{F,db,id}=live;try{aud.pcs.get(u)?.close()}catch(e){}
-  const pc=new RTCPeerConnection({iceServers:await iceList()});aud.pcs.set(u,pc);aud.stream.getAudioTracks().forEach(t=>pc.addTrack(t,aud.stream));
+  const pc=new RTCPeerConnection({iceServers:await iceList()});aud.pcs.set(u,pc);(aud.out||aud.stream).getAudioTracks().forEach(t=>pc.addTrack(t,aud.out||aud.stream));
   const base=F.doc(db,'boards',id,'rtc',u),pend=[],cl=[];let ready=false;
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(base,'tc'),{c:JSON.stringify(e.candidate)}).catch(()=>{})};
   pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)){cl.forEach(f=>f());try{pc.close()}catch(e){}if(aud.pcs.get(u)===pc)aud.pcs.delete(u)}audCount()};setTimeout(audCount,3000);setTimeout(audCount,9000);
-  const off=await pc.createOffer();await pc.setLocalDescription(off);
-  pc.getSenders().forEach(sd=>{try{const pr=sd.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=40000;sd.setParameters(pr).catch(()=>{})}catch(e){}});
+  const off=await pc.createOffer();off.sdp=tuneSdp(off.sdp);await pc.setLocalDescription(off);
+  pc.getSenders().forEach(sd=>{try{const pr=sd.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=64000;sd.setParameters(pr).catch(()=>{})}catch(e){}});
   await F.updateDoc(base,{offer:sdpOf(off),ms:Date.now()});
   cl.push(F.onSnapshot(base,async sn=>{const d=sn.data();if(d&&d.answer&&pc.signalingState==='have-local-offer'){try{await pc.setRemoteDescription(sdpOf(d.answer));ready=true;for(const c of pend.splice(0))pc.addIceCandidate(c).catch(()=>{})}catch(e){}}}));
   cl.push(F.onSnapshot(F.collection(base,'sc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;let c;try{c=JSON.parse(ch.doc.data().c)}catch(e){return}ready?pc.addIceCandidate(c).catch(()=>{}):pend.push(c)})))}
+function tuneSdp(sdp){const m=sdp.match(/a=rtpmap:(\d+) opus\/48000\/2/);if(!m)return sdp;const pt=m[1],add='stereo=0;sprop-stereo=0;useinbandfec=1;maxaveragebitrate=64000;maxplaybackrate=48000;usedtx=0',re=new RegExp('a=fmtp:'+pt+' ([^\\r\\n]*)');
+  if(re.test(sdp))return sdp.replace(re,(x,v)=>'a=fmtp:'+pt+' '+v.replace(/;?(stereo|sprop-stereo|useinbandfec|maxaveragebitrate|maxplaybackrate|usedtx)=\d+/g,'')+';'+add);
+  return sdp.replace(m[0],m[0]+'\r\na=fmtp:'+pt+' '+add)}
 function audMute(m){aud.stream&&aud.stream.getAudioTracks().forEach(t=>t.enabled=!m)}
-async function audStop(){try{aud.unsub&&aud.unsub()}catch(e){}aud.pcs.forEach(p=>{try{p.close()}catch(e){}});aud.pcs.clear();aud.seen.clear();if(aud.stream){aud.stream.getTracks().forEach(t=>t.stop());aud.stream=null}}
+async function audStop(){try{aud.unsub&&aud.unsub()}catch(e){}aud.pcs.forEach(p=>{try{p.close()}catch(e){}});aud.pcs.clear();aud.seen.clear();if(aud.stream){aud.stream.getTracks().forEach(t=>t.stop());aud.stream=null}try{aud.ctx&&aud.ctx.close()}catch(e){}aud.ctx=null;aud.out=null}
 /* الطالب */
 async function audJoin(){if(aud.pc)return;const{F,db,id,uid}=live,base=F.doc(db,'boards',id,'rtc',uid),pc=new RTCPeerConnection({iceServers:await iceList()});aud.pc=pc;
   if(!aud.el){aud.el=document.createElement('audio');aud.el.autoplay=true;aud.el.playsInline=true;document.body.appendChild(aud.el)}
   const pend=[];let ready=false,handled=false;
-  pc.ontrack=e=>{aud.el.srcObject=e.streams[0];aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{aud.joined='tap';audUi()})};
+  pc.ontrack=e=>{aud.el.srcObject=e.streams[0];aud.el.muted=true;audBoost(e.streams[0]);aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{aud.joined='tap';audUi()});audCtxRun()};
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(base,'sc'),{c:JSON.stringify(e.candidate)}).catch(()=>{})};
   const fail=m=>{setVSt(m);aud.joined=false;try{pc.close()}catch(e){}if(aud.pc===pc)aud.pc=null;audUi();const b=$('#vAu');b.textContent='🔄 أعد محاولة الصوت';b.style.display=''};
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')fail('الصوت ما اتوصلش — جرّب تبدّل بين الواي فاي والداتا');if(pc.connectionState==='connected'){setVSt('');audUi()}};
@@ -750,12 +759,18 @@ async function audJoin(){if(aud.pc)return;const{F,db,id,uid}=live,base=F.doc(db,
   try{await F.setDoc(base,{join:Date.now()})}catch(e){fail(e.code==='permission-denied'?'مفيش صلاحية للصوت (لازم المدرس ينشر قواعد Firestore الجديدة)':'تعذر بدء الصوت: '+(e.code||e.message));return}aud.joined='wait';audUi();setVSt('جاري توصيل الصوت…');
   live.unsubs.push(F.onSnapshot(base,async sn=>{const d=sn.data();if(!d||!d.offer||handled)return;handled=true;try{await pc.setRemoteDescription(sdpOf(d.offer));const an=await pc.createAnswer();await pc.setLocalDescription(an);await F.updateDoc(base,{answer:sdpOf(an)});ready=true;for(const c of pend.splice(0))pc.addIceCandidate(c).catch(()=>{})}catch(e){console.warn(e);setVSt('تعذر توصيل الصوت')}}));
   live.unsubs.push(F.onSnapshot(F.collection(base,'tc'),sn=>sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;let c;try{c=JSON.parse(ch.doc.data().c)}catch(e){return}ready?pc.addIceCandidate(c).catch(()=>{}):pend.push(c)})))}
+const VOLK='rb_vol';
+function audVol(){let v=1.8;try{const x=parseFloat(localStorage.getItem(VOLK));if(x>=0&&x<=3)v=x}catch(e){}return v}
+function audCtxRun(){if(aud.sc&&aud.sc.state==='suspended')aud.sc.resume().catch(()=>{})}
+function audBoost(stream){try{if(!aud.sc)aud.sc=new(window.AudioContext||window.webkitAudioContext)();const C=aud.sc;if(aud.node)try{aud.node.disconnect()}catch(e){}
+  const src=C.createMediaStreamSource(stream),g=C.createGain(),cp=C.createDynamicsCompressor();g.gain.value=aud.mut?0:audVol();cp.threshold.value=-8;cp.knee.value=6;cp.ratio.value=12;cp.attack.value=.003;cp.release.value=.1;src.connect(g);g.connect(cp);cp.connect(C.destination);aud.gn=g;aud.node=src;audCtxRun()}catch(e){aud.el.muted=false}}
 function audUi(){const b=$('#vAu');if(!b)return;const r=live.room;if(!r||!r.audio){b.style.display='none';return}b.style.display='';
   if(!aud.pc){b.textContent='🔊 فعّل الصوت';b.classList.remove('on')}
   else if(aud.joined==='wait'){b.textContent='جاري توصيل الصوت…';b.classList.remove('on')}
   else if(aud.joined==='tap'){b.textContent='🔊 اضغط لتشغيل الصوت';b.classList.remove('on')}
-  else{b.textContent=aud.el&&aud.el.muted?'🔇 الصوت مكتوم':'🔊 الصوت شغال';b.classList.toggle('on',!(aud.el&&aud.el.muted))}}
-$('#vAu').onclick=()=>{if(!aud.pc){aud.joined=false;return audJoin().catch(e=>{console.warn(e);setVSt('تعذر توصيل الصوت: '+(e.code||e.message))})}if(aud.joined==='tap'){aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{});return}if(aud.el){aud.el.muted=!aud.el.muted;audUi()}};
+  else{b.textContent=aud.mut?'🔇 الصوت مكتوم':'🔊 الصوت شغال';b.classList.toggle('on',!aud.mut)}const v=$('#vVol');v.style.display=(aud.pc&&aud.joined===true)?'':'none'}
+$('#vAu').onclick=()=>{try{if(!aud.sc)aud.sc=new(window.AudioContext||window.webkitAudioContext)();aud.sc.resume().catch(()=>{})}catch(e){}if(!aud.pc){aud.joined=false;return audJoin().catch(e=>{console.warn(e);setVSt('تعذر توصيل الصوت: '+(e.code||e.message))})}if(aud.joined==='tap'){aud.el.play().then(()=>{aud.joined=true;audUi()}).catch(()=>{});return}aud.mut=!aud.mut;if(aud.gn)aud.gn.gain.value=aud.mut?0:audVol();else if(aud.el)aud.el.muted=aud.mut;audUi()};
+$('#vVol').oninput=e=>{const v=e.target.value/100;try{localStorage.setItem(VOLK,v)}catch(x){}aud.mut=false;if(aud.gn)aud.gn.gain.value=v;audUi()};$('#vVol').value=Math.round(audVol()*100);
 /* ===== المدرس ===== */
 async function liveStart(title,allow,wantAud){const{auth,db,F}=await fbLoad(),u=auth.currentUser;if(!u||u.email!=='admin@reda-fr.app')throw new Error('noadmin');
   const id=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4));Object.assign(live,{db,F,role:'t',id,n:0,epoch:1,allow,uid:u.uid,rm:'',last:{pids:[],bg:{},objs:{}}});P().view={...st.view};
