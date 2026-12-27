@@ -53,6 +53,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @keyframes pp{from{opacity:0;transform:translateY(8px)}}
 .pop h4{margin:0 0 8px;font-size:.82rem;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.07);margin-bottom:6px}.tabs button{flex:1;padding:8px 4px;border-radius:9px;font:800 .82rem var(--fb);color:var(--muted);cursor:pointer;border:0;background:none}.tabs button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1405}
+#pShape{width:min(350px,94vw)}.gh{font-size:.72rem;font-weight:700;color:var(--muted);margin:10px 3px 6px}.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sg4 .gb{min-width:0;padding:10px 2px;gap:5px}.sg4 .gb svg{width:22px;height:22px}.sg4 .gb span{font-size:.7rem;text-align:center;line-height:1.2}
+.sg4 .sk{min-height:54px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.sg4 .sk.w2{grid-column:span 2}.sg4 .sk:hover{background:rgba(212,167,58,.14)}.sg4 .sk.on{border-color:var(--gold);background:rgba(212,167,58,.22)}
+.shf{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}.shf .hint{margin:0;font-size:.7rem;line-height:1.35;flex:1}.shf .chip{padding:5px 10px;font-size:.76rem;white-space:nowrap}
 .stkg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sk{display:grid;place-items:center;min-height:50px;padding:6px 4px;border-radius:12px;border:1px solid transparent}.sk:hover{background:rgba(212,167,58,.12)}.sk.on{border-color:var(--gold);background:rgba(212,167,58,.2)}.sk img{max-width:100%;height:auto}
 .hbtn{flex:none}.props .hbtn{width:34px;height:30px}
 .top,.dock,.props{transition:transform .28s cubic-bezier(.3,.8,.3,1),opacity .22s}
@@ -558,9 +562,18 @@ function togglePop(id,anchor){const p=$('#'+id),was=p.classList.contains('show')
   const y=anchor.closest('.dock')?r.top-h-10:r.bottom+8;p.style.left=x+'px';p.style.top=Math.max(8,y)+'px'}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop,.dock,#bBg,#ffB'))hidePops()});
 function buildPop(id){
-  if(id==='pShape'){const S=[['line','خط'],['arrow','سهم'],['dbl','سهم مزدوج'],['rect','مستطيل'],['ell','دائرة'],['tri','مثلث'],['star','نجمة'],['bub','فقاعة كلام'],['carr','سهم منحني'],['rule','إطار قاعدة']];
-    $('#pShape').innerHTML='<h4>الأشكال</h4><div class="grid">'+S.map(s=>`<button class="gb ${st.shape===s[0]?'on':''}" data-sh="${s[0]}">${ic(s[0])}${s[1]}</button>`).join('')+'</div><h4 style="margin-top:10px">ملصقات وإيموشن</h4><div class="stkg">'+Object.keys(STK).map(k=>`<button class="sk ${st.tool==='stk'&&st.stamp===k?'on':''}" data-sk="${k}" title="${STK[k].w||''}">${stkPrev(k)}</button>`).join('')+'</div><div class="row" style="margin-top:8px"><button class="chip '+(sndOn()?'on':'')+'" id="sndT">'+(sndOn()?'🔊 الصوت شغال':'🔇 الصوت مقفول')+'</button></div><div class="hint">اضغط على السبورة لوضع الملصق · الحجم من شريط السُمك · حرّكه بأداة التحديد</div>';
-    $('#pShape').onclick=e=>{const b=e.target.closest('[data-sh]');if(b){st.shape=b.dataset.sh;setTool('shp');hidePops();return}const t=e.target.closest('#sndT');if(t){try{localStorage.setItem('rb_snd',sndOn()?'0':'1')}catch(x){}if(sndOn())playSnd('pop');t.classList.toggle('on',sndOn());t.textContent=sndOn()?'🔊 الصوت شغال':'🔇 الصوت مقفول';return}const k=e.target.closest('[data-sk]');if(k){st.stamp=k.dataset.sk;setTool('stk');hidePops()}}}
+  if(id==='pShape'){const GR=[['خطوط وأسهم',[['line','خط'],['arrow','سهم'],['dbl','مزدوج'],['carr','منحني']]],['أشكال',[['rect','مستطيل'],['ell','دائرة'],['tri','مثلث'],['star','نجمة']]],['للشرح اللغوي',[['bub','فقاعة كلام'],['rule','إطار قاعدة']]]],
+    WD=['ahsant','bravo','great','super','again'],MK=['ok','no'],EM=Object.keys(STK).filter(k=>STK[k].e);
+    const cat=k=>EM.includes(k)?'em':'wd';let tab=$('#pShape').dataset.tab||(st.tool==='stk'?cat(st.stamp):'sh');
+    const sk=(k,c)=>`<button class="sk ${c||''} ${st.tool==='stk'&&st.stamp===k?'on':''}" data-sk="${k}" title="${STK[k].w||''}">${stkPrev(k)}</button>`;
+    const body=tab==='sh'?GR.map(g=>`<div class="gh">${g[0]}</div><div class="sg4">${g[1].map(s=>`<button class="gb ${st.tool==='shp'&&st.shape===s[0]?'on':''}" data-sh="${s[0]}">${ic(s[0])}<span>${s[1]}</span></button>`).join('')}</div>`).join('')
+      :tab==='wd'?`<div class="gh">تقييم سريع</div><div class="sg4">${MK.map(k=>sk(k)).join('')}${sk('ahsant','w2')}</div><div class="gh">عبارات تشجيع</div><div class="sg4">${['bravo','great','super','again'].map(k=>sk(k,'w2')).join('')}</div>`
+      :`<div class="gh">إيموشن متحرك</div><div class="sg4">${EM.map(k=>sk(k)).join('')}</div>`;
+    $('#pShape').dataset.tab=tab;
+    $('#pShape').innerHTML=`<div class="tabs">${[['sh','الأشكال'],['wd','ملصقات'],['em','إيموشن']].map(t=>`<button class="${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>${body}
+      <div class="shf"><button class="chip ${sndOn()?'on':''}" id="sndT">${sndOn()?'🔊 الصوت شغال':'🔇 الصوت مقفول'}</button><span class="hint">${tab==='sh'?'اسحب على السبورة لرسم الشكل · «تعبئة» من اللوحة الجانبية':'اضغط على السبورة لوضع الملصق · الحجم من شريط السُمك'}</span></div>`;
+    $('#pShape').onclick=e=>{const tb=e.target.closest('[data-tab]');if(tb){const P0=$('#pShape'),r0=P0.getBoundingClientRect(),low=r0.top>innerHeight/2;P0.dataset.tab=tb.dataset.tab;buildPop('pShape');if(low)P0.style.top=Math.max(8,r0.bottom-P0.offsetHeight)+'px';return}
+      const b=e.target.closest('[data-sh]');if(b){st.shape=b.dataset.sh;setTool('shp');hidePops();return}const t=e.target.closest('#sndT');if(t){try{localStorage.setItem('rb_snd',sndOn()?'0':'1')}catch(x){}if(sndOn())playSnd('pop');t.classList.toggle('on',sndOn());t.textContent=sndOn()?'🔊 الصوت شغال':'🔇 الصوت مقفول';return}const k=e.target.closest('[data-sk]');if(k){st.stamp=k.dataset.sk;setTool('stk');hidePops()}}}
   if(id==='pFont'){const cur=txtAttr().f;$('#pFont').innerHTML='<h4>نوع الخط</h4>'+FONTS.map(f=>`<button class="fo ${cur===f[0]?'on':''}" data-ff="${f[0]}" style="font-family:'${f[0]}',Cairo,sans-serif"><span>${f[0]==='Cairo'||/[a-z]/i.test(f[1])?'Bonjour مرحبا':'مرحبا Bonjour'}</span><small>${f[1]}</small></button>`).join('');
     $('#pFont').onmousedown=e=>e.preventDefault();
     $('#pFont').onclick=e=>{const b=e.target.closest('[data-ff]');if(b){setTxt({f:b.dataset.ff});hidePops()}}}
