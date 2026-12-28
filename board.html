@@ -115,7 +115,15 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 #vShow{display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:22;width:44px;height:26px;border-radius:0 0 14px 14px;border:0;color:var(--gold2);font-size:.8rem;cursor:pointer;padding:0}body.viewer.vhid #vbar{display:none}body.viewer.vhid #vShow{display:block}#vbar .chip{padding:5px 11px;font-size:.78rem}#vSt{font-size:.74rem;color:var(--gold2);text-align:center}
 #vmsg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,8,4,.86);padding:20px;text-align:center}#vmsg.show{display:grid}#vmsg .mc{max-width:420px}
 #welcome{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center;color:rgba(128,128,128,.45)}
-#welcome h1{margin:0;font-size:clamp(1.6rem,4vw,3rem);font-weight:800}#welcome p{margin:6px 0 0}
+#welcome{color:rgba(128,128,128,.55);transition:opacity .45s ease}#welcome.fade{opacity:0}
+#welcome .wl{display:flex;flex-direction:column;align-items:center;gap:18px;animation:wlFloat 7s ease-in-out infinite}
+#welcome .wav{position:relative;width:clamp(150px,22vw,230px);aspect-ratio:1;border-radius:50%;opacity:.4;animation:wlBreath 5s ease-in-out infinite}
+#welcome .wav img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);border-radius:50%;object-fit:cover;filter:saturate(.85)}
+#welcome .wav::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,rgba(212,167,58,.9) 80%,transparent 95%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:rstSpin 9s linear infinite}
+#welcome .wav::after{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(212,167,58,.28),transparent 68%);z-index:-1;animation:wlGlow 5s ease-in-out infinite}
+#welcome p{margin:0;font:700 clamp(1rem,2.2vw,1.45rem) var(--fb);letter-spacing:.14em}
+@keyframes wlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes wlBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}@keyframes wlGlow{0%,100%{opacity:.5}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#welcome .wl,#welcome .wav,#welcome .wav::before,#welcome .wav::after{animation:none}}
 @media(max-width:760px){
  .brand b{font-size:.82rem}.brand small,.top .hide-m,.zm{display:none}.brand img{width:32px;height:32px}
  .top{gap:2px;padding:4px 6px;top:6px;inset-inline:6px}.g{padding:0 2px}.ib{min-width:34px;height:36px;padding:0 5px}.ib.lbl span{display:none}
@@ -129,7 +137,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <canvas id="cv"></canvas>
 <div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><input type="range" id="vVol" min="0" max="300" value="180" title="مستوى الصوت" style="display:none;width:90px;accent-color:#d4a73a"><span id="vSt"></span><button class="chip" id="vRot" title="تدوير الشاشة">⟳ تدوير</button><button class="chip" id="vHide" title="إخفاء الشريط">▲ إخفاء</button></div><button id="vShow" class="glass" title="إظهار الشريط">▼</button>
 <div id="vmsg"><div class="mc glass" id="vmc"></div></div>
-<div id="welcome"><div><h1>سبورة مسيو رضا الخشن</h1><p>ابدأ بالكتابة، أو افتح ملف PDF / صورة من زر «ملف»</p></div></div>
+<div id="welcome"><div class="wl"><div class="wav"><img src="teacher.jpg" alt=""></div><p dir="ltr">M. Reda Elkhshen</p></div></div>
 <video id="cam" hidden muted playsinline></video>
 <div id="te" contenteditable="true" dir="auto" spellcheck="false"></div>
 <div id="sbar" class="glass"></div>
@@ -559,7 +567,8 @@ function showKeys(){const K=(a)=>a.map(x=>`<span class="kbd">${x}</span>`).join(
   const IC=['✎','↶','🛠','🔍'];openMod('<div class="kh0"><h2><i>⌨</i>اختصارات الكيبورد</h2><button class="kx" onclick="closeMod()" title="إغلاق">✕</button></div><div class="kgrid">'+G.map((g,i)=>`<div class="kcard"><h4 class="kh"><i>${IC[i]}</i>${g[0]}</h4>`+g[1].map(r=>`<div class="krow"><span>${r[1]}</span><span style="direction:ltr;white-space:nowrap">${K(r[0])}</span></div>`).join('')+'</div>').join('')+'</div>');$('#mc').classList.add('kwide')}
 $('#bKeys').innerHTML=ic('kb')+'<span>الاختصارات</span>';$('#bKeys').onclick=showKeys;
 $('#bFs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
-$('#bNew').onclick=()=>{if(!confirm('بدء سبورة جديدة؟ سيتم مسح كل الصفحات الحالية.'))return;st.pages=[newPage()];st.pi=0;st.view={x:-40,y:-60,s:1};st.imgs={};for(const k in imgCache)delete imgCache[k];$('#welcome').style.display='';dirty=true;need();saveSoon()};
+cv.addEventListener('pointerdown',()=>{if(['pen','hl','shp','txt','stk'].includes(st.tool))$('#welcome').classList.add('fade')},true);
+$('#bNew').onclick=()=>{if(!confirm('بدء سبورة جديدة؟ سيتم مسح كل الصفحات الحالية.'))return;st.pages=[newPage()];st.pi=0;st.view={x:-40,y:-60,s:1};st.imgs={};for(const k in imgCache)delete imgCache[k];$('#welcome').style.display='';$('#welcome').classList.remove('fade');dirty=true;need();saveSoon()};
 function fitView(){const p=P();let b=null;for(const o of p.objs){const q=bounds(o);b=b?{x0:Math.min(b.x0,q.x0),y0:Math.min(b.y0,q.y0),x1:Math.max(b.x1,q.x1),y1:Math.max(b.y1,q.y1)}:{...q}}
   if(!b){st.view={x:-40,y:-60,s:1};dirty=true;need();return}
   const aw=innerWidth-(innerWidth>760?110:20),ah=innerHeight-(innerWidth>760?190:230),s=Math.max(.1,Math.min(3,Math.min(aw/(b.x1-b.x0),ah/(b.y1-b.y0)))),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
