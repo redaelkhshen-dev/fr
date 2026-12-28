@@ -123,8 +123,11 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 #welcome .wav i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(212,167,58,.55);animation:wlRip 4s ease-out infinite;pointer-events:none}#welcome .wav i+i{animation-delay:2s}
 #welcome .wav::after{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(212,167,58,.28),transparent 68%);z-index:-1;animation:wlGlow 5s ease-in-out infinite}
 #welcome p{margin:0;font:800 clamp(1.3rem,3vw,2rem) var(--fb);letter-spacing:0;animation:wlTxt 4s ease-in-out infinite}
+#welcome .wtk{direction:ltr;width:min(300px,72vw);overflow:hidden;margin-top:-8px;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#welcome .wtr{display:flex;width:max-content;align-items:center;gap:14px;animation:wlTick 14s linear infinite;padding-inline-end:14px}#welcome .wtr span{font:700 .95rem var(--fb);direction:rtl;white-space:nowrap;letter-spacing:0;color:rgba(154,107,0,.85)}#welcome .wtr b{font-size:.6rem;color:rgba(212,167,58,.9)}
+@keyframes wlTick{to{transform:translateX(-50%)}}
 @keyframes wlFloat{0%{transform:translate(0,0) rotate(-2.5deg)}25%{transform:translate(10px,-14px) rotate(0)}50%{transform:translate(0,-26px) rotate(2.5deg)}75%{transform:translate(-10px,-12px) rotate(0)}100%{transform:translate(0,0) rotate(-2.5deg)}}@keyframes wlBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}@keyframes wlRip{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.4);opacity:0}}@keyframes wlTxt{0%,100%{opacity:.75}50%{opacity:1}}@keyframes wlGlow{0%,100%{opacity:.5}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#welcome .wl,#welcome .wav,#welcome .wav::before,#welcome .wav::after,#welcome .wav i,#welcome p{animation:none}}
+@media(prefers-reduced-motion:reduce){#welcome .wl,#welcome .wav,#welcome .wav::before,#welcome .wav::after,#welcome .wav i,#welcome p,#welcome .wtr{animation:none}#welcome .wtk{-webkit-mask:none;mask:none;text-align:center}#welcome .wtr{width:auto;justify-content:center}#welcome .wtr>*:nth-child(n+3){display:none}}
 @media(max-width:760px){
  .brand b{font-size:.82rem}.brand small,.top .hide-m,.zm{display:none}.brand img{width:32px;height:32px}
  .top{gap:2px;padding:4px 6px;top:6px;inset-inline:6px}.g{padding:0 2px}.ib{min-width:34px;height:36px;padding:0 5px}.ib.lbl span{display:none}
@@ -138,7 +141,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <canvas id="cv"></canvas>
 <div id="vbar" class="glass"><span class="lvd"></span><b id="vTitle">سبورة مباشرة</b><button class="chip on" id="vFol" title="تتبع صفحة المدرس وشاشته">متابعة المدرس</button><button class="chip" id="vAu" style="display:none"></button><input type="range" id="vVol" min="0" max="300" value="180" title="مستوى الصوت" style="display:none;width:90px;accent-color:#d4a73a"><span id="vSt"></span><button class="chip" id="vRot" title="تدوير الشاشة">⟳ تدوير</button><button class="chip" id="vHide" title="إخفاء الشريط">▲ إخفاء</button></div><button id="vShow" class="glass" title="إظهار الشريط">▼</button>
 <div id="vmsg"><div class="mc glass" id="vmc"></div></div>
-<div id="welcome"><div class="wl"><div class="wav"><i></i><i></i><img src="teacher.jpg" alt=""></div><p>مسيو رضا الخشن</p></div></div>
+<div id="welcome"><div class="wl"><div class="wav"><i></i><i></i><img src="teacher.jpg" alt=""></div><p>مسيو رضا الخشن</p><div class="wtk"><div class="wtr"><span>تحدث اللغة الفرنسية بطلاقة</span><b>✦</b><span>تحدث اللغة الفرنسية بطلاقة</span><b>✦</b><span>تحدث اللغة الفرنسية بطلاقة</span><b>✦</b><span>تحدث اللغة الفرنسية بطلاقة</span><b>✦</b></div></div></div></div>
 <video id="cam" hidden muted playsinline></video>
 <div id="te" contenteditable="true" dir="auto" spellcheck="false"></div>
 <div id="sbar" class="glass"></div>
