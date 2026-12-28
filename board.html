@@ -57,6 +57,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #pShape{width:min(350px,94vw)}.gh{font-size:.72rem;font-weight:700;color:var(--muted);margin:10px 3px 6px}.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sg4 .gb{min-width:0;padding:10px 2px;gap:5px}.sg4 .gb svg{width:22px;height:22px}.sg4 .gb span{font-size:.7rem;text-align:center;line-height:1.2}
 .sg4 .sk{min-height:54px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.sg4 .sk.w2{grid-column:span 2}.sg4 .sk:hover{background:rgba(212,167,58,.14)}.sg4 .sk.on{border-color:var(--gold);background:rgba(212,167,58,.22)}
 .shf{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}.shf .hint{margin:0;font-size:.7rem;line-height:1.35;flex:1}.shf .chip{padding:5px 10px;font-size:.76rem;white-space:nowrap}
+.tin{width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:10px;border:1px solid rgba(212,167,58,.4);background:rgba(255,255,255,.06);color:inherit;font:600 .95rem var(--fb)}#pTpl{width:min(340px,94vw)}#pTpl h4.kh{margin:14px 0 8px}#pTpl .row{display:flex;gap:8px}#pTpl .row .btn{flex:1;padding:9px 6px;font-size:.82rem}.tpg .gb b{font:800 1rem var(--fb);direction:ltr}
+.pens{display:grid;grid-template-columns:repeat(2,26px);gap:6px;justify-content:center;margin:6px 0}.pens button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;padding:0;cursor:pointer;position:relative}.pens button i{display:block;border-radius:50%;background:#fff;mix-blend-mode:difference}.pens button.on{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(212,167,58,.4)}.pens button::after{content:attr(data-n);position:absolute;right:-3px;top:-6px;font-size:.55rem;font-weight:800;background:#000;color:var(--gold2);border-radius:6px;padding:0 3px}
 .stkg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sk{display:grid;place-items:center;min-height:50px;padding:6px 4px;border-radius:12px;border:1px solid transparent}.sk:hover{background:rgba(212,167,58,.12)}.sk.on{border-color:var(--gold);background:rgba(212,167,58,.2)}.sk img{max-width:100%;height:auto}
 .hbtn{flex:none}.props .hbtn{width:34px;height:30px}
 .top,.dock,.props{transition:transform .28s cubic-bezier(.3,.8,.3,1),opacity .22s}
@@ -64,7 +66,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hid-dock .dock{transform:translate(-50%,160%);opacity:0;pointer-events:none}
 .hid-props .props{transform:scale(.6);opacity:0;pointer-events:none}
 #pgw{position:fixed;left:12px;bottom:14px;z-index:21;display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:16px}#pgw .g{border:0;padding:0;background:none;box-shadow:none}#pgw .tl{width:30px;height:30px;min-width:0;padding:0;display:grid;place-items:center;border-radius:10px;color:var(--gold2)}#pgw .tl svg{width:16px;height:16px}
-.rst-pg{left:12px;bottom:14px;width:44px;height:34px}.rst-pg{display:none}@media(max-width:1440px){#pgw{bottom:84px}}@media(max-width:1000px){.rst-pg{bottom:84px}}.hid-pg .rst-pg{display:grid}.hid-pg #pgw,body.viewer #pgw,body.viewer .rst-pg{display:none!important}
+.rst-pg{left:12px;bottom:14px;width:44px;height:34px}.rst-pg{display:none}@media(max-width:1560px){#pgw{bottom:84px}}@media(max-width:1000px){.rst-pg{bottom:84px}}.hid-pg .rst-pg{display:grid}.hid-pg #pgw,body.viewer #pgw,body.viewer .rst-pg{display:none!important}
 .rst{position:fixed;z-index:21;display:none;place-items:center;width:44px;height:30px;padding:0;border-radius:999px;color:var(--gold2);cursor:pointer}
 .rst svg{width:20px;height:20px}.rst:hover{background:var(--panel2,#2a2418)}
 .rst-top{top:8px;left:50%;margin-left:-22px}
@@ -149,6 +151,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <aside class="props glass" id="props">
   <button class="ib hbtn" data-hide="props" title="إخفاء الألوان"></button>
   <div class="cols" id="cols"></div>
+  <div class="pens" id="pens" title="أقلام سريعة: اضغط للاستخدام (1–4) · Shift+رقم أو ضغطتين لحفظ القلم الحالي"></div>
   <div class="szs" id="szs"></div>
   <input type="range" id="szr" min="1" max="40" value="4" title="السُمك">
   <button class="fillb" id="fillb">تعبئة</button>
@@ -161,7 +164,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <div class="pop glass" id="pShape"></div>
 <div class="pop glass" id="pFont"></div>
 <div class="pop glass" id="pBg"></div>
-<div class="pop glass" id="pFile"></div>
+<div class="pop glass" id="pFile"></div><div class="pop glass" id="pTpl"></div>
 <div class="pop glass" id="pRec"></div>
 
 <div class="mod" id="mod"><div class="mc glass" id="mc"></div></div>
@@ -171,7 +174,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* ===== أيقونات ===== */
-const I={live:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+const I={tpl:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',live:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
  sel:'<path d="m4 4 7 17 2.5-7.5L21 11z"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  hl:'<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
  er:'<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
@@ -325,13 +328,14 @@ function drawObj(c,o,sc){
      else{const cx=x+w/2,cy=y+h/2;for(let i=0;i<10;i++){const r=i%2?.45:1,a=-Math.PI/2+i*Math.PI/5,px=cx+Math.cos(a)*r*w/2,py=cy+Math.sin(a)*r*h/2;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
      if(o.f){c.globalAlpha=.25;c.fill();c.globalAlpha=1}c.stroke();break}
    case 'txt':{const L=layout(o);c.font=fontStr(o);c.textBaseline='top';c.direction=L.rtl?'rtl':'ltr';c.textAlign=L.rtl?'right':'left';
+     if(o.cd){c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=10;c.shadowOffsetY=3;c.fillStyle=o.bg||'#fff3c4';c.beginPath();c.roundRect(o.x-14,o.y-9,L.w+28,L.h+18,14);c.fill();c.shadowColor='transparent';c.strokeStyle='rgba(120,90,10,.55)';c.lineWidth=2;c.stroke();c.restore();c.fillStyle=o.c}
      L.lines.forEach((l,i)=>c.fillText(l,L.rtl?o.x+L.w:o.x,o.y+i*L.lh));break}
    case 'stk':{drawStk(c,o);break}
    case 'img':{const im=getImg(o.iid);if(im)c.drawImage(im,o.x,o.y,o.w,o.h);else{c.fillStyle='rgba(128,128,128,.2)';c.fillRect(o.x,o.y,o.w,o.h)}break}
   }c.restore()}
 function bounds(o){if(o._b)return o._b;let b;
   if(o.t==='s'){let a=1e9,d=1e9,e=-1e9,f=-1e9;for(let i=0;i<o.p.length;i+=2){const x=o.p[i],y=o.p[i+1];if(x<a)a=x;if(x>e)e=x;if(y<d)d=y;if(y>f)f=y}const h=o.w/2;b={x0:a-h,y0:d-h,x1:e+h,y1:f+h}}
-  else if(o.t==='txt'){const L=layout(o);b={x0:o.x,y0:o.y,x1:o.x+L.w,y1:o.y+L.h}}
+  else if(o.t==='txt'){const L=layout(o),px=o.cd?14:0,py=o.cd?9:0;b={x0:o.x-px,y0:o.y-py,x1:o.x+L.w+px,y1:o.y+L.h+py}}
   else if(o.t==='img')b={x0:o.x,y0:o.y,x1:o.x+o.w,y1:o.y+o.h};
   else if(o.t==='stk'){const d=stkDim(o);b={x0:o.x,y0:o.y,x1:o.x+d.w,y1:o.y+d.h}}
   else{const h=o.w/2+ (o.t==='line'?0:(o.t==='arrow'||o.t==='dbl')?8:0);b={x0:Math.min(o.x1,o.x2)-h,y0:Math.min(o.y1,o.y2)-h,x1:Math.max(o.x1,o.x2)+h,y1:Math.max(o.y1,o.y2)+h}}
@@ -491,7 +495,7 @@ function openText(w,o){closeText();teObj=o||null;tePos=o?{x:o.x,y:o.y}:{x:w.x,y:
   const sp=w2s(tePos.x,tePos.y);te.style.cssText=`display:block;left:${sp.x}px;top:${sp.y}px;font-size:${z*st.view.s}px;color:${o?o.c:st.color};font-weight:700`;
   te.dataset.f=o?(o.f||'Cairo'):st.ff;te.dataset.b=(o?o.b!==false:st.bd)?'1':'0';te.dataset.i=(o?!!o.i:st.it)?'1':'0';applyTe();te.textContent=o?o.s:'';te.dataset.z=z;te.dataset.c=o?o.c:st.color;if(o){baseEx=new Set([o.id]);dirty=true;need()}setTimeout(()=>{te.focus();const r=document.createRange();r.selectNodeContents(te);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)},0)}
 function closeText(){if(te.style.display!=='block')return;const s=te.innerText.replace(/\n+$/,'');te.style.display='none';const z=+te.dataset.z,c=te.dataset.c,o=teObj;teObj=null;baseEx=null;
-  if(s.trim()){const n={t:'txt',id:o?o.id:nid(),x:tePos.x,y:tePos.y,s,z,c,f:te.dataset.f,b:te.dataset.b!=='0',i:te.dataset.i==='1'};commit(o?P().objs.map(q=>q.id===o.id?n:q):[...P().objs,n])}
+  if(s.trim()){const n={t:'txt',id:o?o.id:nid(),x:tePos.x,y:tePos.y,s,z,c,f:te.dataset.f,b:te.dataset.b!=='0',i:te.dataset.i==='1'};if(o&&o.cd){n.cd=1;n.bg=o.bg}commit(o?P().objs.map(q=>q.id===o.id?n:q):[...P().objs,n])}
   else if(o){commit(P().objs.filter(q=>q.id!==o.id))}dirty=true;need()}
 te.addEventListener('blur',closeText);te.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')te.blur()});
 /* ===== شريط المحدد ===== */
@@ -504,11 +508,11 @@ sbar.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.
 function placeSbar(){const o=selObj();if(!o||drag||cur){sbar.style.display='none';return}const b=bounds(o),p=w2s((b.x0+b.x1)/2,b.y0);sbar.style.display='flex';
   const w=sbar.offsetWidth||130;sbar.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';sbar.style.top=Math.max(70,p.y-56)+'px'}
 /* ===== الدوك والخصائص ===== */
-const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['send','للطلاب','send'],['live','مباشر','live'],['rec','تسجيل','rec']];
+const TOOLS=[['sel','تحديد','sel'],['pen','قلم','pen'],['hl','ماركر','hl'],['er','ممحاة','er'],['clr','مسح الكل','trash'],['shp','أشكال','shp'],['txt','نص','txt'],['tpl','قوالب','tpl'],['file','ملف','file'],['las','ليزر','las'],['hand','تحريك','hand'],'|',['dl','حفظ','dl'],['send','للطلاب','send'],['live','مباشر','live'],['rec','تسجيل','rec']];
 $('#dock').innerHTML=TOOLS.map(t=>t==='|'?'<span class="sep"></span>':`<button class="tl ${t[0]==='rec'?'rec':''}" data-t="${t[0]}" id="t_${t[0]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
   if(t==='shp'){if(st.tool==='shp'||st.tool==='stk')return togglePop('pShape',b);setTool('shp');return togglePop('pShape',b)}
-  if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if((t==='send'||t==='live')&&!document.body.classList.contains('isadmin'))return;if(t==='send')return openSend();if(t==='live')return openLive();if(t==='rec')return recBtn(b);
+  if(t==='tpl')return togglePop('pTpl',b);if(t==='clr')return clearAll();if(t==='file')return togglePop('pFile',b);if(t==='dl')return openExport();if((t==='send'||t==='live')&&!document.body.classList.contains('isadmin'))return;if(t==='send')return openSend();if(t==='live')return openLive();if(t==='rec')return recBtn(b);
   setTool(t)});
 const HI={top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',props:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
@@ -550,7 +554,7 @@ $('#zl').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1);$('#zFit').onclick=fit
 function showKeys(){const K=(a)=>a.map(x=>`<span class="kbd">${x}</span>`).join('<span class="kp">+</span>');
   const G=[['التحديد والتعديل',[[['Ctrl','A'],'تحديد الكل'],[['Shift','Click'],'إضافة/إزالة عنصر من التحديد'],[['Ctrl','C'],'نسخ'],[['Ctrl','X'],'قص'],[['Ctrl','V'],'لصق (عناصر أو نص أو صورة)'],[['Ctrl','D'],'تكرار'],[['Delete'],'حذف المحدد'],[['Esc'],'إلغاء التحديد / إغلاق القوائم']]],
    ['التراجع والحفظ',[[['Ctrl','Z'],'تراجع'],[['Ctrl','Y'],'إعادة (أو Ctrl+Shift+Z)'],[['Ctrl','S'],'حفظ / تصدير']]],
-   ['الأدوات',[[['V'],'تحديد'],[['P'],'قلم'],[['H'],'ماركر'],[['E'],'ممحاة'],[['S'],'أشكال'],[['T'],'نص'],[['L'],'ليزر']]],
+   ['الأدوات',[[['1 … 4'],'أقلام سريعة (Shift+رقم = حفظ القلم الحالي)'],[['V'],'تحديد'],[['P'],'قلم'],[['H'],'ماركر'],[['E'],'ممحاة'],[['S'],'أشكال'],[['T'],'نص'],[['L'],'ليزر']]],
    ['العرض والتنقل',[[['+'],'تكبير'],[['-'],'تصغير'],[['Ctrl','0'],'ملاءمة العرض'],[['Space','سحب'],'تحريك السبورة'],[['←'],'الصفحة التالية'],[['→'],'الصفحة السابقة'],[['?'],'عرض هذه القائمة']]]];
   const IC=['✎','↶','🛠','🔍'];openMod('<div class="kh0"><h2><i>⌨</i>اختصارات الكيبورد</h2><button class="kx" onclick="closeMod()" title="إغلاق">✕</button></div><div class="kgrid">'+G.map((g,i)=>`<div class="kcard"><h4 class="kh"><i>${IC[i]}</i>${g[0]}</h4>`+g[1].map(r=>`<div class="krow"><span>${r[1]}</span><span style="direction:ltr;white-space:nowrap">${K(r[0])}</span></div>`).join('')+'</div>').join('')+'</div>');$('#mc').classList.add('kwide')}
 $('#bKeys').innerHTML=ic('kb')+'<span>الاختصارات</span>';$('#bKeys').onclick=showKeys;
@@ -587,6 +591,9 @@ function buildPop(id){
     $('#pBg').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;const k=b.dataset.bg;P().bg=k;
       if(BGS[k].d&&st.color==='#111111')st.color='#ffffff';else if(!BGS[k].d&&st.color==='#ffffff')st.color='#111111';
       dirty=true;need();saveSoon();hidePops()}}
+  if(id==='pTpl'){$('#pTpl').innerHTML=`<h4>كروت الكلمات (سحب وإفلات)</h4><input id="cdIn" class="tin" dir="auto" placeholder="اكتب جملة، مثال: Je vais à l'école" value="${(window._cdLast||'').replace(/"/g,'&quot;')}"><div class="row"><button class="btn fill" data-cd="mix">🔀 كروت مخلوطة</button><button class="btn" data-cd="ord">بالترتيب</button></div><h4 class="kh">قوالب جاهزة</h4><div class="sg4 tpg"><button class="gb" data-tp="conj"><b>Je / Tu</b><span>تصريف أفعال</span></button><button class="gb" data-tp="time"><b>⟶</b><span>خط زمني</span></button><button class="gb" data-tp="mf"><b>M | F</b><span>مذكر / مؤنث</span></button><button class="gb" data-tp="fill"><b>___</b><span>املأ الفراغ</span></button></div>`;
+    $('#pTpl').onclick=e=>{const c=e.target.closest('[data-cd]'),t=e.target.closest('[data-tp]');if(c){const v=$('#cdIn').value.trim();if(!v){toast('اكتب الجملة الأول');return}window._cdLast=v;makeCards(v,c.dataset.cd==='mix');hidePops()}if(t){makeTpl(t.dataset.tp);hidePops()}};
+    $('#pTpl').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('#pTpl [data-cd="mix"]').click()}}}
   if(id==='pFile'){$('#pFile').innerHTML=`<h4>عرض ملفات على السبورة</h4><div class="row"><button class="btn fill" id="fPdf">${ic('file')} ملف PDF</button><button class="btn" id="fImg">${ic('img')} صورة</button></div><div class="hint">الـPDF: كل صفحة تُفتح كصفحة سبورة وتقدر تكتب فوقها.<br>الصور: تظهر كعنصر تحركه وتكبّره. تقدر كمان تسحب الملف وتفلته أو تلصق صورة (Ctrl+V).</div>`;
     $('#fPdf').onclick=()=>{$('#fIn').accept='application/pdf';$('#fIn').click();hidePops()};$('#fImg').onclick=()=>{$('#fIn').accept='image/*';$('#fIn').click();hidePops()}}
   if(id==='pRec')buildRecPop()}
@@ -917,7 +924,40 @@ function finishRec(){rc.on=false;cancelAnimationFrame(rc.raf);cancelAnimationFra
  c.addEventListener('pointermove',e=>{if(!d)return;c.style.insetInlineEnd='auto';c.style.bottom='auto';c.style.left=Math.max(0,Math.min(innerWidth-c.offsetWidth,e.clientX-d.dx))+'px';c.style.top=Math.max(0,Math.min(innerHeight-c.offsetHeight,e.clientY-d.dy))+'px'});
  c.addEventListener('pointerup',()=>d=null)}
 /* ===== اختصارات ===== */
-addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;const k=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():/^Digit\d$/.test(e.code)?e.code.slice(5):e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+/* ===== أقلام سريعة ===== */
+const PEN0=[{c:'#111111',s:4,t:'pen'},{c:'#e5383b',s:4,t:'pen'},{c:'#1f6fd6',s:4,t:'pen'},{c:'#f5c518',s:8,t:'hl'}];
+let PENS;try{PENS=JSON.parse(localStorage.getItem('rb_pens'))}catch(e){}if(!Array.isArray(PENS)||PENS.length!==4)PENS=PEN0.map(x=>({...x}));
+function pensUi(){$('#pens').innerHTML=PENS.map((p,i)=>`<button data-n="${i+1}" data-pn="${i}" class="${st.color===p.c&&st.size===p.s&&st.tool===p.t?'on':''}" style="background:${p.c}${p.t==='hl'?';opacity:.9':''}" title="قلم ${i+1}${p.t==='hl'?' (ماركر)':''}"><i style="width:${Math.min(16,3+p.s*.9)}px;height:${p.t==='hl'?Math.min(8,2+p.s*.4):Math.min(16,3+p.s*.9)}px;border-radius:${p.t==='hl'?'2px':'50%'}"></i></button>`).join('')}
+function usePen(i){const p=PENS[i];if(!p)return;st.size=p.s;st.color=p.c;setTool(p.t);$('#szr').value=p.s;updUI();pensUi();toast('قلم '+(i+1),900)}
+function savePen(i){PENS[i]={c:st.color,s:st.size,t:st.tool==='hl'?'hl':'pen'};try{localStorage.setItem('rb_pens',JSON.stringify(PENS))}catch(e){}pensUi();toast('تم حفظ القلم الحالي في الرقم '+(i+1),1600)}
+$('#pens').addEventListener('click',e=>{const b=e.target.closest('[data-pn]');if(!b)return;const i=+b.dataset.pn;e.shiftKey?savePen(i):usePen(i)});$('#pens').addEventListener('dblclick',e=>{const b=e.target.closest('[data-pn]');if(b)savePen(+b.dataset.pn)});pensUi();
+$('#cols').addEventListener('click',()=>setTimeout(pensUi,0));$('#szs').addEventListener('click',()=>setTimeout(pensUi,0));$('#szr').addEventListener('input',pensUi);
+/* ===== كروت الكلمات وقوالب ===== */
+const CDC=['#fff3c4','#cfe8ff','#d6f5d6','#ffd9e0','#e7dcff','#ffe3c2'];
+function vcenter(){return s2w(innerWidth/2,innerHeight/2)}
+function makeCards(txt,mix){const words=txt.split(/\s+/).filter(Boolean),rtl=hasAr(txt),z=34,c=vcenter(),vw=Math.min(innerWidth/st.view.s*.8,1100),
+  cards=words.map((w,i)=>({t:'txt',id:nid(),x:0,y:0,s:w,z,c:'#1b1b1b',f:'Cairo',b:true,i:false,cd:1,bg:CDC[i%CDC.length]}));
+  const order=cards.map((_,i)=>i);if(mix){for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}if(order.length>1&&order.every((v,i)=>v===i))order.reverse()}
+  let x=0,y=0,rowH=z*1.4+18+24;const pos=[];order.forEach(i=>{const w=layout(cards[i]).w+28+18;if(x+w>vw&&x>0){x=0;y+=rowH}pos.push([i,x,y]);x+=w});
+  const tw=Math.max(...pos.map(([i,px])=>px+layout(cards[i]).w+28)),th=y+rowH;
+  pos.forEach(([i,px,py])=>{const o=cards[i];o.x=rtl?c.x+tw/2-px-layout(o).w-14:c.x-tw/2+px+14;o.y=c.y-th/2+py+9+(mix?(Math.random()*14-7):0)});
+  commit([...P().objs,...cards]);setTool('sel');toast(mix?'اسحب الكروت لترتيب الجملة':'تم إنشاء الكروت — اسحبها',2500)}
+function makeTpl(k){const c=vcenter(),dk=BGS[P().bg]&&BGS[P().bg].d,ink=dk?'#ffffff':'#111111',gold=dk?'#f1c85a':'#9a6b00',lw=2/Math.min(1,st.view.s)*Math.min(1,st.view.s),objs=[];
+  const T=(x,y,s,z,col,b)=>objs.push({t:'txt',id:nid(),x,y,s,z,c:col||ink,f:'Cairo',b:b!==false,i:false}),
+   Ln=(x1,y1,x2,y2,col,w)=>objs.push({t:'line',id:nid(),x1,y1,x2,y2,c:col||ink,w:w||2.5,f:false}),
+   Rc=(x1,y1,x2,y2)=>objs.push({t:'rect',id:nid(),x1,y1,x2,y2,c:ink,w:3,f:false});
+  if(k==='conj'){const W=560,rh=58,H=70+rh*6,x0=c.x-W/2,y0=c.y-H/2;T(x0,y0-52,'Conjugaison — Verbe : ________  (Présent)',28,gold);Rc(x0,y0,x0+W,y0+H);Ln(x0+170,y0,x0+170,y0+H);Ln(x0,y0+70,x0+W,y0+70);
+    T(x0+14,y0+16,'Pronom',24,ink);T(x0+190,y0+16,'Verbe conjugué',24,ink);['Je','Tu','Il / Elle','Nous','Vous','Ils / Elles'].forEach((p,i)=>{const y=y0+70+i*rh;if(i)Ln(x0,y,x0+W,y,ink,1.5);T(x0+16,y+12,p,28)})}
+  else if(k==='time'){const W=900,x0=c.x-W/2,y=c.y;Ln(x0,y,x0+W,y,ink,5);Ln(x0+W-26,y-16,x0+W,y,ink,5);Ln(x0+W-26,y+16,x0+W,y,ink,5);
+    [['Passé',0],['Présent',.5],['Futur',1]].forEach(([n,f])=>{const x=x0+50+f*(W-140);Ln(x,y-24,x,y+24,gold,5);T(x-n.length*8,y-92,n,30,gold)});
+    for(let i=0;i<5;i++){const x=x0+50+i*(W-140)/4;Ln(x,y-12,x,y+12,ink,3);Ln(x-55,y+95,x+55,y+95,ink,1.5);T(x-36,y+28,'…… ',24,ink)}}
+  else if(k==='mf'){const W=640,rh=58,H=64+rh*6,x0=c.x-W/2,y0=c.y-H/2;T(x0,y0-52,'Masculin  ↔  Féminin',28,gold);Rc(x0,y0,x0+W,y0+H);Ln(x0+W/2,y0,x0+W/2,y0+H);Ln(x0,y0+64,x0+W,y0+64);
+    T(x0+W/4-52,y0+14,'Masculin',26,ink);T(x0+W*3/4-44,y0+14,'Féminin',26,ink);for(let i=1;i<6;i++)Ln(x0,y0+64+i*rh,x0+W,y0+64+i*rh,ink,1.5);
+    ['un ami','un étudiant','le chat'].forEach((w,i)=>T(x0+20,y0+64+i*rh+12,w,26,gold,false))}
+  else if(k==='fill'){const x0=c.x-380,y0=c.y-230;T(x0,y0,'Complète avec le bon mot :',30,gold);
+    ["1.  Je ________ (aller) à l'école.",'2.  Elle ________ (être) très contente.','3.  Nous ________ (avoir) un chat.','4.  Ils ________ (manger) des pommes.','5.  Tu ________ (faire) tes devoirs.'].forEach((l,i)=>T(x0,y0+70+i*72,l,30,ink,false))}
+  commit([...P().objs,...objs]);setTool('sel');toast('تم وضع القالب — اكتب فوقه أو اسحبه',2200)}
+addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==='INPUT')return;if(!document.body.classList.contains('viewer')&&!(e.ctrlKey||e.metaKey)&&!e.altKey&&/^Digit[1-4]$/.test(e.code)){e.preventDefault();const i=+e.code.slice(5)-1;e.shiftKey?savePen(i):usePen(i);return}const k=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():/^Digit\d$/.test(e.code)?e.code.slice(5):e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
   if(ctrl&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(ctrl&&k==='y'){e.preventDefault();redo();return}
   if(ctrl&&k==='a'){e.preventDefault();selAll();return}
   if(ctrl&&k==='c'){if(copySel())toast('تم النسخ');return}
