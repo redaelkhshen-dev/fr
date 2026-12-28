@@ -63,6 +63,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hid-top .top{transform:translateY(-140%);opacity:0;pointer-events:none}
 .hid-dock .dock{transform:translate(-50%,160%);opacity:0;pointer-events:none}
 .hid-props .props{transform:scale(.6);opacity:0;pointer-events:none}
+#pgw{position:fixed;left:12px;bottom:84px;z-index:21;display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:16px}#pgw .g{border:0;padding:0;background:none;box-shadow:none}#pgw .tl{width:30px;height:30px;min-width:0;padding:0;display:grid;place-items:center;border-radius:10px;color:var(--gold2)}#pgw .tl svg{width:16px;height:16px}
+.rst-pg{left:12px;bottom:84px;width:44px;height:34px}.rst-pg{display:none}.hid-pg .rst-pg{display:grid}.hid-pg #pgw,body.viewer #pgw,body.viewer .rst-pg{display:none!important}
 .rst{position:fixed;z-index:21;display:none;place-items:center;width:44px;height:30px;padding:0;border-radius:999px;color:var(--gold2);cursor:pointer}
 .rst svg{width:20px;height:20px}.rst:hover{background:var(--panel2,#2a2418)}
 .rst-top{top:8px;left:50%;margin-left:-22px}
@@ -132,7 +134,6 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
   <button class="ib hbtn" data-hide="top" title="إخفاء القائمة العليا"></button>
   <div class="brand"><img src="teacher.jpg" alt=""><div><b>سبورة مسيو رضا الخشن</b><small>M. Reda Elkhshen</small></div></div>
   <div class="g"><button class="ib" id="bUndo" title="تراجع (Ctrl+Z)"></button><button class="ib" id="bRedo" title="إعادة (Ctrl+Y)"></button></div>
-  <div class="g"><button class="ib" id="pPrev" title="الصفحة السابقة"></button><span class="pg" id="pgl">1 / 1</span><button class="ib" id="pNext" title="الصفحة التالية"></button><button class="ib" id="pAdd" title="صفحة جديدة"></button><button class="ib hide-m" id="pDel" title="حذف الصفحة"></button></div>
   <div class="g fsg hide-m" title="نوع الخط"><button class="ib ffb" id="ffB" title="نوع الخط">Cairo</button><button class="ib" id="bdB" title="عريض (Bold)"><b>B</b></button><button class="ib" id="itB" title="مائل (Italic)"><i>I</i></button></div>
   <div class="g fsg hide-m" title="حجم الخط"><button class="ib" id="fsM" title="تصغير الخط">A<sup>−</sup></button><input type="number" id="fsV" min="8" max="200" value="28"><button class="ib" id="fsP" title="تكبير الخط">A<sup>+</sup></button></div>
   <div class="g"><button class="ib" id="zOut">−</button><span class="zm" id="zl">100%</span><button class="ib" id="zIn">+</button><button class="ib hide-m" id="zFit" title="ملاءمة"></button></div>
@@ -152,6 +153,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <nav class="dock glass" id="dock"></nav>
 <button class="rst rst-top glass" data-show="top" title="إظهار القائمة العليا"></button><button class="rst rst-dock glass" data-show="dock" title="إظهار القائمة السفلية"></button><button class="rst rst-props glass" data-show="props" title="إظهار الألوان"></button>
 
+<div id="pgw" class="glass"><div class="g"><button class="ib" id="pPrev" title="الصفحة السابقة"></button><span class="pg" id="pgl">1 / 1</span><button class="ib" id="pNext" title="الصفحة التالية"></button><button class="ib" id="pAdd" title="صفحة جديدة"></button><button class="ib hide-m" id="pDel" title="حذف الصفحة"></button></div><button class="tl" data-hide="pg" title="إخفاء عدّاد الصفحات"></button></div><button class="rst rst-pg glass" data-show="pg" title="إظهار عدّاد الصفحات"></button>
 <div class="pop glass" id="pShape"></div>
 <div class="pop glass" id="pFont"></div>
 <div class="pop glass" id="pBg"></div>
@@ -507,7 +509,7 @@ $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
 const HI={top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',props:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>'};
 const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
 const SHW={top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',dock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',props:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'};
-$$('[data-hide]').forEach(b=>b.innerHTML=SHI);$$('[data-show]').forEach(b=>b.innerHTML=b.dataset.show==='top'?'<img src="teacher.jpg" alt="">':SHW[b.dataset.show]);
+const PGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';SHW.pg=PGI;$$('[data-hide]').forEach(b=>b.innerHTML=SHI);$$('#pgw [data-hide]').forEach(b=>b.innerHTML=HI.dock);$$('[data-show]').forEach(b=>b.innerHTML=b.dataset.show==='top'?'<img src="teacher.jpg" alt="">':SHW[b.dataset.show]);
 $('#dock').insertAdjacentHTML('beforeend','<span class="sep"></span><button class="tl" data-hide="dock" title="إخفاء القائمة السفلية">'+SHI+'<span>إخفاء</span></button>');
 function setHid(k,v){document.body.classList.toggle('hid-'+k,v);if(v){hidePops();closeText()}try{const a=JSON.parse(localStorage.getItem('rb_hid')||'{}');a[k]=v;localStorage.setItem('rb_hid',JSON.stringify(a))}catch(e){}placeSbar()}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hide]');if(h)return setHid(h.dataset.hide,true);const w=e.target.closest('[data-show]');if(w)setHid(w.dataset.show,false)});
