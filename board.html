@@ -566,7 +566,7 @@ $('#zl').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1);$('#zFit').onclick=fit
 function showKeys(){const K=(a)=>a.map(x=>`<span class="kbd">${x}</span>`).join('<span class="kp">+</span>');
   const G=[['التحديد والتعديل',[[['Ctrl','A'],'تحديد الكل'],[['Shift','Click'],'إضافة/إزالة عنصر من التحديد'],[['Ctrl','C'],'نسخ'],[['Ctrl','X'],'قص'],[['Ctrl','V'],'لصق (عناصر أو نص أو صورة)'],[['Ctrl','D'],'تكرار'],[['Delete'],'حذف المحدد'],[['Esc'],'إلغاء التحديد / إغلاق القوائم']]],
    ['التراجع والحفظ',[[['Ctrl','Z'],'تراجع'],[['Ctrl','Y'],'إعادة (أو Ctrl+Shift+Z)'],[['Ctrl','S'],'حفظ / تصدير']]],
-   ['الأدوات',[[['1 … 4'],'أقلام سريعة (Shift+رقم = حفظ القلم الحالي)'],[['V'],'تحديد'],[['P'],'قلم'],[['H'],'ماركر'],[['E'],'ممحاة'],[['S'],'أشكال'],[['T'],'نص'],[['L'],'ليزر']]],
+   ['الأدوات',[[['← ↑ → ↓'],'تحريك المحدد (Shift أسرع · Alt دقيق)'],[['1 … 4'],'أقلام سريعة (Shift+رقم = حفظ القلم الحالي)'],[['V'],'تحديد'],[['P'],'قلم'],[['H'],'ماركر'],[['E'],'ممحاة'],[['S'],'أشكال'],[['T'],'نص'],[['L'],'ليزر']]],
    ['العرض والتنقل',[[['+'],'تكبير'],[['-'],'تصغير'],[['Ctrl','0'],'ملاءمة العرض'],[['Space','سحب'],'تحريك السبورة'],[['←'],'الصفحة التالية'],[['→'],'الصفحة السابقة'],[['?'],'عرض هذه القائمة']]]];
   const IC=['✎','↶','🛠','🔍'];openMod('<div class="kh0"><h2><i>⌨</i>اختصارات الكيبورد</h2><button class="kx" onclick="closeMod()" title="إغلاق">✕</button></div><div class="kgrid">'+G.map((g,i)=>`<div class="kcard"><h4 class="kh"><i>${IC[i]}</i>${g[0]}</h4>`+g[1].map(r=>`<div class="krow"><span>${r[1]}</span><span style="direction:ltr;white-space:nowrap">${K(r[0])}</span></div>`).join('')+'</div>').join('')+'</div>');$('#mc').classList.add('kwide')}
 $('#bKeys').innerHTML=ic('kb')+'<span>الاختصارات</span>';$('#bKeys').onclick=showKeys;
@@ -983,6 +983,7 @@ addEventListener('keydown',e=>{if(te.style.display==='block'||e.target.tagName==
   const m={v:'sel',p:'pen',h:'hl',e:'er',t:'txt',l:'las',s:'shp'}[k];if(m&&!ctrl){setTool(m);return}
   if(k==='+'||k==='=')zoomAt(innerWidth/2,innerHeight/2,st.view.s*1.2);if(k==='-')zoomAt(innerWidth/2,innerHeight/2,st.view.s/1.2);
   if(e.key==='?'||e.key==='؟'){showKeys();return}
+  if(/^arrow(up|down|left|right)$/.test(k)&&!ctrl){const sel=selObjs().filter(o=>!o.lock);if(sel.length){e.preventDefault();const d=e.shiftKey?40:e.altKey?1:8,dx=k==='arrowright'?d:k==='arrowleft'?-d:0,dy=k==='arrowdown'?d:k==='arrowup'?-d:0,ids=new Set(sel.map(o=>o.id));commit(P().objs.map(o=>ids.has(o.id)?tf(o,0,0,1,dx,dy):o));return}}
   if(k==='arrowright')goPage(st.pi-1);if(k==='arrowleft')goPage(st.pi+1);if(k==='escape'){hidePops();closeMod();(st.sel=null,st.ms=null);need()}});
 addEventListener('keyup',e=>{if(e.key===' '){space=false;cv.style.cursor=''}});
 addEventListener('resize',()=>{dpr=Math.max(1,Math.min(2,devicePixelRatio||1));resize();if(typeof RURL!=='undefined'&&RURL&&live.role==='s')setTimeout(()=>{resize();applyFollow()},60)});addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
