@@ -952,7 +952,16 @@ function tmTick(){if(!tm.run)return;const L=(tm.end-Date.now())/1000;if(L<=0){tm
 function tmSet(sec){tm.total=sec;tm.left=sec;tm.run=false;clearInterval(tm.t);tmUi();tmToggle()}
 function tmToggle(){if(!tm.total)return toast('اختار مدة الأول');if(tm.run){tm.left=Math.max(0,(tm.end-Date.now())/1000);tm.run=false;clearInterval(tm.t)}else{if(tm.left<=0)tm.left=tm.total;tm.end=Date.now()+tm.left*1000;tm.run=true;clearInterval(tm.t);tm.t=setInterval(tmTick,250)}tmUi()}
 function tmReset(){tm.run=false;clearInterval(tm.t);tm.left=tm.total;tmUi()}
-$('#tmr').onclick=e=>togglePop('pTimer',$('#t_timer'));setInterval(()=>{if(!tm.run)tmUi()},1000);tmUi();
+(()=>{const el=$('#tmr');let mv=false,sx,sy,ox,oy;const clamp=()=>{const r=el.getBoundingClientRect();el.style.left=Math.max(4,Math.min(innerWidth-r.width-4,r.left))+'px';el.style.top=Math.max(4,Math.min(innerHeight-r.height-4,r.top))+'px'};
+  const put=(x,y)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.bottom='auto';el.style.right='auto';clamp()};
+  try{const q=JSON.parse(localStorage.getItem('rb_tmpos'));if(q&&isFinite(q.x)&&isFinite(q.y))el.dataset.pos=JSON.stringify(q)}catch(e){}
+  const apply=()=>{if(!el.dataset.pos)return;const q=JSON.parse(el.dataset.pos);if(el.style.display==='none'){el.style.visibility='hidden';el.style.display='flex';put(q.x*innerWidth,q.y*innerHeight);el.style.display='none';el.style.visibility=''}else put(q.x*innerWidth,q.y*innerHeight)};
+  el.style.touchAction='none';el.style.cursor='grab';
+  el.addEventListener('pointerdown',e=>{mv=false;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;el.setPointerCapture(e.pointerId);el.style.cursor='grabbing'});
+  el.addEventListener('pointermove',e=>{if(!el.hasPointerCapture(e.pointerId))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<5)return;mv=true;put(ox+dx,oy+dy)});
+  el.addEventListener('pointerup',e=>{el.style.cursor='grab';if(mv){const r=el.getBoundingClientRect(),q={x:r.left/innerWidth,y:r.top/innerHeight};el.dataset.pos=JSON.stringify(q);try{localStorage.setItem('rb_tmpos',JSON.stringify(q))}catch(_){}}else togglePop('pTimer',$('#t_timer'))});
+  el.addEventListener('dblclick',()=>{delete el.dataset.pos;el.style.left=el.style.top=el.style.bottom=el.style.right='';try{localStorage.removeItem('rb_tmpos')}catch(_){}});
+  addEventListener('resize',apply);setTimeout(apply,0)})();setInterval(()=>{if(!tm.run)tmUi()},1000);tmUi();
 /* ===== أقلام سريعة ===== */
 const PEN0=[{c:'#111111',s:4,t:'pen'},{c:'#e5383b',s:4,t:'pen'},{c:'#1f6fd6',s:4,t:'pen'},{c:'#f5c518',s:8,t:'hl'}];
 let PENS;try{PENS=JSON.parse(localStorage.getItem('rb_pens'))}catch(e){}if(!Array.isArray(PENS)||PENS.length!==4)PENS=PEN0.map(x=>({...x}));
