@@ -46,7 +46,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cl.cu{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}.cl.cu input{position:absolute;inset:-6px;opacity:0;width:40px;height:40px;cursor:pointer}
 .szs{display:flex;flex-direction:column;align-items:center;gap:8px}
 .sz{width:38px;height:30px;display:grid;place-items:center;border-radius:10px}.sz i{display:block;border-radius:50%;background:var(--fg)}.sz.on{background:rgba(212,167,58,.25);outline:1px solid var(--gold)}
-.pgrip{display:flex;gap:4px;justify-content:center;padding:2px 12px 4px;cursor:grab;touch-action:none;margin:-4px 0 -4px}.pgrip i{width:5px;height:5px;border-radius:50%;background:rgba(212,167,58,.7)}.pgrip:hover i{background:var(--gold2)}@media(max-width:760px){.pgrip{display:none}}
+.pgrip{display:flex;gap:4px;justify-content:center;padding:2px 12px 4px;cursor:grab;touch-action:none;margin:-4px 0 -4px}.pgrip i{width:5px;height:5px;border-radius:50%;background:rgba(212,167,58,.7)}.pgrip:hover i{background:var(--gold2)}@media(max-width:760px){.props .pgrip{display:none}}.pgrip.pgh{flex-direction:column;padding:6px 6px;margin:0 2px 0 0;gap:3px}
 .props input[type=range]{writing-mode:vertical-lr;direction:rtl;width:26px;height:90px;accent-color:var(--gold)}
 .fillb{font-size:.68rem;font-weight:700;padding:5px 4px;border-radius:9px;border:1px solid var(--line);width:50px}.fillb.on{background:var(--gold);color:#1b1405}
 /* النوافذ المنبثقة الصغيرة */
@@ -177,7 +177,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <nav class="dock glass" id="dock"></nav>
 <button class="rst rst-top glass" data-show="top" title="إظهار القائمة العليا"></button><button class="rst rst-dock glass" data-show="dock" title="إظهار القائمة السفلية"></button><button class="rst rst-props glass" data-show="props" title="إظهار الألوان"></button>
 
-<div id="pgw" class="glass"><div class="g"><button class="ib" id="pPrev" title="الصفحة السابقة"></button><span class="pg" id="pgl">1 / 1</span><button class="ib" id="pNext" title="الصفحة التالية"></button><button class="ib" id="pAdd" title="صفحة جديدة"></button><button class="ib hide-m" id="pDel" title="حذف الصفحة"></button></div><button class="tl" data-hide="pg" title="إخفاء عدّاد الصفحات"></button></div><button class="rst rst-pg glass" data-show="pg" title="إظهار عدّاد الصفحات"></button>
+<div id="pgw" class="glass"><div class="pgrip pgh" id="pgrip2" title="اسحب لتحريك العدّاد · ضغطتين لإرجاعه"><i></i><i></i><i></i></div><div class="g"><button class="ib" id="pPrev" title="الصفحة السابقة"></button><span class="pg" id="pgl">1 / 1</span><button class="ib" id="pNext" title="الصفحة التالية"></button><button class="ib" id="pAdd" title="صفحة جديدة"></button><button class="ib hide-m" id="pDel" title="حذف الصفحة"></button></div><button class="tl" data-hide="pg" title="إخفاء عدّاد الصفحات"></button></div><button class="rst rst-pg glass" data-show="pg" title="إظهار عدّاد الصفحات"></button>
 <div class="pop glass" id="pShape"></div>
 <div class="pop glass" id="pFont"></div>
 <div class="pop glass" id="pBg"></div>
@@ -956,6 +956,16 @@ function finishRec(){rc.on=false;cancelAnimationFrame(rc.raf);cancelAnimationFra
   g.addEventListener('pointermove',e=>{if(on)put(ox+e.clientX-sx,oy+e.clientY-sy)});
   g.addEventListener('pointerup',()=>{if(!on)return;on=false;g.style.cursor='';el.style.transition='';const r=el.getBoundingClientRect();try{localStorage.setItem('rb_ppos',JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}))}catch(e){}});
   g.addEventListener('dblclick',()=>{rst();try{localStorage.removeItem('rb_ppos')}catch(e){}});
+  addEventListener('resize',load);load()})();
+/* ===== سحب عدّاد الصفحات ===== */
+(()=>{const el=$('#pgw'),g=$('#pgrip2');let sx,sy,ox,oy,on=false;
+  const put=(x,y)=>{const r=el.getBoundingClientRect();x=Math.max(4,Math.min(innerWidth-r.width-4,x));y=Math.max(4,Math.min(innerHeight-r.height-4,y));el.style.right='auto';el.style.bottom='auto';el.style.left=x+'px';el.style.top=y+'px'};
+  const rst=()=>{el.style.left=el.style.top=el.style.right=el.style.bottom=''};
+  const load=()=>{try{const q=JSON.parse(localStorage.getItem('rb_pgpos'));if(q&&isFinite(q.x)&&isFinite(q.y)){if(el.offsetWidth)put(q.x*innerWidth,q.y*innerHeight)}}catch(e){}};
+  g.addEventListener('pointerdown',e=>{on=true;const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'});
+  g.addEventListener('pointermove',e=>{if(on)put(ox+e.clientX-sx,oy+e.clientY-sy)});
+  g.addEventListener('pointerup',()=>{if(!on)return;on=false;g.style.cursor='';const r=el.getBoundingClientRect();try{localStorage.setItem('rb_pgpos',JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}))}catch(e){}});
+  g.addEventListener('dblclick',()=>{rst();try{localStorage.removeItem('rb_pgpos')}catch(e){}});
   addEventListener('resize',load);load()})();
 /* ===== المؤقت ===== */
 const tm={total:0,left:0,run:false,end:0,t:0};
