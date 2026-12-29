@@ -46,6 +46,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cl.cu{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}.cl.cu input{position:absolute;inset:-6px;opacity:0;width:40px;height:40px;cursor:pointer}
 .szs{display:flex;flex-direction:column;align-items:center;gap:8px}
 .sz{width:38px;height:30px;display:grid;place-items:center;border-radius:10px}.sz i{display:block;border-radius:50%;background:var(--fg)}.sz.on{background:rgba(212,167,58,.25);outline:1px solid var(--gold)}
+.pgrip{display:flex;gap:4px;justify-content:center;padding:2px 12px 4px;cursor:grab;touch-action:none;margin:-4px 0 -4px}.pgrip i{width:5px;height:5px;border-radius:50%;background:rgba(212,167,58,.7)}.pgrip:hover i{background:var(--gold2)}@media(max-width:760px){.pgrip{display:none}}
 .props input[type=range]{writing-mode:vertical-lr;direction:rtl;width:26px;height:90px;accent-color:var(--gold)}
 .fillb{font-size:.68rem;font-weight:700;padding:5px 4px;border-radius:9px;border:1px solid var(--line);width:50px}.fillb.on{background:var(--gold);color:#1b1405}
 /* النوافذ المنبثقة الصغيرة */
@@ -164,6 +165,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 <div class="recbar glass" id="recbar"><span class="dot"></span><b id="rt">00:00</b><span class="meter"><i id="mt"></i></span><button class="ib" id="rPause" title="إيقاف مؤقت"></button><button class="btn red" id="rStop" style="padding:8px 16px">إنهاء</button></div>
 
 <aside class="props glass" id="props">
+  <div class="pgrip" id="pgrip" title="اسحب لتحريك اللوحة · ضغطتين لإرجاعها"><i></i><i></i><i></i></div>
   <button class="ib hbtn" data-hide="props" title="إخفاء الألوان"></button>
   <div class="cols" id="cols"></div>
   <div class="pens" id="pens" title="أقلام سريعة: اضغط للاستخدام (1–4) · Shift+رقم أو ضغطتين لحفظ القلم الحالي"></div>
@@ -945,6 +947,16 @@ function finishRec(){rc.on=false;cancelAnimationFrame(rc.raf);cancelAnimationFra
  c.addEventListener('pointermove',e=>{if(!d)return;c.style.insetInlineEnd='auto';c.style.bottom='auto';c.style.left=Math.max(0,Math.min(innerWidth-c.offsetWidth,e.clientX-d.dx))+'px';c.style.top=Math.max(0,Math.min(innerHeight-c.offsetHeight,e.clientY-d.dy))+'px'});
  c.addEventListener('pointerup',()=>d=null)}
 /* ===== اختصارات ===== */
+/* ===== سحب لوحة الألوان ===== */
+(()=>{const el=$('#props'),g=$('#pgrip');let sx,sy,ox,oy,on=false;const narrow=()=>matchMedia('(max-width:760px)').matches;
+  const put=(x,y)=>{const r=el.getBoundingClientRect();x=Math.max(4,Math.min(innerWidth-r.width-4,x));y=Math.max(4,Math.min(innerHeight-r.height-4,y));el.style.insetInlineStart='auto';el.style.right='auto';el.style.bottom='auto';el.style.left=x+'px';el.style.top=y+'px'};
+  const rst=()=>{el.style.left=el.style.top=el.style.right=el.style.bottom='';el.style.insetInlineStart=''};
+  const load=()=>{if(narrow()){rst();return}try{const q=JSON.parse(localStorage.getItem('rb_ppos'));if(q&&isFinite(q.x)&&isFinite(q.y))put(q.x*innerWidth,q.y*innerHeight)}catch(e){}};
+  g.addEventListener('pointerdown',e=>{if(narrow())return;on=true;const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;g.setPointerCapture(e.pointerId);g.style.cursor='grabbing';el.style.transition='none'});
+  g.addEventListener('pointermove',e=>{if(on)put(ox+e.clientX-sx,oy+e.clientY-sy)});
+  g.addEventListener('pointerup',()=>{if(!on)return;on=false;g.style.cursor='';el.style.transition='';const r=el.getBoundingClientRect();try{localStorage.setItem('rb_ppos',JSON.stringify({x:r.left/innerWidth,y:r.top/innerHeight}))}catch(e){}});
+  g.addEventListener('dblclick',()=>{rst();try{localStorage.removeItem('rb_ppos')}catch(e){}});
+  addEventListener('resize',load);load()})();
 /* ===== المؤقت ===== */
 const tm={total:0,left:0,run:false,end:0,t:0};
 const tmFmt=n=>{n=Math.max(0,Math.ceil(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
