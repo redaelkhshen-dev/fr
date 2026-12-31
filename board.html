@@ -19,9 +19,14 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* الشريط العلوي */
 .top{position:fixed;top:10px;inset-inline:10px;display:flex;align-items:center;gap:8px;padding:6px 10px;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;min-width:0}
-.brand img{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
-.brand b{font-weight:800;font-size:1rem;white-space:nowrap;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand small{display:block;color:var(--muted);font-size:.7rem;line-height:1}
+.bav{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;animation:bvGlow 3.6s ease-in-out infinite}
+.bav::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(212,167,58,.15),var(--gold2) 25%,rgba(212,167,58,.15) 50%,var(--gold) 75%,rgba(212,167,58,.15));animation:rstSpin 4s linear infinite}
+.bav::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#1b160c}
+.brand img{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;object-fit:cover;animation:bvPop 5s ease-in-out infinite}
+@keyframes bvGlow{0%,100%{box-shadow:0 0 0 0 rgba(212,167,58,0)}50%{box-shadow:0 0 14px 2px rgba(212,167,58,.38)}}@keyframes bvPop{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes bvShine{0%{background-position:200% 0}100%{background-position:-100% 0}}@keyframes bvIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.brand b{font-weight:800;font-size:1rem;white-space:nowrap;background:linear-gradient(100deg,var(--gold) 0%,var(--gold2) 35%,#fff7da 50%,var(--gold2) 65%,var(--gold) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bvShine 4.5s linear infinite}
+.brand small{display:block;color:var(--muted);font-size:.7rem;line-height:1;letter-spacing:.12em;margin-top:2px;animation:bvIn .9s .3s both}
 .g{display:flex;align-items:center;gap:4px;padding:0 6px;border-inline-start:1px solid var(--line)}.g:first-of-type{border:0}
 .ib{display:grid;place-items:center;min-width:40px;height:40px;border-radius:12px;color:var(--fg);transition:.15s;position:relative;padding:0 8px;gap:2px}
 .ib:hover{background:rgba(212,167,58,.14)}.ib:active{transform:scale(.94)}.ib[disabled]{opacity:.35;pointer-events:none}.ib.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1405}
@@ -154,7 +159,7 @@ body.viewer #vbar{display:flex}body.viewer .top,body.viewer .rst-top,body.viewer
 
 <header class="top glass">
   <button class="ib hbtn" data-hide="top" title="إخفاء القائمة العليا"></button>
-  <div class="brand"><img src="teacher.jpg" alt=""><div><b>مسيو رضا الخشن</b><small>M. Reda Elkhshen</small></div></div>
+  <div class="brand"><span class="bav"><img src="teacher.jpg" alt=""></span><div><b>مسيو رضا الخشن</b><small>M. Reda Elkhshen</small></div></div>
   <div class="g"><button class="ib" id="bUndo" title="تراجع (Ctrl+Z)"></button><button class="ib" id="bRedo" title="إعادة (Ctrl+Y)"></button></div>
   <div class="g fsg hide-m" title="نوع الخط"><button class="ib ffb" id="ffB" title="نوع الخط">Cairo</button><button class="ib" id="bdB" title="عريض (Bold)"><b>B</b></button><button class="ib" id="itB" title="مائل (Italic)"><i>I</i></button></div>
   <div class="g fsg hide-m" title="حجم الخط"><button class="ib" id="fsM" title="تصغير الخط">A<sup>−</sup></button><input type="number" id="fsV" min="8" max="200" value="28"><button class="ib" id="fsP" title="تكبير الخط">A<sup>+</sup></button></div>
