@@ -1083,7 +1083,15 @@ async function restore(){try{const d=await idb(),r=await new Promise((res,rej)=>
 /* ===== تشغيل ===== */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 resize();setTool('pen');updUI();if(RURL)enterViewer();else{restore();adminCheck()}
-function setAdm(v){document.body.classList.toggle('isadmin',v);try{v?localStorage.setItem('rb_adm','1'):localStorage.removeItem('rb_adm')}catch(e){}}
+/* ===== مزامنة إعدادات السبورة بين المتصفحات (للأدمن) ===== */
+const SYNCK=['rb_hid','rb_pens','rb_snd','rb_tmpos','rb_pgpos','rb_ppos'];let syncing=false,syncOn=false,syncTm=0;
+(()=>{const si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===localStorage&&SYNCK.includes(k))syncDirty()};Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===localStorage&&SYNCK.includes(k))syncDirty()}})();
+function syncDirty(){if(syncing||!syncOn)return;clearTimeout(syncTm);syncTm=setTimeout(syncPush,1500)}
+async function syncPush(){try{const{db,F}=await fbLoad(),v={};SYNCK.forEach(k=>{const x=localStorage.getItem(k);if(x!=null)v[k]=x});const t=Date.now();await F.setDoc(F.doc(db,'boardSettings','admin'),{v,t});localStorage.setItem('rb_syncT',String(t))}catch(e){}}
+async function syncInit(){if(syncOn)return;try{const{db,F}=await fbLoad(),d=await F.getDoc(F.doc(db,'boardSettings','admin'));syncOn=true;
+  if(d.exists()){const r=d.data(),lt=+localStorage.getItem('rb_syncT')||0;if((r.t||0)>lt){let ch=false;syncing=true;SYNCK.forEach(k=>{const nv=r.v&&r.v[k];if(nv!=null&&localStorage.getItem(k)!==nv){localStorage.setItem(k,nv);ch=true}else if(nv==null&&localStorage.getItem(k)!=null&&r.v&&Object.keys(r.v).length){localStorage.removeItem(k);ch=true}});localStorage.setItem('rb_syncT',String(r.t));syncing=false;if(ch)location.reload()}
+    else if(lt>(r.t||0))syncPush()}else syncPush()}catch(e){syncOn=false}}
+function setAdm(v){document.body.classList.toggle('isadmin',v);if(v)syncInit();try{v?localStorage.setItem('rb_adm','1'):localStorage.removeItem('rb_adm')}catch(e){}}
 async function adminCheck(){try{if(localStorage.getItem('rb_adm')==='1')document.body.classList.add('isadmin')}catch(e){}
   try{const{auth}=await fbLoad();setAdm(!!auth.currentUser&&auth.currentUser.email==='admin@reda-fr.app');auth.onAuthStateChanged(u=>setAdm(!!u&&u.email==='admin@reda-fr.app'))}catch(e){}}
 </script>

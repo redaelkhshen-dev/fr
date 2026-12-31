@@ -68,6 +68,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['pw','updatedAt']) && request.resource.data.pw is string && request.resource.data.pw.size() <= 12);
     }
 
+    // إعدادات السبورة (مزامنة بين متصفحات الأدمن)
+    match /boardSettings/{id} {
+      allow read, write: if isAdmin();
+    }
+
     match /videos/{id} {
       allow read: if isAdmin() || isActiveStudent();
       allow write: if isAdmin();
